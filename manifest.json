@@ -1,6 +1,6 @@
 {
-  "name": "ماشین‌حساب سود و زیان معامله",
-  "short_name": "محاسبه سود و زیان",
+  "name": "Trading Calculator",
+  "short_name": "Trading Calculator",
   "description": "ماشین‌حساب آنلاین و آفلاین محاسبه سود و زیان معاملات",
   "start_url": "./index.html",
   "display": "standalone",
