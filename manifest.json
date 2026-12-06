@@ -1,0 +1,18 @@
+{
+  "name": "ماشین‌حساب سود و زیان معامله",
+  "short_name": "محاسبه سود و زیان",
+  "description": "ماشین‌حساب آنلاین و آفلاین محاسبه سود و زیان معاملات",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#c5f432",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
