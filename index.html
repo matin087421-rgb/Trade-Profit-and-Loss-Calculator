@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -373,9 +374,12 @@
     }
 
     .price-status {
-      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
       color: var(--text-muted);
-      min-height: 18px;
+      min-height: 22px;
     }
 
     .price-status.success {
@@ -385,6 +389,146 @@
 
     .price-status.info {
       color: var(--text-muted);
+    }
+
+    .coin-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+      background: var(--bg-pill);
+      flex-shrink: 0;
+    }
+
+    .coin-fallback-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    .search-history-box {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .search-history-box.visible {
+      display: flex;
+    }
+
+    .history-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 4px 10px 4px 6px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .history-chip:hover {
+      border-color: var(--border-focus);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .history-chip-price {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    .tv-error-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tv-error-card.visible {
+      display: flex;
+    }
+
+    .tv-error-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tv-error-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--loss-bg);
+      color: var(--loss);
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tv-error-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .tv-error-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tv-error-retry {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tv-error-retry:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
 
     .stepper-controls {
@@ -499,6 +643,12 @@
       gap: 12px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border-color);
+    }
+
+    .result-pair-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .result-pair-label {
@@ -706,6 +856,22 @@
             </button>
           </div>
         </div>
+
+        <div class="search-history-box" id="searchHistoryBox">
+          <span class="history-label">آخرین جستجوها:</span>
+          <div id="searchHistoryList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        </div>
+
+        <div class="tv-error-card" id="tvErrorCard" role="alert">
+          <div class="tv-error-main">
+            <span class="tv-error-icon">!</span>
+            <div>
+              <div class="tv-error-title" id="tvErrorTitle">نماد یا کوین پیدا نشد</div>
+              <div class="tv-error-desc" id="tvErrorDesc">نماد را بررسی کن یا نام دقیق‌تری وارد کن (مثلاً BTC یا PAXG).</div>
+            </div>
+          </div>
+          <button type="button" class="tv-error-retry" id="tvErrorRetry">تلاش مجدد</button>
+        </div>
       </div>
 
       <div class="form-group">
@@ -780,7 +946,10 @@
       <section class="result-box" id="resultBox">
         <div class="result-top">
           <div>
-            <div class="result-pair-label" id="resultPairTitle">نتیجه معامله</div>
+            <div class="result-pair-wrap">
+              <span id="resultCoinIconSlot"></span>
+              <div class="result-pair-label" id="resultPairTitle">نتیجه معامله</div>
+            </div>
             <span class="status-badge neutral" id="statusBadge">بدون تغییر</span>
           </div>
 
@@ -842,8 +1011,10 @@
   <script>
     (function () {
       const STORAGE_KEY = 'pnl_calc_github_v2';
+      const HISTORY_KEY = 'pnl_calc_search_history_v1';
       const THEME_KEY = 'pnl_calc_theme_v1';
       const STEPPER_KEY = 'pnl_calc_steppers_v1';
+      const MAX_HISTORY = 3;
 
       const $ = (id) => document.getElementById(id);
 
@@ -862,6 +1033,12 @@
         priceTarget: $('priceTarget'),
         fetchPriceBtn: $('fetchPriceBtn'),
         priceStatus: $('priceStatus'),
+        searchHistoryBox: $('searchHistoryBox'),
+        searchHistoryList: $('searchHistoryList'),
+        tvErrorCard: $('tvErrorCard'),
+        tvErrorTitle: $('tvErrorTitle'),
+        tvErrorDesc: $('tvErrorDesc'),
+        tvErrorRetry: $('tvErrorRetry'),
         sideSwitch: $('sideSwitch'),
         sideBtns: document.querySelectorAll('.side-btn'),
         entryPrice: $('entryPrice'),
@@ -869,6 +1046,7 @@
         margin: $('margin'),
         leverage: $('leverage'),
         feePercent: $('feePercent'),
+        resultCoinIconSlot: $('resultCoinIconSlot'),
         resultPairTitle: $('resultPairTitle'),
         statusBadge: $('statusBadge'),
         netPnlPercent: $('netPnlPercent'),
@@ -883,6 +1061,7 @@
       };
 
       let currentSide = 'long';
+      let currentCoinIconUrl = '';
       let saveTimer = null;
 
       function safeGet(key) {
@@ -970,7 +1149,8 @@
           exitPrice: elements.exitPrice.value,
           margin: elements.margin.value,
           leverage: elements.leverage.value,
-          feePercent: elements.feePercent.value
+          feePercent: elements.feePercent.value,
+          coinIconUrl: currentCoinIconUrl
         };
         safeSet(STORAGE_KEY, JSON.stringify(payload));
         showSaved();
@@ -989,12 +1169,126 @@
           elements.margin.value = s.margin || '';
           elements.leverage.value = s.leverage || '';
           elements.feePercent.value = s.feePercent || '';
+          currentCoinIconUrl = s.coinIconUrl || '';
         } catch {}
       }
 
-      function setPriceStatus(msg, type = '') {
-        elements.priceStatus.textContent = msg;
+      function createCoinVisual(symbol, iconUrl) {
+        const cleanSym = (symbol || 'C').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'C';
+        const fallbackText = cleanSym.slice(0, 2);
+
+        const badge = document.createElement('span');
+        badge.className = 'coin-fallback-badge';
+        badge.textContent = fallbackText;
+
+        if (!iconUrl) return badge;
+
+        const img = document.createElement('img');
+        img.className = 'coin-avatar';
+        img.src = iconUrl;
+        img.alt = cleanSym;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          if (img.parentNode) img.replaceWith(badge);
+        };
+        return img;
+      }
+
+      function renderResultCoinIcon(symbol, iconUrl) {
+        elements.resultCoinIconSlot.innerHTML = '';
+        if (!symbol) return;
+        elements.resultCoinIconSlot.appendChild(createCoinVisual(symbol, iconUrl));
+      }
+
+      function getSearchHistory() {
+        const raw = safeGet(HISTORY_KEY);
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveSearchHistory(items) {
+        safeSet(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
+      }
+
+      function addValidCoinToHistory(entry) {
+        if (!entry || !entry.symbol || !entry.price) return;
+        const list = getSearchHistory().filter(
+          (item) => (item.symbol || '').toUpperCase() !== entry.symbol.toUpperCase()
+        );
+        list.unshift({
+          symbol: entry.symbol.toUpperCase(),
+          price: entry.price,
+          iconUrl: entry.iconUrl || ''
+        });
+        saveSearchHistory(list.slice(0, MAX_HISTORY));
+        renderSearchHistory();
+      }
+
+      function renderSearchHistory() {
+        const items = getSearchHistory();
+        elements.searchHistoryList.innerHTML = '';
+        if (!items.length) {
+          elements.searchHistoryBox.classList.remove('visible');
+          return;
+        }
+        elements.searchHistoryBox.classList.add('visible');
+
+        items.forEach((item) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'history-chip';
+          chip.appendChild(createCoinVisual(item.symbol, item.iconUrl));
+
+          const symSpan = document.createElement('span');
+          symSpan.textContent = item.symbol;
+          chip.appendChild(symSpan);
+
+          const priceSpan = document.createElement('span');
+          priceSpan.className = 'history-chip-price';
+          priceSpan.textContent = `$${item.price}`;
+          chip.appendChild(priceSpan);
+
+          chip.addEventListener('click', () => {
+            elements.pairName.value = item.symbol;
+            currentCoinIconUrl = item.iconUrl || '';
+            hideSearchError();
+            const target = elements.priceTarget.value;
+            if (target === 'entry' || target === 'both') elements.entryPrice.value = item.price;
+            if (target === 'exit' || target === 'both') elements.exitPrice.value = item.price;
+            setPriceStatusWithIcon(item.symbol, item.iconUrl, `${item.symbol}: ${item.price} دلار (تاریخچه)`, 'success');
+            saveState();
+            calculatePnL(true);
+          });
+
+          elements.searchHistoryList.appendChild(chip);
+        });
+      }
+
+      function hideSearchError() {
+        elements.tvErrorCard.classList.remove('visible');
+      }
+
+      function showSearchError(title, desc) {
+        elements.tvErrorTitle.textContent = title;
+        elements.tvErrorDesc.textContent = desc;
+        elements.tvErrorCard.classList.add('visible');
+      }
+
+      function setPriceStatusWithIcon(symbol, iconUrl, msg, type = '') {
+        elements.priceStatus.innerHTML = '';
         elements.priceStatus.className = `price-status ${type}`.trim();
+        if (!msg) return;
+        if (symbol || iconUrl) {
+          elements.priceStatus.appendChild(createCoinVisual(symbol, iconUrl));
+        }
+        const span = document.createElement('span');
+        span.textContent = msg;
+        elements.priceStatus.appendChild(span);
       }
 
       async function fetchJson(url, timeoutMs = 4500) {
@@ -1029,7 +1323,15 @@
           const exactSymbol = capSearch.data.find((a) => (a.symbol || '').toUpperCase() === symbol);
           const chosen = exactSymbol || capSearch.data[0];
           const p = parseFloat(chosen.priceUsd);
-          if (p > 0) return { price: p, source: 'CoinCap', label: chosen.symbol || symbol };
+          if (p > 0) {
+            const sym = (chosen.symbol || symbol).toUpperCase();
+            return {
+              price: p,
+              source: 'CoinCap',
+              label: sym,
+              iconUrl: `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
+            };
+          }
         }
 
         const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`);
@@ -1038,19 +1340,37 @@
           if (exactCoin && exactCoin.id) {
             const cgPrice = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(exactCoin.id)}&vs_currencies=usd`);
             const p = cgPrice && cgPrice[exactCoin.id] ? parseFloat(cgPrice[exactCoin.id].usd) : 0;
-            if (p > 0) return { price: p, source: 'CoinGecko', label: (exactCoin.symbol || symbol).toUpperCase() };
+            if (p > 0) {
+              const sym = (exactCoin.symbol || symbol).toUpperCase();
+              return {
+                price: p,
+                source: 'CoinGecko',
+                label: sym,
+                iconUrl: exactCoin.thumb || exactCoin.large || `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
+              };
+            }
           }
         }
 
         const binData = await fetchJson(`https://api.binance.com/api/v3/ticker/price?symbol=${encodeURIComponent(symbol + 'USDT')}`);
         if (binData && parseFloat(binData.price) > 0) {
-          return { price: parseFloat(binData.price), source: 'Binance', label: symbol };
+          return {
+            price: parseFloat(binData.price),
+            source: 'Binance',
+            label: symbol,
+            iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
+          };
         }
 
         if (raw !== symbol.toLowerCase()) {
           const capDirect = await fetchJson(`https://api.coincap.io/v2/assets/${encodeURIComponent(raw)}`);
           if (capDirect && capDirect.data && parseFloat(capDirect.data.priceUsd) > 0) {
-            return { price: parseFloat(capDirect.data.priceUsd), source: 'CoinCap', label: symbol };
+            return {
+              price: parseFloat(capDirect.data.priceUsd),
+              source: 'CoinCap',
+              label: symbol,
+              iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
+            };
           }
         }
 
@@ -1065,15 +1385,20 @@
       }
 
       elements.fetchPriceBtn.addEventListener('click', async () => {
+        hideSearchError();
         const info = extractQueryToken(elements.pairName.value);
         if (!info) {
-          setPriceStatus('نام یا نماد انگلیسی ارز را وارد کن (مثلاً BTC یا MMT یا PAXG).', 'info');
+          setPriceStatusWithIcon('', '', '', '');
+          showSearchError(
+            'ورودی جستجو خالی یا نامعتبر است',
+            'نام یا نماد انگلیسی ارز را وارد کن (مثلاً BTC، SOL یا PAXG) تا قیمت لحظه‌ای دریافت شود.'
+          );
           return;
         }
 
         elements.fetchPriceBtn.classList.add('loading');
         elements.fetchPriceBtn.disabled = true;
-        setPriceStatus(`در حال جستجو و دریافت قیمت ${info.symbol}...`, 'info');
+        setPriceStatusWithIcon(info.symbol, `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`, `در حال جستجو و دریافت قیمت ${info.symbol}...`, 'info');
 
         const res = await fetchCoinPrice(info);
 
@@ -1081,18 +1406,33 @@
         elements.fetchPriceBtn.disabled = false;
 
         if (!res) {
-          setPriceStatus('در منابع عمومی پیدا نشد؛ نام دقیق‌تر (مثل PAXG برای طلای دیجیتال) بزن یا دستی وارد کن.', 'info');
+          setPriceStatusWithIcon('', '', '', '');
+          showSearchError(
+            `کوین «${info.symbol}» پیدا نشد`,
+            'املای نماد را چک کن یا نام دقیق‌تری بزن (این جستجو در تاریخچه ثبت نشد).'
+          );
           return;
         }
 
         const formatted = formatPriceValue(res.price);
+        currentCoinIconUrl = res.iconUrl || '';
         const target = elements.priceTarget.value;
         if (target === 'entry' || target === 'both') elements.entryPrice.value = formatted;
         if (target === 'exit' || target === 'both') elements.exitPrice.value = formatted;
 
-        setPriceStatus(`${res.label}: ${formatted} دلار (${res.source})`, 'success');
+        hideSearchError();
+        setPriceStatusWithIcon(res.label, currentCoinIconUrl, `${res.label}: ${formatted} دلار (${res.source})`, 'success');
+        addValidCoinToHistory({
+          symbol: res.label,
+          price: formatted,
+          iconUrl: currentCoinIconUrl
+        });
         saveState();
         calculatePnL(true);
+      });
+
+      elements.tvErrorRetry.addEventListener('click', () => {
+        elements.fetchPriceBtn.click();
       });
 
       elements.pairName.addEventListener('keydown', (e) => {
@@ -1117,7 +1457,7 @@
       }
 
       function calculatePnL(animate = false) {
-        const pair = elements.pairName.value.trim();
+        const pair = elements.pairName.value.trim().toUpperCase();
         const entry = Math.max(0, parseNum(elements.entryPrice.value));
         const exit = Math.max(0, parseNum(elements.exitPrice.value));
         const margin = Math.max(0, parseNum(elements.margin.value));
@@ -1125,6 +1465,7 @@
         const feeRate = Math.max(0, parseNum(elements.feePercent.value) / 100);
 
         elements.resultPairTitle.textContent = pair ? `نتیجه معامله ${pair}` : 'نتیجه معامله';
+        renderResultCoinIcon(pair, currentCoinIconUrl);
 
         let priceChangePct = 0;
         let directionalPct = 0;
@@ -1228,6 +1569,11 @@
       });
 
       elements.pairName.addEventListener('input', () => {
+        hideSearchError();
+        if (!elements.pairName.value.trim()) {
+          currentCoinIconUrl = '';
+          setPriceStatusWithIcon('', '', '', '');
+        }
         saveState();
         calculatePnL(false);
       });
@@ -1236,13 +1582,15 @@
 
       elements.resetBtn.addEventListener('click', () => {
         elements.pairName.value = '';
+        currentCoinIconUrl = '';
         setSide('long');
         elements.entryPrice.value = '';
         elements.exitPrice.value = '';
         elements.margin.value = '';
         elements.leverage.value = '';
         elements.feePercent.value = '';
-        setPriceStatus('', '');
+        hideSearchError();
+        setPriceStatusWithIcon('', '', '', '');
         safeRemove(STORAGE_KEY);
         calculatePnL(true);
       });
@@ -1255,12 +1603,13 @@
 
       const savedTheme = safeGet(THEME_KEY);
       if (savedTheme === 'dark' || savedTheme === 'light') {
-        setTheme(savedTheme);f
+        setTheme(savedTheme);
       } else {
         setTheme('light');
       }
       if (safeGet(STEPPER_KEY) === '1') setSteppersVisible(true);
       loadState();
+      renderSearchHistory();
       calculatePnL(false);
     })();
   </script>
