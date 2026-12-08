@@ -12,6 +12,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -37,6 +38,17 @@
       --loss-bg: rgba(220, 38, 38, 0.12);
       --neutral: #52525b;
       --neutral-bg: rgba(82, 82, 91, 0.12);
+      --flow-canvas-bg: #ffffff;
+      --flow-canvas-border: #dcdce2;
+      --flow-canvas-shadow: inset 0 0 24px rgba(11, 11, 12, 0.03);
+      --flow-node-bg: #f5f5f7;
+      --flow-node-border: #dcdce2;
+      --flow-hub-bg: #f5f5f7;
+      --flow-hub-border: #0b0b0c;
+      --flow-hub-shadow: 0 6px 18px rgba(11, 11, 12, 0.08);
+      --flow-in-color: #15803d;
+      --flow-out-color: #dc2626;
+      --flow-net-color: #0b0b0c;
       --transition-speed: 0.3s;
     }
 
@@ -63,6 +75,17 @@
       --loss-bg: rgba(248, 113, 113, 0.16);
       --neutral: #a1a1aa;
       --neutral-bg: rgba(161, 161, 170, 0.14);
+      --flow-canvas-bg: #0b0b0c;
+      --flow-canvas-border: #27272a;
+      --flow-canvas-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+      --flow-node-bg: #18181b;
+      --flow-node-border: #2e2e36;
+      --flow-hub-bg: linear-gradient(90deg, #161626 0%, #1d1c36 50%, #161626 100%);
+      --flow-hub-border: #4c4a8a;
+      --flow-hub-shadow: 0 0 26px rgba(99, 102, 241, 0.22);
+      --flow-in-color: #c5f432;
+      --flow-out-color: #f87171;
+      --flow-net-color: #c5f432;
     }
 
     * {
@@ -95,12 +118,19 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .view-section {
-      display: none;
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .view-section.anim-from-left { animation: slideInFromLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .view-section.anim-from-right { animation: slideInFromRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes slideInFromLeft {
+      from { opacity: 0; transform: translateX(-22px) scale(0.985); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
 
-    .view-section.active {
-      display: block;
+    @keyframes slideInFromRight {
+      from { opacity: 0; transform: translateX(22px) scale(0.985); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
 
     .top-bar {
@@ -164,15 +194,8 @@
       user-select: none;
     }
 
-    .pill-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--text-main);
-    }
-
-    .pill-btn:active {
-      transform: scale(0.97);
-    }
-
+    .pill-btn:hover { transform: translateY(-1px); border-color: var(--text-main); }
+    .pill-btn:active { transform: scale(0.97); }
     .pill-btn.active-option {
       background: var(--accent);
       border-color: var(--accent);
@@ -185,9 +208,7 @@
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    [data-theme="dark"] .theme-icon {
-      transform: rotate(360deg);
-    }
+    [data-theme="dark"] .theme-icon { transform: rotate(360deg); }
 
     .calculator-card {
       background: var(--bg-card);
@@ -216,10 +237,7 @@
       border-bottom: 1px solid var(--border-color);
     }
 
-    .card-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
+    .card-title { font-size: 1.2rem; font-weight: 800; }
 
     .save-indicator {
       font-size: 0.74rem;
@@ -232,9 +250,7 @@
       transition: opacity 0.3s ease;
     }
 
-    .save-indicator.visible {
-      opacity: 1;
-    }
+    .save-indicator.visible { opacity: 1; }
 
     .grid-2 {
       display: grid;
@@ -242,14 +258,7 @@
       gap: 16px;
     }
 
-    @media (max-width: 540px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .calculator-card { padding: 18px 14px; border-radius: 20px; }
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
+    .form-group { margin-bottom: 16px; }
 
     label {
       display: block;
@@ -260,9 +269,7 @@
       transition: color 0.2s ease;
     }
 
-    .form-group:focus-within label {
-      color: var(--text-main);
-    }
+    .form-group:focus-within label { color: var(--text-main); }
 
     .input-box {
       position: relative;
@@ -295,9 +302,7 @@
                   color var(--transition-speed) ease;
     }
 
-    .search-input-wrap input[type="text"] {
-      padding-left: 44px;
-    }
+    .search-input-wrap input[type="text"] { padding-left: 44px; }
 
     .search-live-icon {
       position: absolute;
@@ -309,15 +314,8 @@
       z-index: 2;
     }
 
-    input::placeholder {
-      color: var(--text-muted);
-      opacity: 0.55;
-      font-weight: 500;
-    }
-
-    input:focus {
-      border-color: var(--border-focus);
-    }
+    input::placeholder { color: var(--text-muted); opacity: 0.55; font-weight: 500; }
+    input:focus { border-color: var(--border-focus); }
 
     .live-price-row {
       display: flex;
@@ -328,12 +326,7 @@
       margin-top: 8px;
     }
 
-    .fetch-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .fetch-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .target-select {
       background: var(--bg-input);
@@ -349,10 +342,7 @@
       transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .target-select:focus {
-      border-color: var(--border-focus);
-      box-shadow: var(--focus-shadow);
-    }
+    .target-select:focus { border-color: var(--border-focus); box-shadow: var(--focus-shadow); }
 
     .fetch-btn {
       display: inline-flex;
@@ -377,10 +367,7 @@
       transform: translateY(-1px);
     }
 
-    .fetch-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
+    .fetch-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .spinner {
       width: 13px;
@@ -392,13 +379,9 @@
       display: none;
     }
 
-    .fetch-btn.loading .spinner {
-      display: inline-block;
-    }
+    .fetch-btn.loading .spinner { display: inline-block; }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .price-status {
       display: inline-flex;
@@ -409,39 +392,40 @@
       min-height: 22px;
     }
 
-    .price-status.success {
-      color: var(--profit);
-      font-weight: 700;
-    }
+    .price-status.success { color: var(--profit); font-weight: 700; }
+    .price-status.info { color: var(--text-muted); }
 
-    .price-status.info {
-      color: var(--text-muted);
-    }
-
-    .coin-avatar {
+    /* آیکون سریع کوین: بج رنگی فوری + تصویر سبک از CDN سریع */
+    .coin-visual-wrap {
+      position: relative;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border-color);
-      background: var(--bg-pill);
-      flex-shrink: 0;
-    }
-
-    .coin-fallback-badge {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 0.64rem;
-      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #ffffff;
       flex-shrink: 0;
+      overflow: hidden;
       direction: ltr;
+      user-select: none;
     }
+
+    .coin-visual-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: var(--bg-card);
+    }
+
+    .coin-visual-wrap img.loaded { opacity: 1; }
 
     .search-history-box {
       margin-top: 10px;
@@ -451,15 +435,8 @@
       gap: 6px;
     }
 
-    .search-history-box.visible {
-      display: flex;
-    }
-
-    .history-label {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    .search-history-box.visible { display: flex; }
+    .history-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
 
     .history-chip {
       display: inline-flex;
@@ -496,15 +473,8 @@
       flex-wrap: wrap;
     }
 
-    .tv-error-card.visible {
-      display: flex;
-    }
-
-    .tv-error-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .tv-error-card.visible { display: flex; }
+    .tv-error-main { display: flex; align-items: center; gap: 10px; }
 
     .tv-error-icon {
       width: 28px;
@@ -520,17 +490,8 @@
       flex-shrink: 0;
     }
 
-    .tv-error-title {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .tv-error-desc {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .tv-error-title { font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+    .tv-error-desc { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
 
     .tv-error-retry {
       background: transparent;
@@ -560,13 +521,8 @@
       z-index: 2;
     }
 
-    body.show-steppers .stepper-controls {
-      display: flex;
-    }
-
-    body.show-steppers .num-input {
-      padding-left: 68px;
-    }
+    body.show-steppers .stepper-controls { display: flex; }
+    body.show-steppers .num-input { padding-left: 68px; }
 
     .step-btn {
       width: 26px;
@@ -587,17 +543,8 @@
       user-select: none;
     }
 
-    .step-btn:hover {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .helper-text {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
+    .step-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .helper-text { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
 
     .side-switch {
       position: relative;
@@ -624,9 +571,7 @@
       z-index: 1;
     }
 
-    .side-switch[data-side="short"] .side-thumb {
-      transform: translateX(-100%);
-    }
+    .side-switch[data-side="short"] .side-thumb { transform: translateX(-100%); }
 
     .side-btn {
       position: relative;
@@ -652,8 +597,7 @@
       border: 1px solid var(--border-color);
       border-radius: 20px;
       padding: 20px;
-      transition: background-color var(--transition-speed) ease,
-                  border-color var(--transition-speed) ease;
+      transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
     }
 
     .result-top {
@@ -665,17 +609,8 @@
       border-bottom: 1px solid var(--border-color);
     }
 
-    .result-pair-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .result-pair-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
+    .result-pair-wrap { display: inline-flex; align-items: center; gap: 8px; }
+    .result-pair-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
     .status-badge {
       display: inline-block;
@@ -690,26 +625,10 @@
     .status-badge.loss { background: var(--loss-bg); color: var(--loss); }
     .status-badge.neutral { background: var(--neutral-bg); color: var(--neutral); }
 
-    .result-main-numbers {
-      text-align: left;
-      direction: ltr;
-    }
-
-    .pnl-percent {
-      font-size: 1.55rem;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .pnl-dollar {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .pop-anim {
-      animation: numPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    .result-main-numbers { text-align: left; direction: ltr; }
+    .pnl-percent { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
+    .pnl-dollar { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .pop-anim { animation: numPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
     @keyframes numPop {
       0% { transform: scale(0.95); }
@@ -721,36 +640,11 @@
     .text-loss { color: var(--loss); }
     .text-neutral { color: var(--neutral); }
 
-    .breakdown-list {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .breakdown-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-    }
-
-    .breakdown-label {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .breakdown-value {
-      font-weight: 700;
-      direction: ltr;
-      text-align: left;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border-color);
-      margin: 4px 0;
-    }
+    .breakdown-list { margin-top: 14px; display: flex; flex-direction: column; gap: 11px; }
+    .breakdown-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .breakdown-label { color: var(--text-muted); font-weight: 500; }
+    .breakdown-value { font-weight: 700; direction: ltr; text-align: left; }
+    .divider { height: 1px; background: var(--border-color); margin: 4px 0; }
 
     .reset-btn {
       width: 100%;
@@ -772,15 +666,8 @@
       transition: all 0.22s ease;
     }
 
-    .reset-btn:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .reset-btn:active {
-      transform: scale(0.985);
-    }
+    .reset-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
+    .reset-btn:active { transform: scale(0.985); }
 
     .install-guide {
       margin-bottom: 14px;
@@ -795,11 +682,9 @@
       display: none;
     }
 
-    .install-guide.open {
-      display: block;
-    }
+    .install-guide.open { display: block; }
 
-    /* تب جریان نقدینگی - مشابه عکس مرجع با تم Midnight Black و Lime Green */
+    /* تب جریان نقدینگی */
     .flow-controls-bar {
       display: flex;
       align-items: center;
@@ -813,13 +698,7 @@
       border: 1px solid var(--border-color);
     }
 
-    .tf-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      direction: ltr;
-    }
+    .tf-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; direction: ltr; }
 
     .tf-btn {
       background: var(--bg-card);
@@ -834,16 +713,8 @@
       transition: all 0.18s ease;
     }
 
-    .tf-btn:hover {
-      color: var(--text-main);
-      border-color: var(--text-main);
-    }
-
-    .tf-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
+    .tf-btn:hover { color: var(--text-main); border-color: var(--text-main); }
+    .tf-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
     .refresh-flow-btn {
       display: inline-flex;
@@ -861,10 +732,7 @@
       transition: all 0.18s ease;
     }
 
-    .refresh-flow-btn:hover:not(:disabled) {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
+    .refresh-flow-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
 
     .flow-meta-line {
       display: flex;
@@ -877,22 +745,35 @@
       margin-bottom: 14px;
     }
 
+    .mobile-swipe-hint {
+      display: none;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      opacity: 0.85;
+    }
+
     .flow-stage-scroll {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       padding-bottom: 6px;
+      scrollbar-width: thin;
     }
 
-    /* بوم تیره مشابه عکس مرجع برای خوانایی بالای فلش‌ها و رنگ‌ها */
     .flow-diagram-canvas {
       min-width: 780px;
-      background: #0b0b0c;
-      border: 1px solid #27272a;
+      background: var(--flow-canvas-bg);
+      border: 1.5px solid var(--flow-canvas-border);
       border-radius: 22px;
       padding: 20px 14px;
       position: relative;
-      color: #ffffff;
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+      color: var(--text-main);
+      box-shadow: var(--flow-canvas-shadow);
+      transition: background-color var(--transition-speed) ease,
+                  border-color var(--transition-speed) ease,
+                  color var(--transition-speed) ease;
     }
 
     .flow-nodes-row {
@@ -904,14 +785,12 @@
       min-height: 82px;
     }
 
-    .flow-nodes-row.bottom-row {
-      align-items: flex-start;
-    }
+    .flow-nodes-row.bottom-row { align-items: flex-start; }
 
     .flow-node-item {
       flex: 1;
-      min-width: 68px;
-      max-width: 96px;
+      min-width: 66px;
+      max-width: 94px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -923,27 +802,12 @@
       transition: transform 0.18s ease, background-color 0.18s ease;
     }
 
-    .flow-node-item:hover {
-      transform: translateY(-2px);
-      background: rgba(197, 244, 50, 0.12);
-    }
+    .flow-node-item:hover { transform: translateY(-2px); background: var(--accent-soft); }
 
-    .flow-node-val {
-      font-size: 0.74rem;
-      font-weight: 800;
-      line-height: 1.2;
-      direction: ltr;
-    }
-
-    .flow-node-val.out-val { color: #f87171; }
-    .flow-node-val.in-val { color: #c5f432; }
-
-    .flow-node-sym {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.1;
-    }
+    .flow-node-val { font-size: 0.74rem; font-weight: 800; line-height: 1.2; direction: ltr; }
+    .flow-node-val.out-val { color: var(--flow-out-color); }
+    .flow-node-val.in-val { color: var(--flow-in-color); }
+    .flow-node-sym { font-size: 0.76rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
 
     .flow-node-icon-box {
       width: 38px;
@@ -952,37 +816,23 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #18181b;
-      border: 2px solid #2e2e36;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      background: var(--flow-node-bg);
+      border: 2px solid var(--flow-node-border);
+      box-shadow: var(--shadow-sm);
     }
 
-    .flow-node-icon-box .coin-avatar,
-    .flow-node-icon-box .coin-fallback-badge {
+    .flow-node-icon-box .coin-visual-wrap {
       width: 30px;
       height: 30px;
-      font-size: 0.74rem;
-      border: none;
+      font-size: 0.72rem;
     }
 
-    .flow-svg-wrap {
-      width: 100%;
-      height: 92px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      direction: ltr;
-    }
-
-    .flow-svg-wrap svg {
-      width: 100%;
-      height: 92px;
-      overflow: visible;
-    }
+    .flow-svg-wrap { width: 100%; height: 92px; display: block; direction: ltr; }
+    .flow-svg-wrap svg { width: 100%; height: 92px; display: block; overflow: visible; }
 
     .flow-usdt-hub {
-      background: linear-gradient(90deg, #161626 0%, #1d1c36 50%, #161626 100%);
-      border: 1.5px solid #4c4a8a;
+      background: var(--flow-hub-bg);
+      border: 1.5px solid var(--flow-hub-border);
       border-radius: 14px;
       padding: 12px 18px;
       display: flex;
@@ -991,34 +841,22 @@
       gap: 18px;
       flex-wrap: wrap;
       direction: ltr;
-      box-shadow: 0 0 26px rgba(99, 102, 241, 0.22);
+      box-shadow: var(--flow-hub-shadow);
+      transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
     }
 
-    .hub-brand {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.5px;
-    }
-
-    .hub-metrics {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .hub-out { color: #f87171; }
-    .hub-in { color: #34d399; }
-    .hub-net { color: #c5f432; }
+    .hub-brand { font-size: 1rem; font-weight: 800; color: var(--text-main); letter-spacing: 0.5px; }
+    .hub-metrics { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; font-weight: 800; }
+    .hub-out { color: var(--flow-out-color); }
+    .hub-in { color: var(--flow-in-color); }
+    .hub-net { color: var(--flow-net-color); }
 
     .flow-empty-notice {
       width: 100%;
       padding: 18px 14px;
       text-align: center;
       font-size: 0.82rem;
-      color: #a1a1aa;
+      color: var(--text-muted);
       line-height: 1.75;
     }
 
@@ -1038,12 +876,9 @@
       padding: 10px;
     }
 
-    .app-footer strong {
-      color: var(--text-main);
-      font-weight: 800;
-    }
+    .app-footer strong { color: var(--text-main); font-weight: 800; }
 
-    /* نوار تب ثابت پایین صفحه همراه با اسکرول */
+    /* نوار تب ثابت پایین صفحه */
     .bottom-dock-wrap {
       position: fixed;
       bottom: 14px;
@@ -1058,22 +893,38 @@
 
     .bottom-dock {
       pointer-events: auto;
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
       width: 100%;
       max-width: 380px;
       background: var(--bg-card);
       border: 1.5px solid var(--border-color);
       border-radius: 20px;
       padding: 6px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
       backdrop-filter: blur(12px);
-      transition: background-color var(--transition-speed) ease,
-                  border-color var(--transition-speed) ease;
+      transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
     }
 
+    .dock-thumb {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      right: 6px;
+      width: calc(50% - 6px);
+      border-radius: 15px;
+      background: var(--accent);
+      box-shadow: 0 4px 14px rgba(197, 244, 50, 0.32);
+      transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1);
+      z-index: 1;
+    }
+
+    .bottom-dock[data-active-tab="flows"] .dock-thumb { transform: translateX(-100%); }
+
     .dock-tab-btn {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1087,18 +938,30 @@
       font-size: 0.86rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.22s ease;
+      transition: color 0.22s ease;
       user-select: none;
     }
 
-    .dock-tab-btn:hover {
-      color: var(--text-main);
-    }
+    .dock-tab-btn:hover { color: var(--text-main); }
+    .dock-tab-btn.active { color: var(--accent-text); }
 
-    .dock-tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      box-shadow: 0 4px 14px rgba(197, 244, 50, 0.28);
+    /* بهینه‌سازی اختصاصی موبایل (بدون هیچ تغییری در نمای ویندوز/دسکتاپ) */
+    @media (max-width: 640px) {
+      body { padding: 14px 10px 96px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .calculator-card { padding: 16px 12px; border-radius: 20px; }
+      .card-header { margin-bottom: 14px; padding-bottom: 10px; }
+      .card-title { font-size: 1.05rem; }
+      .flow-controls-bar { padding: 8px 10px; gap: 8px; border-radius: 14px; }
+      .tf-group { width: 100%; justify-content: space-between; }
+      .tf-btn { flex: 1; text-align: center; padding: 7px 6px; font-size: 0.78rem; }
+      .refresh-flow-btn { width: 100%; justify-content: center; padding: 8px 12px; }
+      .flow-meta-line { font-size: 0.72rem; margin-bottom: 8px; }
+      .mobile-swipe-hint { display: block; }
+      .flow-diagram-canvas { min-width: 680px; padding: 14px 10px; border-radius: 18px; }
+      .flow-svg-wrap, .flow-svg-wrap svg { height: 74px; }
+      .flow-usdt-hub { padding: 10px 12px; gap: 10px; border-radius: 12px; }
+      .hub-metrics { gap: 10px; font-size: 0.78rem; }
     }
   </style>
 </head>
@@ -1308,7 +1171,7 @@
       </main>
     </section>
 
-    <!-- تب ۲: جریان نقدینگی چندمنبعی با نمودار فلش S-شکل و هاب USDT -->
+    <!-- تب ۲: جریان نقدینگی -->
     <section class="view-section" id="view-flows" aria-label="جریان">
       <main class="calculator-card">
         <div class="card-header">
@@ -1336,27 +1199,26 @@
           <span id="flowUpdatedAt">—</span>
         </div>
 
+        <div class="mobile-swipe-hint">← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →</div>
+
         <div class="flow-stage-scroll">
           <div class="flow-diagram-canvas" id="flowDiagramCanvas">
-            <!-- ردیف بالا: خروج پول به سمت USDT -->
             <div class="flow-nodes-row" id="outflowNodesRow"></div>
 
-            <!-- فلش‌های خروجی (از بالا به نوار USDT) -->
             <div class="flow-svg-wrap">
-              <svg id="outflowSvg" viewBox="0 0 800 92" preserveAspectRatio="none">
+              <svg id="outflowSvg">
                 <defs>
                   <linearGradient id="outGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.95" />
+                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.95" />
                     <stop offset="100%" stop-color="#818cf8" stop-opacity="0.9" />
                   </linearGradient>
-                  <marker id="arrowOut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#818cf8" />
+                  <marker id="arrowOut" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+                    <path d="M 1 2 L 10 6 L 1 10 L 3.2 6 z" fill="#818cf8" />
                   </marker>
                 </defs>
               </svg>
             </div>
 
-            <!-- نوار مرکزی USDT -->
             <div class="flow-usdt-hub">
               <span class="hub-brand">USDT</span>
               <div class="hub-metrics">
@@ -1366,28 +1228,26 @@
               </div>
             </div>
 
-            <!-- فلش‌های ورودی (از نوار USDT به پایین) -->
             <div class="flow-svg-wrap">
-              <svg id="inflowSvg" viewBox="0 0 800 92" preserveAspectRatio="none">
+              <svg id="inflowSvg">
                 <defs>
                   <linearGradient id="inGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#6366f1" stop-opacity="0.9" />
-                    <stop offset="100%" stop-color="#c5f432" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0.95" />
                   </linearGradient>
-                  <marker id="arrowIn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#c5f432" />
+                  <marker id="arrowIn" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+                    <path d="M 1 2 L 10 6 L 1 10 L 3.2 6 z" fill="#22c55e" />
                   </marker>
                 </defs>
               </svg>
             </div>
 
-            <!-- ردیف پایین: ورود پول از USDT به کوین‌ها -->
             <div class="flow-nodes-row bottom-row" id="inflowNodesRow"></div>
           </div>
         </div>
 
         <p class="disclaimer">
-          داده‌ها از سرور عمومی بدون محدودیت بایننس (<code>data-api.binance.vision</code>) و صرافی‌های Bybit / OKX میانگین‌گیری می‌شوند و در صورت محدودیت شبکه از پشتیبان CoinGecko استفاده می‌شود. روی هر کوین کلیک کن تا قیمتش مستقیم به ماشین‌حساب منتقل شود.
+          داده‌ها از سرور عمومی بایننس (<code>data-api.binance.vision</code>) و صرافی‌های Bybit / OKX میانگین‌گیری می‌شوند و در صورت محدودیت شبکه از پشتیبان CoinGecko استفاده می‌شود. روی هر کوین کلیک کن تا قیمتش مستقیم به ماشین‌حساب منتقل شود.
         </p>
       </main>
     </section>
@@ -1397,9 +1257,9 @@
     </footer>
   </div>
 
-  <!-- نوار تب ثابت پایین صفحه همراه با اسکرول -->
   <div class="bottom-dock-wrap">
-    <nav class="bottom-dock" aria-label="ناوبری اصلی">
+    <nav class="bottom-dock" id="bottomDock" data-active-tab="calculator" aria-label="ناوبری اصلی">
+      <div class="dock-thumb"></div>
       <button type="button" class="dock-tab-btn active" id="tabCalculatorBtn" data-tab="calculator">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="2" width="16" height="20" rx="2"/>
@@ -1429,27 +1289,46 @@
     (function () {
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
-      const FLOW_CACHE_KEY = 'pnl_calc_flow_v3_cache';
+      const FLOW_CACHE_KEY = 'pnl_calc_flow_v4_cache';
       const THEME_KEY = 'pnl_calc_theme_v1';
       const STEPPER_KEY = 'pnl_calc_steppers_v1';
       const MAX_HISTORY = 3;
 
       const FLOW_COINS = [
-        { sym: 'BTC', cgId: 'bitcoin' },
-        { sym: 'ETH', cgId: 'ethereum' },
-        { sym: 'SOL', cgId: 'solana' },
-        { sym: 'BNB', cgId: 'binancecoin' },
-        { sym: 'XRP', cgId: 'ripple' },
-        { sym: 'DOGE', cgId: 'dogecoin' },
-        { sym: 'ADA', cgId: 'cardano' },
-        { sym: 'AVAX', cgId: 'avalanche-2' },
-        { sym: 'LINK', cgId: 'chainlink' },
-        { sym: 'TON', cgId: 'the-open-network' },
-        { sym: 'PEPE', cgId: 'pepe' },
-        { sym: 'PAXG', cgId: 'pax-gold' },
-        { sym: 'NEAR', cgId: 'near' },
-        { sym: 'ARB', cgId: 'arbitrum' }
+        { sym: 'BTC', cgId: 'bitcoin', color: '#f7931a' },
+        { sym: 'ETH', cgId: 'ethereum', color: '#627eea' },
+        { sym: 'SOL', cgId: 'solana', color: '#9945ff' },
+        { sym: 'BNB', cgId: 'binancecoin', color: '#f3ba2f' },
+        { sym: 'XRP', cgId: 'ripple', color: '#23292f' },
+        { sym: 'DOGE', cgId: 'dogecoin', color: '#c2a633' },
+        { sym: 'ADA', cgId: 'cardano', color: '#0033ad' },
+        { sym: 'AVAX', cgId: 'avalanche-2', color: '#e84142' },
+        { sym: 'LINK', cgId: 'chainlink', color: '#2a5ada' },
+        { sym: 'TON', cgId: 'the-open-network', color: '#0098ea' },
+        { sym: 'PEPE', cgId: 'pepe', color: '#4c9540' },
+        { sym: 'PAXG', cgId: 'pax-gold', color: '#d4af37' },
+        { sym: 'NEAR', cgId: 'near', color: '#00c08b' },
+        { sym: 'ARB', cgId: 'arbitrum', color: '#28a0f0' },
+        { sym: 'TRX', cgId: 'tron', color: '#eb0029' },
+        { sym: 'SUI', cgId: 'sui', color: '#4da2ff' },
+        { sym: 'LTC', cgId: 'litecoin', color: '#345d9d' },
+        { sym: 'UNI', cgId: 'uniswap', color: '#ff007a' }
       ];
+
+      const COIN_COLOR_MAP = Object.fromEntries(FLOW_COINS.map((c) => [c.sym, c.color]));
+
+      function getFastIconUrl(sym) {
+        return `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color/${sym.toLowerCase()}.png`;
+      }
+
+      // پیش‌بارگذاری سریع آیکون‌ها در لحظه باز شدن صفحه
+      function preloadCoinIcons() {
+        FLOW_COINS.forEach((c) => {
+          const pre = new Image();
+          pre.decoding = 'async';
+          pre.src = getFastIconUrl(c.sym);
+        });
+      }
 
       const $ = (id) => document.getElementById(id);
 
@@ -1496,6 +1375,7 @@
         resetBtn: $('resetBtn'),
         viewCalculator: $('view-calculator'),
         viewFlows: $('view-flows'),
+        bottomDock: $('bottomDock'),
         tabCalculatorBtn: $('tabCalculatorBtn'),
         tabFlowsBtn: $('tabFlowsBtn'),
         flowTfGroup: $('flowTfGroup'),
@@ -1516,7 +1396,10 @@
       let currentSide = 'long';
       let currentCoinIconUrl = '';
       let currentFlowTf = '4h';
+      let currentActiveTab = 'calculator';
       let flowsLoadedOnce = false;
+      let lastRenderedOutflows = [];
+      let lastRenderedInflows = [];
       let saveTimer = null;
       let previewLookupTimer = null;
       let previewRequestId = 0;
@@ -1534,15 +1417,27 @@
       }
 
       function switchTab(tabName) {
+        if (tabName === currentActiveTab) return;
         const isFlows = tabName === 'flows';
-        elements.viewCalculator.classList.toggle('active', !isFlows);
-        elements.viewFlows.classList.toggle('active', isFlows);
+        currentActiveTab = tabName;
+
+        elements.bottomDock.setAttribute('data-active-tab', tabName);
         elements.tabCalculatorBtn.classList.toggle('active', !isFlows);
         elements.tabFlowsBtn.classList.toggle('active', isFlows);
 
-        if (isFlows && !flowsLoadedOnce) {
-          flowsLoadedOnce = true;
-          loadFlowData(currentFlowTf, false);
+        elements.viewCalculator.classList.remove('active', 'anim-from-left', 'anim-from-right');
+        elements.viewFlows.classList.remove('active', 'anim-from-left', 'anim-from-right');
+
+        if (isFlows) {
+          elements.viewFlows.classList.add('active', 'anim-from-left');
+          if (!flowsLoadedOnce) {
+            flowsLoadedOnce = true;
+            loadFlowData(currentFlowTf, false);
+          } else {
+            requestAnimationFrame(() => redrawAllConnectors());
+          }
+        } else {
+          elements.viewCalculator.classList.add('active', 'anim-from-right');
         }
       }
 
@@ -1560,13 +1455,10 @@
           const ch = str[i];
           const pIdx = persianDigits.indexOf(ch);
           const aIdx = arabicDigits.indexOf(ch);
-          if (pIdx !== -1) {
-            out += pIdx;
-          } else if (aIdx !== -1) {
-            out += aIdx;
-          } else if (ch >= '0' && ch <= '9') {
-            out += ch;
-          } else if ((ch === '.' || ch === '٫' || ch === '/') && !hasDot) {
+          if (pIdx !== -1) out += pIdx;
+          else if (aIdx !== -1) out += aIdx;
+          else if (ch >= '0' && ch <= '9') out += ch;
+          else if ((ch === '.' || ch === '٫' || ch === '/') && !hasDot) {
             out += '.';
             hasDot = true;
           }
@@ -1585,9 +1477,7 @@
         elements.html.setAttribute('data-theme', isDark ? 'dark' : 'light');
         elements.themeIcon.textContent = isDark ? '☀️' : '🌙';
         elements.themeLabel.textContent = isDark ? 'لایت مود' : 'دارک مود';
-        if (elements.themeColorMeta) {
-          elements.themeColorMeta.setAttribute('content', '#c5f432');
-        }
+        if (elements.themeColorMeta) elements.themeColorMeta.setAttribute('content', '#c5f432');
         safeSet(THEME_KEY, isDark ? 'dark' : 'light');
       }
 
@@ -1648,23 +1538,29 @@
 
       function createCoinVisual(symbol, iconUrl) {
         const cleanSym = (symbol || 'C').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'C';
-        const fallbackText = cleanSym.slice(0, 2);
+        const wrap = document.createElement('span');
+        wrap.className = 'coin-visual-wrap';
+        wrap.style.background = COIN_COLOR_MAP[cleanSym] || '#27272a';
+        wrap.textContent = cleanSym.slice(0, 2);
 
-        const badge = document.createElement('span');
-        badge.className = 'coin-fallback-badge';
-        badge.textContent = fallbackText;
-
-        if (!iconUrl) return badge;
+        const primarySrc = iconUrl || getFastIconUrl(cleanSym);
+        const fallbackSrc = `https://assets.coincap.io/assets/icons/${cleanSym.toLowerCase()}@2x.png`;
 
         const img = document.createElement('img');
-        img.className = 'coin-avatar';
-        img.src = iconUrl;
         img.alt = cleanSym;
-        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.onload = () => img.classList.add('loaded');
         img.onerror = () => {
-          if (img.parentNode) img.replaceWith(badge);
+          if (img.dataset.triedFallback !== '1' && primarySrc !== fallbackSrc) {
+            img.dataset.triedFallback = '1';
+            img.src = fallbackSrc;
+          } else {
+            img.remove();
+          }
         };
-        return img;
+        img.src = primarySrc;
+        wrap.appendChild(img);
+        return wrap;
       }
 
       function renderSearchBarIcon(symbol, iconUrl) {
@@ -1701,7 +1597,7 @@
         );
         list.unshift({
           symbol: entry.symbol.toUpperCase(),
-          iconUrl: entry.iconUrl || ''
+          iconUrl: entry.iconUrl || getFastIconUrl(entry.symbol)
         });
         saveSearchHistory(list.slice(0, MAX_HISTORY));
         renderSearchHistory();
@@ -1728,7 +1624,7 @@
 
           chip.addEventListener('click', () => {
             elements.pairName.value = item.symbol;
-            currentCoinIconUrl = item.iconUrl || '';
+            currentCoinIconUrl = item.iconUrl || getFastIconUrl(item.symbol);
             hideSearchError();
             renderSearchBarIcon(item.symbol, currentCoinIconUrl);
             setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol} انتخاب شد — برای گرفتن قیمت لحظه‌ای دکمه را بزن`, 'info');
@@ -1740,9 +1636,7 @@
         });
       }
 
-      function hideSearchError() {
-        elements.tvErrorCard.classList.remove('visible');
-      }
+      function hideSearchError() { elements.tvErrorCard.classList.remove('visible'); }
 
       function showSearchError(title, desc) {
         elements.tvErrorTitle.textContent = title;
@@ -1754,9 +1648,7 @@
         elements.priceStatus.innerHTML = '';
         elements.priceStatus.className = `price-status ${type}`.trim();
         if (!msg) return;
-        if (symbol || iconUrl) {
-          elements.priceStatus.appendChild(createCoinVisual(symbol, iconUrl));
-        }
+        if (symbol || iconUrl) elements.priceStatus.appendChild(createCoinVisual(symbol, iconUrl));
         const span = document.createElement('span');
         span.textContent = msg;
         elements.priceStatus.appendChild(span);
@@ -1795,31 +1687,21 @@
             const sym = (exactCoin.symbol || symbol).toUpperCase();
             return {
               symbol: sym,
-              iconUrl: exactCoin.thumb || exactCoin.large || `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
+              iconUrl: exactCoin.thumb || exactCoin.large || getFastIconUrl(sym)
             };
           }
         }
-        return {
-          symbol,
-          iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
-        };
+        return { symbol, iconUrl: getFastIconUrl(symbol) };
       }
 
       async function fetchCoinPrice(queryInfo) {
-        const { raw, symbol } = queryInfo;
+        const { symbol } = queryInfo;
 
-        // 1. Binance Vision (Unblocked & CORS-friendly)
         const binData = await fetchJson(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(symbol + 'USDT')}`, 3500);
         if (binData && parseFloat(binData.price) > 0) {
-          return {
-            price: parseFloat(binData.price),
-            source: 'Binance',
-            label: symbol,
-            iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
-          };
+          return { price: parseFloat(binData.price), source: 'Binance', label: symbol, iconUrl: getFastIconUrl(symbol) };
         }
 
-        // 2. CoinGecko
         const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`, 4000);
         if (cgSearch && Array.isArray(cgSearch.coins) && cgSearch.coins.length > 0) {
           const exactCoin = cgSearch.coins.find((c) => (c.symbol || '').toUpperCase() === symbol) || cgSearch.coins[0];
@@ -1828,17 +1710,11 @@
             const p = cgPrice && cgPrice[exactCoin.id] ? parseFloat(cgPrice[exactCoin.id].usd) : 0;
             if (p > 0) {
               const sym = (exactCoin.symbol || symbol).toUpperCase();
-              return {
-                price: p,
-                source: 'CoinGecko',
-                label: sym,
-                iconUrl: exactCoin.thumb || exactCoin.large || `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
-              };
+              return { price: p, source: 'CoinGecko', label: sym, iconUrl: exactCoin.thumb || exactCoin.large || getFastIconUrl(sym) };
             }
           }
         }
 
-        // 3. CoinCap
         const capSearch = await fetchJson(`https://api.coincap.io/v2/assets?search=${encodeURIComponent(symbol)}&limit=5`, 4000);
         if (capSearch && Array.isArray(capSearch.data) && capSearch.data.length > 0) {
           const exactSymbol = capSearch.data.find((a) => (a.symbol || '').toUpperCase() === symbol);
@@ -1846,12 +1722,7 @@
           const p = parseFloat(chosen.priceUsd);
           if (p > 0) {
             const sym = (chosen.symbol || symbol).toUpperCase();
-            return {
-              price: p,
-              source: 'CoinCap',
-              label: sym,
-              iconUrl: `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
-            };
+            return { price: p, source: 'CoinCap', label: sym, iconUrl: getFastIconUrl(sym) };
           }
         }
 
@@ -1898,29 +1769,23 @@
         return '1D';
       }
 
+      // منطق میانگین‌گیری بین صرافی‌ها بدون تغییر حفظ شده است
       async function fetchExchangeSampleForCoin(coinObj, tf) {
         const sym = coinObj.sym;
         const samples = [];
 
         const tasks = [
-          // 1. Binance Vision (CORS-enabled, no geo-block, exact takerBuyQuoteAssetVolume)
           (async () => {
             const d = await fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(tf)}&limit=1`, 4500);
             if (!Array.isArray(d) || !d[0]) return null;
-            const open = parseFloat(d[0][1]);
             const close = parseFloat(d[0][4]);
             const qVol = parseFloat(d[0][7]);
             const buyQVol = parseFloat(d[0][10]);
             if (!(close > 0) || !(qVol > 0)) return null;
             const sellQVol = Math.max(0, qVol - buyQVol);
-            return {
-              source: 'Binance',
-              price: close,
-              netQuote: buyQVol - sellQVol
-            };
+            return { source: 'Binance', price: close, netQuote: buyQVol - sellQVol };
           })(),
 
-          // 2. Bybit public spot kline
           (async () => {
             const bTf = mapTfToBybit(tf);
             const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(bTf)}&limit=1`, 4000);
@@ -1933,14 +1798,9 @@
             if (!(close > 0) || !(turnover > 0)) return null;
             const chgRatio = open > 0 ? (close - open) / open : 0;
             const buyRatio = Math.min(0.85, Math.max(0.15, 0.5 + chgRatio * 8));
-            return {
-              source: 'Bybit',
-              price: close,
-              netQuote: turnover * (buyRatio * 2 - 1)
-            };
+            return { source: 'Bybit', price: close, netQuote: turnover * (buyRatio * 2 - 1) };
           })(),
 
-          // 3. OKX public candles
           (async () => {
             const oTf = mapTfToOkx(tf);
             const d = await fetchJson(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(sym + '-USDT')}&bar=${encodeURIComponent(oTf)}&limit=1`, 4000);
@@ -1952,19 +1812,13 @@
             if (!(close > 0) || !(volCcyQuote > 0)) return null;
             const chgRatio = open > 0 ? (close - open) / open : 0;
             const buyRatio = Math.min(0.85, Math.max(0.15, 0.5 + chgRatio * 8));
-            return {
-              source: 'OKX',
-              price: close,
-              netQuote: volCcyQuote * (buyRatio * 2 - 1)
-            };
+            return { source: 'OKX', price: close, netQuote: volCcyQuote * (buyRatio * 2 - 1) };
           })()
         ];
 
         const settled = await Promise.allSettled(tasks);
         settled.forEach((item) => {
-          if (item.status === 'fulfilled' && item.value) {
-            samples.push(item.value);
-          }
+          if (item.status === 'fulfilled' && item.value) samples.push(item.value);
         });
 
         if (!samples.length) return null;
@@ -1976,12 +1830,11 @@
           symbol: sym,
           price: avgPrice,
           netQuote: avgNetQuote,
-          iconUrl: `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`,
+          iconUrl: getFastIconUrl(sym),
           sourcesUsed: samples.map((x) => x.source)
         };
       }
 
-      // پشتیبان یکپارچه CoinGecko (فقط ۱ درخواست برای همه کوین‌ها در صورت بسته بودن همه صرافی‌ها)
       async function fetchCoinGeckoBatchFallback(tf) {
         const ids = FLOW_COINS.map((c) => c.cgId).join(',');
         const data = await fetchJson(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=1h,24h`, 5500);
@@ -2002,44 +1855,49 @@
             symbol: sym,
             price: parseFloat(coin.current_price) || 0,
             netQuote: estVol * ratio,
-            iconUrl: coin.image || `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`,
+            iconUrl: getFastIconUrl(sym),
             sourcesUsed: ['CoinGecko']
           };
         }).filter((r) => r.price > 0);
       }
 
-      // رسم فلش‌های S-شکل موازی با ضخامت متناسب با حجم (دقیقاً مشابه عکس مرجع)
-      function drawFlowConnectors(svgEl, items, mode) {
-        if (!svgEl) return;
+      function drawExactConnectors(svgEl, rowEl, items, mode) {
+        if (!svgEl || !rowEl) return;
         const defs = svgEl.querySelector('defs');
         svgEl.innerHTML = '';
         if (defs) svgEl.appendChild(defs);
 
-        const count = items.length;
-        if (!count) return;
+        const nodes = rowEl.querySelectorAll('.flow-node-item');
+        if (!nodes.length || !items.length) return;
 
-        const width = 800;
-        const height = 92;
+        const svgRect = svgEl.getBoundingClientRect();
+        const width = svgRect.width || 800;
+        const height = svgRect.height || 92;
+        if (width <= 0) return;
+
+        svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
         const maxVal = Math.max(1, ...items.map((x) => Math.abs(x.netQuote)));
 
-        for (let i = 0; i < count; i++) {
-          const item = items[i];
-          const xTop = ((i + 0.5) / count) * width;
-          // انحنای ملایم S-شکل به سمت مرکز نوار USDT
-          const shift = (xTop < width / 2 ? 12 : -12);
-          const xBottom = Math.max(24, Math.min(width - 24, xTop + shift));
+        nodes.forEach((nodeEl, idx) => {
+          const item = items[idx];
+          if (!item) return;
+
+          const nodeRect = nodeEl.getBoundingClientRect();
+          const centerX = (nodeRect.left - svgRect.left) + (nodeRect.width / 2);
+          const shift = centerX < width / 2 ? Math.min(18, (width / 2 - centerX) * 0.08) : -Math.min(18, (centerX - width / 2) * 0.08);
+          const hubX = Math.max(16, Math.min(width - 16, centerX + shift));
 
           const magRatio = Math.abs(item.netQuote) / maxVal;
-          const strokeWidth = (1.8 + magRatio * 5.2).toFixed(1);
+          const strokeWidth = (1.8 + magRatio * 3.8).toFixed(1);
 
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           let d = '';
           if (mode === 'out') {
-            d = `M ${xTop.toFixed(1)} 2 C ${xTop.toFixed(1)} 36, ${xBottom.toFixed(1)} 52, ${xBottom.toFixed(1)} ${height - 7}`;
+            d = `M ${centerX.toFixed(1)} 2 C ${centerX.toFixed(1)} ${(height * 0.42).toFixed(1)}, ${hubX.toFixed(1)} ${(height * 0.58).toFixed(1)}, ${hubX.toFixed(1)} ${(height - 9).toFixed(1)}`;
             path.setAttribute('stroke', 'url(#outGrad)');
             path.setAttribute('marker-end', 'url(#arrowOut)');
           } else {
-            d = `M ${xBottom.toFixed(1)} 2 C ${xBottom.toFixed(1)} 38, ${xTop.toFixed(1)} 54, ${xTop.toFixed(1)} ${height - 7}`;
+            d = `M ${hubX.toFixed(1)} 2 C ${hubX.toFixed(1)} ${(height * 0.42).toFixed(1)}, ${centerX.toFixed(1)} ${(height * 0.58).toFixed(1)}, ${centerX.toFixed(1)} ${(height - 9).toFixed(1)}`;
             path.setAttribute('stroke', 'url(#inGrad)');
             path.setAttribute('marker-end', 'url(#arrowIn)');
           }
@@ -2049,8 +1907,17 @@
           path.setAttribute('stroke-width', strokeWidth);
           path.setAttribute('stroke-linecap', 'round');
           svgEl.appendChild(path);
-        }
+        });
       }
+
+      function redrawAllConnectors() {
+        drawExactConnectors(elements.outflowSvg, elements.outflowNodesRow, lastRenderedOutflows, 'out');
+        drawExactConnectors(elements.inflowSvg, elements.inflowNodesRow, lastRenderedInflows, 'in');
+      }
+
+      window.addEventListener('resize', () => {
+        if (currentActiveTab === 'flows') redrawAllConnectors();
+      });
 
       function createFlowCoinNode(item, isOut) {
         const el = document.createElement('div');
@@ -2080,7 +1947,7 @@
 
         el.addEventListener('click', () => {
           elements.pairName.value = item.symbol;
-          currentCoinIconUrl = item.iconUrl || '';
+          currentCoinIconUrl = item.iconUrl || getFastIconUrl(item.symbol);
           const priceStr = formatPriceValue(item.price);
           const target = elements.priceTarget.value;
           if (target === 'entry' || target === 'both') elements.entryPrice.value = priceStr;
@@ -2124,6 +1991,9 @@
         const outflows = rows.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 9);
         const inflows = rows.filter((r) => r.netQuote >= 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 9);
 
+        lastRenderedOutflows = outflows;
+        lastRenderedInflows = inflows;
+
         const totalOutAbs = outflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
         const totalInAbs = inflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
         const netTotal = totalInAbs - totalOutAbs;
@@ -2147,8 +2017,7 @@
           inflows.forEach((item) => elements.inflowNodesRow.appendChild(createFlowCoinNode(item, false)));
         }
 
-        drawFlowConnectors(elements.outflowSvg, outflows, 'out');
-        drawFlowConnectors(elements.inflowSvg, inflows, 'in');
+        requestAnimationFrame(() => redrawAllConnectors());
       }
 
       async function loadFlowData(tf, forceRefresh = false) {
@@ -2171,7 +2040,6 @@
 
         let validRows = results.filter(Boolean);
 
-        // اگر صرافی‌ها در شبکه کاربر بسته بودند، از پشتیبان یکپارچه CoinGecko بگیر
         if (validRows.length === 0) {
           validRows = await fetchCoinGeckoBatchFallback(tf);
         }
@@ -2200,10 +2068,11 @@
           return;
         }
 
+        lastRenderedOutflows = [];
+        lastRenderedInflows = [];
         elements.outflowNodesRow.innerHTML = '<div class="flow-empty-notice">دریافت داده از سرورهای عمومی ممکن نشد؛ اینترنت یا فیلترشکن را بررسی کن و دوباره «به‌روزرسانی داده» را بزن.</div>';
         elements.inflowNodesRow.innerHTML = '';
-        drawFlowConnectors(elements.outflowSvg, [], 'out');
-        drawFlowConnectors(elements.inflowSvg, [], 'in');
+        redrawAllConnectors();
         elements.flowUpdatedAt.textContent = 'خطای اتصال';
       }
 
@@ -2235,7 +2104,7 @@
           return;
         }
 
-        const quickIcon = `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`;
+        const quickIcon = getFastIconUrl(info.symbol);
         currentCoinIconUrl = quickIcon;
         renderSearchBarIcon(info.symbol, quickIcon);
         renderResultCoinIcon(info.symbol, quickIcon);
@@ -2265,7 +2134,7 @@
 
         elements.fetchPriceBtn.classList.add('loading');
         elements.fetchPriceBtn.disabled = true;
-        const activeIcon = currentCoinIconUrl || `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`;
+        const activeIcon = currentCoinIconUrl || getFastIconUrl(info.symbol);
         setPriceStatusWithIcon(info.symbol, activeIcon, `در حال دریافت قیمت ${info.symbol}...`, 'info');
 
         const res = await fetchCoinPrice(info);
@@ -2293,17 +2162,12 @@
 
         hideSearchError();
         setPriceStatusWithIcon(res.label, currentCoinIconUrl, `${res.label}: ${formatted} دلار (${res.source})`, 'success');
-        addValidCoinToHistory({
-          symbol: res.label,
-          iconUrl: currentCoinIconUrl
-        });
+        addValidCoinToHistory({ symbol: res.label, iconUrl: currentCoinIconUrl });
         saveState();
         calculatePnL(true);
       });
 
-      elements.tvErrorRetry.addEventListener('click', () => {
-        elements.fetchPriceBtn.click();
-      });
+      elements.tvErrorRetry.addEventListener('click', () => elements.fetchPriceBtn.click());
 
       elements.pairName.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -2313,9 +2177,7 @@
       });
 
       function formatSignedNumber(num, decimals = 2) {
-        if (!Number.isFinite(num) || Math.abs(num) < Math.pow(10, -decimals) / 2) {
-          return (0).toFixed(decimals);
-        }
+        if (!Number.isFinite(num) || Math.abs(num) < Math.pow(10, -decimals) / 2) return (0).toFixed(decimals);
         const absVal = Math.abs(num).toFixed(decimals);
         return num > 0 ? `+${absVal}` : `-${absVal}`;
       }
@@ -2471,18 +2333,18 @@
         });
       }
 
+      preloadCoinIcons();
+
       const savedTheme = safeGet(THEME_KEY);
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        setTheme(savedTheme);
-      } else {
-        setTheme('light');
-      }
+      if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+      else setTheme('light');
+
       if (safeGet(STEPPER_KEY) === '1') setSteppersVisible(true);
       loadState();
       if (elements.pairName.value.trim()) {
         const info = extractQueryToken(elements.pairName.value);
         if (info) {
-          const icon = currentCoinIconUrl || `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`;
+          const icon = currentCoinIconUrl || getFastIconUrl(info.symbol);
           renderSearchBarIcon(info.symbol, icon);
         }
       }
