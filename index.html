@@ -86,7 +86,7 @@
 
     .container {
       width: 100%;
-      max-width: 920px;
+      max-width: 980px;
       animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
@@ -799,7 +799,7 @@
       display: block;
     }
 
-    /* تب جریان نقدینگی - چیدمان تصویری با فلش و هاب مرکزی */
+    /* تب جریان نقدینگی - مشابه عکس مرجع با تم Midnight Black و Lime Green */
     .flow-controls-bar {
       display: flex;
       align-items: center;
@@ -883,77 +883,91 @@
       padding-bottom: 6px;
     }
 
+    /* بوم تیره مشابه عکس مرجع برای خوانایی بالای فلش‌ها و رنگ‌ها */
     .flow-diagram-canvas {
-      min-width: 720px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 16px 12px;
+      min-width: 780px;
+      background: #0b0b0c;
+      border: 1px solid #27272a;
+      border-radius: 22px;
+      padding: 20px 14px;
       position: relative;
+      color: #ffffff;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
     }
 
     .flow-nodes-row {
       display: flex;
       justify-content: space-around;
-      align-items: flex-start;
-      gap: 6px;
+      align-items: flex-end;
+      gap: 4px;
       direction: ltr;
+      min-height: 82px;
+    }
+
+    .flow-nodes-row.bottom-row {
+      align-items: flex-start;
     }
 
     .flow-node-item {
-      width: 82px;
+      flex: 1;
+      min-width: 68px;
+      max-width: 96px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 3px;
+      gap: 4px;
       cursor: pointer;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 12px;
       transition: transform 0.18s ease, background-color 0.18s ease;
-      flex-shrink: 0;
     }
 
     .flow-node-item:hover {
       transform: translateY(-2px);
-      background: var(--accent-soft);
+      background: rgba(197, 244, 50, 0.12);
     }
 
     .flow-node-val {
       font-size: 0.74rem;
       font-weight: 800;
       line-height: 1.2;
+      direction: ltr;
     }
 
+    .flow-node-val.out-val { color: #f87171; }
+    .flow-node-val.in-val { color: #c5f432; }
+
     .flow-node-sym {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      color: var(--text-main);
+      color: #ffffff;
       line-height: 1.1;
     }
 
     .flow-node-icon-box {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: var(--bg-card);
-      border: 2px solid var(--border-color);
-      box-shadow: var(--shadow-sm);
+      background: #18181b;
+      border: 2px solid #2e2e36;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
     .flow-node-icon-box .coin-avatar,
     .flow-node-icon-box .coin-fallback-badge {
-      width: 28px;
-      height: 28px;
-      font-size: 0.72rem;
+      width: 30px;
+      height: 30px;
+      font-size: 0.74rem;
+      border: none;
     }
 
     .flow-svg-wrap {
       width: 100%;
-      height: 68px;
+      height: 92px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -962,46 +976,49 @@
 
     .flow-svg-wrap svg {
       width: 100%;
-      height: 68px;
+      height: 92px;
       overflow: visible;
     }
 
     .flow-usdt-hub {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-focus);
+      background: linear-gradient(90deg, #161626 0%, #1d1c36 50%, #161626 100%);
+      border: 1.5px solid #4c4a8a;
       border-radius: 14px;
-      padding: 10px 16px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 18px;
       flex-wrap: wrap;
       direction: ltr;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 0 26px rgba(99, 102, 241, 0.22);
     }
 
     .hub-brand {
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 800;
-      background: var(--accent);
-      color: var(--accent-text);
-      padding: 3px 10px;
-      border-radius: 8px;
+      color: #ffffff;
+      letter-spacing: 0.5px;
     }
 
     .hub-metrics {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       font-size: 0.82rem;
       font-weight: 800;
     }
 
+    .hub-out { color: #f87171; }
+    .hub-in { color: #34d399; }
+    .hub-net { color: #c5f432; }
+
     .flow-empty-notice {
-      padding: 22px 14px;
+      width: 100%;
+      padding: 18px 14px;
       text-align: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      font-size: 0.82rem;
+      color: #a1a1aa;
       line-height: 1.75;
     }
 
@@ -1286,16 +1303,16 @@
         </button>
 
         <p class="disclaimer">
-          محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است. کارمزد با نرخ یکسان برای ورود و خروج تخمین زده می‌شود. فاندینگ، اسلیپیج و قیمت لیکویید شدن محاسبه نمی‌شوند. دریافت قیمت لحظه‌ای برای رمزارزها و توکن‌های پشتیبانی‌شده در APIهای عمومی انجام می‌شود.
+          محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است. کارمزد با نرخ یکسان برای ورود و خروج تخمین زده می‌شود. فاندینگ، اسلیپیج و قیمت لیکویید شدن محاسبه نمی‌شوند.
         </p>
       </main>
     </section>
 
-    <!-- تب ۲: جریان نقدینگی چندمنبعی با نمودار فلش و هاب USDT -->
+    <!-- تب ۲: جریان نقدینگی چندمنبعی با نمودار فلش S-شکل و هاب USDT -->
     <section class="view-section" id="view-flows" aria-label="جریان">
       <main class="calculator-card">
         <div class="card-header">
-          <h1 class="card-title">جریان ورود و خروج حجم (چند صرافی عمومی)</h1>
+          <h1 class="card-title">جریان ورود و خروج حجم (چند صرافی)</h1>
           <span class="save-indicator visible" id="flowTfBadge">4h</span>
         </div>
 
@@ -1315,57 +1332,62 @@
         </div>
 
         <div class="flow-meta-line">
-          <span id="flowSourceStatus">منبع: تجمیع/میانگین APIهای عمومی رایگان (بدون کلید یا هزینه)</span>
-          <span id="flowUpdatedAt">در حال بارگذاری...</span>
+          <span id="flowSourceStatus">آماده دریافت داده از صرافی‌های عمومی (رایگان و بدون کلید API)</span>
+          <span id="flowUpdatedAt">—</span>
         </div>
 
         <div class="flow-stage-scroll">
           <div class="flow-diagram-canvas" id="flowDiagramCanvas">
+            <!-- ردیف بالا: خروج پول به سمت USDT -->
             <div class="flow-nodes-row" id="outflowNodesRow"></div>
 
+            <!-- فلش‌های خروجی (از بالا به نوار USDT) -->
             <div class="flow-svg-wrap">
-              <svg id="outflowSvg" viewBox="0 0 700 68" preserveAspectRatio="none">
+              <svg id="outflowSvg" viewBox="0 0 800 92" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="outGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#f87171" stop-opacity="0.9" />
-                    <stop offset="100%" stop-color="#c084fc" stop-opacity="0.85" />
+                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#818cf8" stop-opacity="0.9" />
                   </linearGradient>
-                  <marker id="arrowOut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#c084fc" />
+                  <marker id="arrowOut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#818cf8" />
                   </marker>
                 </defs>
               </svg>
             </div>
 
+            <!-- نوار مرکزی USDT -->
             <div class="flow-usdt-hub">
               <span class="hub-brand">USDT</span>
               <div class="hub-metrics">
-                <span class="text-loss" id="hubOutSum">OUT: $0</span>
-                <span class="text-profit" id="hubInSum">IN: $0</span>
-                <span id="hubNetSum">NET: $0</span>
+                <span class="hub-out" id="hubOutSum">OUT $0</span>
+                <span class="hub-in" id="hubInSum">IN $0</span>
+                <span class="hub-net" id="hubNetSum">NET $0</span>
               </div>
             </div>
 
+            <!-- فلش‌های ورودی (از نوار USDT به پایین) -->
             <div class="flow-svg-wrap">
-              <svg id="inflowSvg" viewBox="0 0 700 68" preserveAspectRatio="none">
+              <svg id="inflowSvg" viewBox="0 0 800 92" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="inGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.85" />
-                    <stop offset="100%" stop-color="#34d399" stop-opacity="0.95" />
+                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.9" />
+                    <stop offset="100%" stop-color="#c5f432" stop-opacity="0.95" />
                   </linearGradient>
-                  <marker id="arrowIn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#34d399" />
+                  <marker id="arrowIn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#c5f432" />
                   </marker>
                 </defs>
               </svg>
             </div>
 
-            <div class="flow-nodes-row" id="inflowNodesRow"></div>
+            <!-- ردیف پایین: ورود پول از USDT به کوین‌ها -->
+            <div class="flow-nodes-row bottom-row" id="inflowNodesRow"></div>
           </div>
         </div>
 
         <p class="disclaimer">
-          این بخش از APIهای عمومی و رایگان صرافی‌ها/منابع بازار استفاده می‌کند و بدون پرداخت هزینه است. در هر تایم‌فریم، فشار خالص خرید/فروش حجم دلاری محاسبه و روی کوین‌های با جریان منفی (خروجی به سمت هاب USDT) و مثبت (ورودی از هاب USDT به کوین) نمایش داده می‌شود. روی هر کوین کلیک کن تا قیمتش به ماشین‌حساب منتقل شود.
+          داده‌ها از سرور عمومی بدون محدودیت بایننس (<code>data-api.binance.vision</code>) و صرافی‌های Bybit / OKX میانگین‌گیری می‌شوند و در صورت محدودیت شبکه از پشتیبان CoinGecko استفاده می‌شود. روی هر کوین کلیک کن تا قیمتش مستقیم به ماشین‌حساب منتقل شود.
         </p>
       </main>
     </section>
@@ -1407,11 +1429,27 @@
     (function () {
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
-      const FLOW_CACHE_KEY = 'pnl_calc_flow_multi_cache_v1';
+      const FLOW_CACHE_KEY = 'pnl_calc_flow_v3_cache';
       const THEME_KEY = 'pnl_calc_theme_v1';
       const STEPPER_KEY = 'pnl_calc_steppers_v1';
       const MAX_HISTORY = 3;
-      const FLOW_COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'TON', 'PEPE', 'PAXG'];
+
+      const FLOW_COINS = [
+        { sym: 'BTC', cgId: 'bitcoin' },
+        { sym: 'ETH', cgId: 'ethereum' },
+        { sym: 'SOL', cgId: 'solana' },
+        { sym: 'BNB', cgId: 'binancecoin' },
+        { sym: 'XRP', cgId: 'ripple' },
+        { sym: 'DOGE', cgId: 'dogecoin' },
+        { sym: 'ADA', cgId: 'cardano' },
+        { sym: 'AVAX', cgId: 'avalanche-2' },
+        { sym: 'LINK', cgId: 'chainlink' },
+        { sym: 'TON', cgId: 'the-open-network' },
+        { sym: 'PEPE', cgId: 'pepe' },
+        { sym: 'PAXG', cgId: 'pax-gold' },
+        { sym: 'NEAR', cgId: 'near' },
+        { sym: 'ARB', cgId: 'arbitrum' }
+      ];
 
       const $ = (id) => document.getElementById(id);
 
@@ -1470,7 +1508,6 @@
         inflowNodesRow: $('inflowNodesRow'),
         outflowSvg: $('outflowSvg'),
         inflowSvg: $('inflowSvg'),
-        hubTfLabel: $('hubTfLabel'),
         hubOutSum: $('hubOutSum'),
         hubInSum: $('hubInSum'),
         hubNetSum: $('hubNetSum')
@@ -1771,27 +1808,23 @@
       async function fetchCoinPrice(queryInfo) {
         const { raw, symbol } = queryInfo;
 
-        const capSearch = await fetchJson(`https://api.coincap.io/v2/assets?search=${encodeURIComponent(symbol)}&limit=5`);
-        if (capSearch && Array.isArray(capSearch.data) && capSearch.data.length > 0) {
-          const exactSymbol = capSearch.data.find((a) => (a.symbol || '').toUpperCase() === symbol);
-          const chosen = exactSymbol || capSearch.data[0];
-          const p = parseFloat(chosen.priceUsd);
-          if (p > 0) {
-            const sym = (chosen.symbol || symbol).toUpperCase();
-            return {
-              price: p,
-              source: 'CoinCap',
-              label: sym,
-              iconUrl: `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
-            };
-          }
+        // 1. Binance Vision (Unblocked & CORS-friendly)
+        const binData = await fetchJson(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(symbol + 'USDT')}`, 3500);
+        if (binData && parseFloat(binData.price) > 0) {
+          return {
+            price: parseFloat(binData.price),
+            source: 'Binance',
+            label: symbol,
+            iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
+          };
         }
 
-        const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`);
+        // 2. CoinGecko
+        const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`, 4000);
         if (cgSearch && Array.isArray(cgSearch.coins) && cgSearch.coins.length > 0) {
           const exactCoin = cgSearch.coins.find((c) => (c.symbol || '').toUpperCase() === symbol) || cgSearch.coins[0];
           if (exactCoin && exactCoin.id) {
-            const cgPrice = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(exactCoin.id)}&vs_currencies=usd`);
+            const cgPrice = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(exactCoin.id)}&vs_currencies=usd`, 4000);
             const p = cgPrice && cgPrice[exactCoin.id] ? parseFloat(cgPrice[exactCoin.id].usd) : 0;
             if (p > 0) {
               const sym = (exactCoin.symbol || symbol).toUpperCase();
@@ -1805,24 +1838,19 @@
           }
         }
 
-        const binData = await fetchJson(`https://api.binance.com/api/v3/ticker/price?symbol=${encodeURIComponent(symbol + 'USDT')}`);
-        if (binData && parseFloat(binData.price) > 0) {
-          return {
-            price: parseFloat(binData.price),
-            source: 'Binance',
-            label: symbol,
-            iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
-          };
-        }
-
-        if (raw !== symbol.toLowerCase()) {
-          const capDirect = await fetchJson(`https://api.coincap.io/v2/assets/${encodeURIComponent(raw)}`);
-          if (capDirect && capDirect.data && parseFloat(capDirect.data.priceUsd) > 0) {
+        // 3. CoinCap
+        const capSearch = await fetchJson(`https://api.coincap.io/v2/assets?search=${encodeURIComponent(symbol)}&limit=5`, 4000);
+        if (capSearch && Array.isArray(capSearch.data) && capSearch.data.length > 0) {
+          const exactSymbol = capSearch.data.find((a) => (a.symbol || '').toUpperCase() === symbol);
+          const chosen = exactSymbol || capSearch.data[0];
+          const p = parseFloat(chosen.priceUsd);
+          if (p > 0) {
+            const sym = (chosen.symbol || symbol).toUpperCase();
             return {
-              price: parseFloat(capDirect.data.priceUsd),
+              price: p,
               source: 'CoinCap',
-              label: symbol,
-              iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
+              label: sym,
+              iconUrl: `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
             };
           }
         }
@@ -1840,26 +1868,18 @@
       function formatCompactUsd(amount) {
         const abs = Math.abs(amount);
         const sign = amount > 0 ? '+' : amount < 0 ? '-' : '';
-        if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
-        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
-        if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+        if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(2)}B`;
+        if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(1)}M`;
+        if (abs >= 1e3) return `${sign}${(abs / 1e3).toFixed(0)}K`;
         return `${sign}$${abs.toFixed(0)}`;
       }
 
       function formatCompactUnsignedUsd(amount) {
         const abs = Math.abs(amount);
-        if (abs >= 1e9) return `$${(abs / 1e9).toFixed(2)}B`;
-        if (abs >= 1e6) return `$${(abs / 1e6).toFixed(2)}M`;
-        if (abs >= 1e3) return `$${(abs / 1e3).toFixed(1)}K`;
+        if (abs >= 1e9) return `${(abs / 1e9).toFixed(2)}B`;
+        if (abs >= 1e6) return `${(abs / 1e6).toFixed(1)}M`;
+        if (abs >= 1e3) return `${(abs / 1e3).toFixed(0)}K`;
         return `$${abs.toFixed(0)}`;
-      }
-
-      function mapTfToKucoin(tf) {
-        if (tf === '1m') return '1min';
-        if (tf === '15m') return '15min';
-        if (tf === '1h') return '1hour';
-        if (tf === '4h') return '4hour';
-        return '1day';
       }
 
       function mapTfToBybit(tf) {
@@ -1878,22 +1898,14 @@
         return '1D';
       }
 
-      function mapTfToGate(tf) {
-        if (tf === '1m') return '1m';
-        if (tf === '15m') return '15m';
-        if (tf === '1h') return '1h';
-        if (tf === '4h') return '4h';
-        return '1d';
-      }
-
-      async function fetchExchangeSampleForCoin(symbol, tf) {
-        const sym = symbol.toUpperCase();
+      async function fetchExchangeSampleForCoin(coinObj, tf) {
+        const sym = coinObj.sym;
         const samples = [];
 
         const tasks = [
-          // 1. Binance public klines (has takerBuyQuoteAssetVolume at index 10)
+          // 1. Binance Vision (CORS-enabled, no geo-block, exact takerBuyQuoteAssetVolume)
           (async () => {
-            const d = await fetchJson(`https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(tf)}&limit=1`, 3500);
+            const d = await fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(tf)}&limit=1`, 4500);
             if (!Array.isArray(d) || !d[0]) return null;
             const open = parseFloat(d[0][1]);
             const close = parseFloat(d[0][4]);
@@ -1904,36 +1916,14 @@
             return {
               source: 'Binance',
               price: close,
-              netQuote: buyQVol - sellQVol,
-              changePct: open > 0 ? ((close - open) / open) * 100 : 0
+              netQuote: buyQVol - sellQVol
             };
           })(),
 
-          // 2. KuCoin public candles (open, close, volume, turnover)
-          (async () => {
-            const kTf = mapTfToKucoin(tf);
-            const d = await fetchJson(`https://api.kucoin.com/api/v1/market/candles?type=${encodeURIComponent(kTf)}&symbol=${encodeURIComponent(sym + '-USDT')}`, 3500);
-            if (!d || !Array.isArray(d.data) || !d.data[0]) return null;
-            const c = d.data[0];
-            const open = parseFloat(c[1]);
-            const close = parseFloat(c[2]);
-            const turnover = parseFloat(c[6]);
-            if (!(close > 0) || !(turnover > 0)) return null;
-            const chgRatio = open > 0 ? (close - open) / open : 0;
-            const buyRatio = Math.min(0.85, Math.max(0.15, 0.5 + chgRatio * 8));
-            const netQuote = turnover * (buyRatio * 2 - 1);
-            return {
-              source: 'KuCoin',
-              price: close,
-              netQuote,
-              changePct: chgRatio * 100
-            };
-          })(),
-
-          // 3. Bybit public linear/spot kline
+          // 2. Bybit public spot kline
           (async () => {
             const bTf = mapTfToBybit(tf);
-            const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(bTf)}&limit=1`, 3500);
+            const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(bTf)}&limit=1`, 4000);
             const list = d && d.result && Array.isArray(d.result.list) ? d.result.list : null;
             if (!list || !list[0]) return null;
             const k = list[0];
@@ -1946,15 +1936,14 @@
             return {
               source: 'Bybit',
               price: close,
-              netQuote: turnover * (buyRatio * 2 - 1),
-              changePct: chgRatio * 100
+              netQuote: turnover * (buyRatio * 2 - 1)
             };
           })(),
 
-          // 4. OKX public candles
+          // 3. OKX public candles
           (async () => {
             const oTf = mapTfToOkx(tf);
-            const d = await fetchJson(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(sym + '-USDT')}&bar=${encodeURIComponent(oTf)}&limit=1`, 3500);
+            const d = await fetchJson(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(sym + '-USDT')}&bar=${encodeURIComponent(oTf)}&limit=1`, 4000);
             if (!d || !Array.isArray(d.data) || !d.data[0]) return null;
             const k = d.data[0];
             const open = parseFloat(k[1]);
@@ -1966,28 +1955,7 @@
             return {
               source: 'OKX',
               price: close,
-              netQuote: volCcyQuote * (buyRatio * 2 - 1),
-              changePct: chgRatio * 100
-            };
-          })(),
-
-          // 5. Gate.io public candlesticks
-          (async () => {
-            const gTf = mapTfToGate(tf);
-            const d = await fetchJson(`https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=${encodeURIComponent(sym + '_USDT')}&interval=${encodeURIComponent(gTf)}&limit=1`, 3500);
-            if (!Array.isArray(d) || !d[0]) return null;
-            const k = d[0];
-            const quoteVol = parseFloat(k[1]);
-            const close = parseFloat(k[2]);
-            const open = parseFloat(k[5]);
-            if (!(close > 0) || !(quoteVol > 0)) return null;
-            const chgRatio = open > 0 ? (close - open) / open : 0;
-            const buyRatio = Math.min(0.85, Math.max(0.15, 0.5 + chgRatio * 8));
-            return {
-              source: 'Gate',
-              price: close,
-              netQuote: quoteVol * (buyRatio * 2 - 1),
-              changePct: chgRatio * 100
+              netQuote: volCcyQuote * (buyRatio * 2 - 1)
             };
           })()
         ];
@@ -2003,57 +1971,84 @@
 
         const avgPrice = samples.reduce((s, x) => s + x.price, 0) / samples.length;
         const avgNetQuote = samples.reduce((s, x) => s + x.netQuote, 0) / samples.length;
-        const avgChangePct = samples.reduce((s, x) => s + x.changePct, 0) / samples.length;
 
         return {
           symbol: sym,
           price: avgPrice,
           netQuote: avgNetQuote,
-          changePct: avgChangePct,
+          iconUrl: `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`,
           sourcesUsed: samples.map((x) => x.source)
         };
       }
 
-      function drawFlowConnectors(svgEl, topCount, bottomCount, mode) {
+      // پشتیبان یکپارچه CoinGecko (فقط ۱ درخواست برای همه کوین‌ها در صورت بسته بودن همه صرافی‌ها)
+      async function fetchCoinGeckoBatchFallback(tf) {
+        const ids = FLOW_COINS.map((c) => c.cgId).join(',');
+        const data = await fetchJson(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=1h,24h`, 5500);
+        if (!Array.isArray(data) || !data.length) return [];
+
+        const tfScale = tf === '1m' ? 1 / 1440 : tf === '15m' ? 1 / 96 : tf === '1h' ? 1 / 24 : tf === '4h' ? 1 / 6 : 1;
+
+        return data.map((coin) => {
+          const matched = FLOW_COINS.find((c) => c.cgId === coin.id);
+          const sym = matched ? matched.sym : (coin.symbol || '').toUpperCase();
+          const vol24h = parseFloat(coin.total_volume) || 0;
+          const pct = tf === '1d'
+            ? (parseFloat(coin.price_change_percentage_24h) || 0)
+            : (parseFloat(coin.price_change_percentage_1h_in_currency) || parseFloat(coin.price_change_percentage_24h) || 0);
+          const estVol = vol24h * tfScale;
+          const ratio = Math.min(0.75, Math.max(-0.75, pct / 12));
+          return {
+            symbol: sym,
+            price: parseFloat(coin.current_price) || 0,
+            netQuote: estVol * ratio,
+            iconUrl: coin.image || `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`,
+            sourcesUsed: ['CoinGecko']
+          };
+        }).filter((r) => r.price > 0);
+      }
+
+      // رسم فلش‌های S-شکل موازی با ضخامت متناسب با حجم (دقیقاً مشابه عکس مرجع)
+      function drawFlowConnectors(svgEl, items, mode) {
         if (!svgEl) return;
         const defs = svgEl.querySelector('defs');
         svgEl.innerHTML = '';
         if (defs) svgEl.appendChild(defs);
 
-        const width = 700;
-        const height = 68;
-        const hubX = width / 2;
+        const count = items.length;
+        if (!count) return;
 
-        if (mode === 'out') {
-          if (!topCount) return;
-          for (let i = 0; i < topCount; i++) {
-            const startX = ((i + 0.5) / topCount) * width;
-            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            const c1y = 26;
-            const c2y = 44;
-            const d = `M ${startX.toFixed(1)} 2 C ${startX.toFixed(1)} ${c1y}, ${hubX.toFixed(1)} ${c2y}, ${hubX.toFixed(1)} ${height - 6}`;
-            path.setAttribute('d', d);
-            path.setAttribute('fill', 'none');
+        const width = 800;
+        const height = 92;
+        const maxVal = Math.max(1, ...items.map((x) => Math.abs(x.netQuote)));
+
+        for (let i = 0; i < count; i++) {
+          const item = items[i];
+          const xTop = ((i + 0.5) / count) * width;
+          // انحنای ملایم S-شکل به سمت مرکز نوار USDT
+          const shift = (xTop < width / 2 ? 12 : -12);
+          const xBottom = Math.max(24, Math.min(width - 24, xTop + shift));
+
+          const magRatio = Math.abs(item.netQuote) / maxVal;
+          const strokeWidth = (1.8 + magRatio * 5.2).toFixed(1);
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          let d = '';
+          if (mode === 'out') {
+            d = `M ${xTop.toFixed(1)} 2 C ${xTop.toFixed(1)} 36, ${xBottom.toFixed(1)} 52, ${xBottom.toFixed(1)} ${height - 7}`;
             path.setAttribute('stroke', 'url(#outGrad)');
-            path.setAttribute('stroke-width', '2');
             path.setAttribute('marker-end', 'url(#arrowOut)');
-            svgEl.appendChild(path);
-          }
-        } else {
-          if (!bottomCount) return;
-          for (let i = 0; i < bottomCount; i++) {
-            const endX = ((i + 0.5) / bottomCount) * width;
-            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            const c1y = 22;
-            const c2y = 42;
-            const d = `M ${hubX.toFixed(1)} 4 C ${hubX.toFixed(1)} ${c1y}, ${endX.toFixed(1)} ${c2y}, ${endX.toFixed(1)} ${height - 6}`;
-            path.setAttribute('d', d);
-            path.setAttribute('fill', 'none');
+          } else {
+            d = `M ${xBottom.toFixed(1)} 2 C ${xBottom.toFixed(1)} 38, ${xTop.toFixed(1)} 54, ${xTop.toFixed(1)} ${height - 7}`;
             path.setAttribute('stroke', 'url(#inGrad)');
-            path.setAttribute('stroke-width', '2');
             path.setAttribute('marker-end', 'url(#arrowIn)');
-            svgEl.appendChild(path);
           }
+
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke-width', strokeWidth);
+          path.setAttribute('stroke-linecap', 'round');
+          svgEl.appendChild(path);
         }
       }
 
@@ -2061,35 +2056,23 @@
         const el = document.createElement('div');
         el.className = 'flow-node-item';
 
+        const iconBox = document.createElement('div');
+        iconBox.className = 'flow-node-icon-box';
+        iconBox.appendChild(createCoinVisual(item.symbol, item.iconUrl));
+
+        const sym = document.createElement('div');
+        sym.className = 'flow-node-sym';
+        sym.textContent = item.symbol;
+
+        const val = document.createElement('div');
+        val.className = `flow-node-val ${isOut ? 'out-val' : 'in-val'}`;
+        val.textContent = formatCompactUsd(item.netQuote);
+
         if (isOut) {
-          const val = document.createElement('div');
-          val.className = 'flow-node-val text-loss';
-          val.textContent = formatCompactUsd(item.netQuote);
-
-          const sym = document.createElement('div');
-          sym.className = 'flow-node-sym';
-          sym.textContent = item.symbol;
-
-          const iconBox = document.createElement('div');
-          iconBox.className = 'flow-node-icon-box';
-          iconBox.appendChild(createCoinVisual(item.symbol, `https://assets.coincap.io/assets/icons/${item.symbol.toLowerCase()}@2x.png`));
-
           el.appendChild(val);
           el.appendChild(sym);
           el.appendChild(iconBox);
         } else {
-          const iconBox = document.createElement('div');
-          iconBox.className = 'flow-node-icon-box';
-          iconBox.appendChild(createCoinVisual(item.symbol, `https://assets.coincap.io/assets/icons/${item.symbol.toLowerCase()}@2x.png`));
-
-          const sym = document.createElement('div');
-          sym.className = 'flow-node-sym';
-          sym.textContent = item.symbol;
-
-          const val = document.createElement('div');
-          val.className = 'flow-node-val text-profit';
-          val.textContent = formatCompactUsd(item.netQuote);
-
           el.appendChild(iconBox);
           el.appendChild(sym);
           el.appendChild(val);
@@ -2097,13 +2080,13 @@
 
         el.addEventListener('click', () => {
           elements.pairName.value = item.symbol;
-          currentCoinIconUrl = `https://assets.coincap.io/assets/icons/${item.symbol.toLowerCase()}@2x.png`;
+          currentCoinIconUrl = item.iconUrl || '';
           const priceStr = formatPriceValue(item.price);
           const target = elements.priceTarget.value;
           if (target === 'entry' || target === 'both') elements.entryPrice.value = priceStr;
           if (target === 'exit' || target === 'both') elements.exitPrice.value = priceStr;
           renderSearchBarIcon(item.symbol, currentCoinIconUrl);
-          setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol}: ${priceStr} دلار (میانگین صرافی‌ها)`, 'success');
+          setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol}: ${priceStr} دلار (از تب جریان)`, 'success');
           saveState();
           calculatePnL(true);
           switchTab('calculator');
@@ -2131,40 +2114,47 @@
 
       function renderFlowDiagram(rows, tf, timestampText, fromCache, activeExchanges) {
         elements.flowTfBadge.textContent = tf === '1d' ? '1D' : tf;
-        elements.hubTfLabel.textContent = tf === '1d' ? '1D' : tf;
         elements.flowUpdatedAt.textContent = `به‌روزرسانی: ${timestampText}`;
 
-        const exLabel = activeExchanges && activeExchanges.length ? activeExchanges.join('، ') : 'صرافی‌های عمومی';
+        const exLabel = activeExchanges && activeExchanges.length ? activeExchanges.join(' + ') : 'بازار عمومی';
         elements.flowSourceStatus.textContent = fromCache
           ? `کش ذخیره‌شده (${exLabel})`
           : `میانگین زنده از: ${exLabel}`;
 
-        const outflows = rows.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 7);
-        const inflows = rows.filter((r) => r.netQuote >= 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 7);
+        const outflows = rows.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 9);
+        const inflows = rows.filter((r) => r.netQuote >= 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 9);
 
         const totalOutAbs = outflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
         const totalInAbs = inflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
         const netTotal = totalInAbs - totalOutAbs;
 
-        elements.hubOutSum.textContent = `OUT: -${formatCompactUnsignedUsd(totalOutAbs)}`;
-        elements.hubInSum.textContent = `IN: +${formatCompactUnsignedUsd(totalInAbs)}`;
-        elements.hubNetSum.textContent = `NET: ${formatCompactUsd(netTotal)}`;
-        elements.hubNetSum.className = netTotal >= 0 ? 'text-profit' : 'text-loss';
+        elements.hubOutSum.textContent = `OUT -${formatCompactUnsignedUsd(totalOutAbs)}`;
+        elements.hubInSum.textContent = `IN +${formatCompactUnsignedUsd(totalInAbs)}`;
+        elements.hubNetSum.textContent = `NET ${formatCompactUsd(netTotal)}`;
 
         elements.outflowNodesRow.innerHTML = '';
         elements.inflowNodesRow.innerHTML = '';
 
-        outflows.forEach((item) => elements.outflowNodesRow.appendChild(createFlowCoinNode(item, true)));
-        inflows.forEach((item) => elements.inflowNodesRow.appendChild(createFlowCoinNode(item, false)));
+        if (!outflows.length) {
+          elements.outflowNodesRow.innerHTML = '<div class="flow-empty-notice">در این تایم‌فریم خروج خالصی ثبت نشد.</div>';
+        } else {
+          outflows.forEach((item) => elements.outflowNodesRow.appendChild(createFlowCoinNode(item, true)));
+        }
 
-        drawFlowConnectors(elements.outflowSvg, outflows.length, inflows.length, 'out');
-        drawFlowConnectors(elements.inflowSvg, outflows.length, inflows.length, 'in');
+        if (!inflows.length) {
+          elements.inflowNodesRow.innerHTML = '<div class="flow-empty-notice">در این تایم‌فریم ورود خالصی ثبت نشد.</div>';
+        } else {
+          inflows.forEach((item) => elements.inflowNodesRow.appendChild(createFlowCoinNode(item, false)));
+        }
+
+        drawFlowConnectors(elements.outflowSvg, outflows, 'out');
+        drawFlowConnectors(elements.inflowSvg, inflows, 'in');
       }
 
       async function loadFlowData(tf, forceRefresh = false) {
         const cache = getFlowCache();
         const cachedEntry = cache[tf];
-        const freshMs = 30000;
+        const freshMs = 25000;
 
         if (!forceRefresh && cachedEntry && Array.isArray(cachedEntry.rows) && cachedEntry.rows.length > 0 && (Date.now() - cachedEntry.savedAt < freshMs)) {
           renderFlowDiagram(cachedEntry.rows, tf, cachedEntry.timeStr, true, cachedEntry.exchanges || []);
@@ -2173,21 +2163,26 @@
 
         elements.flowSpinner.style.display = 'inline-block';
         elements.refreshFlowBtn.disabled = true;
-        elements.flowUpdatedAt.textContent = 'در حال دریافت داده از صرافی‌ها...';
+        elements.flowUpdatedAt.textContent = 'در حال دریافت داده...';
 
         const results = await Promise.all(
-          FLOW_COINS.map((sym) => fetchExchangeSampleForCoin(sym, tf))
+          FLOW_COINS.map((coin) => fetchExchangeSampleForCoin(coin, tf))
         );
+
+        let validRows = results.filter(Boolean);
+
+        // اگر صرافی‌ها در شبکه کاربر بسته بودند، از پشتیبان یکپارچه CoinGecko بگیر
+        if (validRows.length === 0) {
+          validRows = await fetchCoinGeckoBatchFallback(tf);
+        }
 
         elements.flowSpinner.style.display = 'none';
         elements.refreshFlowBtn.disabled = false;
 
-        const validRows = results.filter(Boolean);
-        const exchangeSet = new Set();
-        validRows.forEach((r) => (r.sourcesUsed || []).forEach((s) => exchangeSet.add(s)));
-        const activeExchanges = Array.from(exchangeSet);
-
         if (validRows.length > 0) {
+          const exchangeSet = new Set();
+          validRows.forEach((r) => (r.sourcesUsed || []).forEach((s) => exchangeSet.add(s)));
+          const activeExchanges = Array.from(exchangeSet);
           const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           setFlowCacheEntry(tf, {
             rows: validRows,
@@ -2201,18 +2196,15 @@
 
         if (cachedEntry && Array.isArray(cachedEntry.rows) && cachedEntry.rows.length > 0) {
           renderFlowDiagram(cachedEntry.rows, tf, cachedEntry.timeStr, true, cachedEntry.exchanges || []);
-          elements.flowSourceStatus.textContent = 'اتصال مستقیم در لحظه برقرار نشد؛ آخرین داده کش‌شده نمایش داده شد';
+          elements.flowSourceStatus.textContent = 'اتصال مستقیم برقرار نشد؛ آخرین داده کش‌شده نمایش داده شد';
           return;
         }
 
-        elements.outflowNodesRow.innerHTML = '<div class="flow-empty-notice">هیچ‌کدام از APIهای عمومی صرافی‌ها در این شبکه/مرورگر پاسخ ندادند. اینترنت یا DNS/VPN را بررسی کن و «به‌روزرسانی داده» را بزن.</div>';
+        elements.outflowNodesRow.innerHTML = '<div class="flow-empty-notice">دریافت داده از سرورهای عمومی ممکن نشد؛ اینترنت یا فیلترشکن را بررسی کن و دوباره «به‌روزرسانی داده» را بزن.</div>';
         elements.inflowNodesRow.innerHTML = '';
-        elements.outflowSvg.innerHTML = '';
-        elements.inflowSvg.innerHTML = '';
-        elements.hubOutSum.textContent = 'OUT: $0';
-        elements.hubInSum.textContent = 'IN: $0';
-        elements.hubNetSum.textContent = 'NET: $0';
-        elements.flowUpdatedAt.textContent = 'عدم دسترسی به API عمومی';
+        drawFlowConnectors(elements.outflowSvg, [], 'out');
+        drawFlowConnectors(elements.inflowSvg, [], 'in');
+        elements.flowUpdatedAt.textContent = 'خطای اتصال';
       }
 
       elements.flowTfGroup.querySelectorAll('.tf-btn').forEach((btn) => {
