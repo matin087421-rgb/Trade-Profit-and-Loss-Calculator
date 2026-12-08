@@ -282,6 +282,20 @@
                   color var(--transition-speed) ease;
     }
 
+    .search-input-wrap input[type="text"] {
+      padding-left: 44px;
+    }
+
+    .search-live-icon {
+      position: absolute;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
     input::placeholder {
       color: var(--text-muted);
       opacity: 0.55;
@@ -392,8 +406,8 @@
     }
 
     .coin-avatar {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid var(--border-color);
@@ -402,12 +416,12 @@
     }
 
     .coin-fallback-badge {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: var(--accent);
       color: var(--accent-text);
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -442,9 +456,9 @@
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 999px;
-      padding: 4px 10px 4px 6px;
+      padding: 5px 11px 5px 7px;
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -454,13 +468,6 @@
       border-color: var(--border-focus);
       background: var(--accent-soft);
       transform: translateY(-1px);
-    }
-
-    .history-chip-price {
-      color: var(--text-muted);
-      font-size: 0.7rem;
-      font-weight: 600;
-      direction: ltr;
     }
 
     .tv-error-card {
@@ -839,8 +846,9 @@
 
       <div class="form-group">
         <label for="pairName">نام یا نماد کوین (انگلیسی)</label>
-        <div class="input-box">
-          <input type="text" id="pairName" value="" placeholder="مثلاً BTC یا SOL یا MMT یا PAXG" autocomplete="off" />
+        <div class="input-box search-input-wrap">
+          <input type="text" id="pairName" value="" placeholder="مثلاً BTC یا SOL یا TON یا PAXG" autocomplete="off" />
+          <span class="search-live-icon" id="searchLiveIconSlot"></span>
         </div>
         <div class="live-price-row">
           <span class="price-status" id="priceStatus"></span>
@@ -1030,6 +1038,7 @@
         stepperToggle: $('stepperToggle'),
         saveIndicator: $('saveIndicator'),
         pairName: $('pairName'),
+        searchLiveIconSlot: $('searchLiveIconSlot'),
         priceTarget: $('priceTarget'),
         fetchPriceBtn: $('fetchPriceBtn'),
         priceStatus: $('priceStatus'),
@@ -1063,6 +1072,8 @@
       let currentSide = 'long';
       let currentCoinIconUrl = '';
       let saveTimer = null;
+      let previewLookupTimer = null;
+      let previewRequestId = 0;
 
       function safeGet(key) {
         try { return localStorage.getItem(key); } catch { return null; }
@@ -1194,6 +1205,12 @@
         return img;
       }
 
+      function renderSearchBarIcon(symbol, iconUrl) {
+        elements.searchLiveIconSlot.innerHTML = '';
+        if (!symbol) return;
+        elements.searchLiveIconSlot.appendChild(createCoinVisual(symbol, iconUrl));
+      }
+
       function renderResultCoinIcon(symbol, iconUrl) {
         elements.resultCoinIconSlot.innerHTML = '';
         if (!symbol) return;
@@ -1216,13 +1233,12 @@
       }
 
       function addValidCoinToHistory(entry) {
-        if (!entry || !entry.symbol || !entry.price) return;
+        if (!entry || !entry.symbol) return;
         const list = getSearchHistory().filter(
           (item) => (item.symbol || '').toUpperCase() !== entry.symbol.toUpperCase()
         );
         list.unshift({
           symbol: entry.symbol.toUpperCase(),
-          price: entry.price,
           iconUrl: entry.iconUrl || ''
         });
         saveSearchHistory(list.slice(0, MAX_HISTORY));
@@ -1248,19 +1264,12 @@
           symSpan.textContent = item.symbol;
           chip.appendChild(symSpan);
 
-          const priceSpan = document.createElement('span');
-          priceSpan.className = 'history-chip-price';
-          priceSpan.textContent = `$${item.price}`;
-          chip.appendChild(priceSpan);
-
           chip.addEventListener('click', () => {
             elements.pairName.value = item.symbol;
             currentCoinIconUrl = item.iconUrl || '';
             hideSearchError();
-            const target = elements.priceTarget.value;
-            if (target === 'entry' || target === 'both') elements.entryPrice.value = item.price;
-            if (target === 'exit' || target === 'both') elements.exitPrice.value = item.price;
-            setPriceStatusWithIcon(item.symbol, item.iconUrl, `${item.symbol}: ${item.price} دلار (تاریخچه)`, 'success');
+            renderSearchBarIcon(item.symbol, currentCoinIconUrl);
+            setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol} انتخاب شد — برای گرفتن قیمت لحظه‌ای دکمه را بزن`, 'info');
             saveState();
             calculatePnL(true);
           });
@@ -1312,6 +1321,25 @@
         return {
           raw: cleaned.toLowerCase(),
           symbol: (upper || cleaned).toUpperCase()
+        };
+      }
+
+      async function lookupCoinMetadata(queryInfo) {
+        const { symbol } = queryInfo;
+        const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`, 3200);
+        if (cgSearch && Array.isArray(cgSearch.coins) && cgSearch.coins.length > 0) {
+          const exactCoin = cgSearch.coins.find((c) => (c.symbol || '').toUpperCase() === symbol) || cgSearch.coins[0];
+          if (exactCoin) {
+            const sym = (exactCoin.symbol || symbol).toUpperCase();
+            return {
+              symbol: sym,
+              iconUrl: exactCoin.thumb || exactCoin.large || `https://assets.coincap.io/assets/icons/${sym.toLowerCase()}@2x.png`
+            };
+          }
+        }
+        return {
+          symbol,
+          iconUrl: `https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`
         };
       }
 
@@ -1384,6 +1412,34 @@
         return String(+price.toFixed(8));
       }
 
+      function scheduleLiveCoinPreview() {
+        clearTimeout(previewLookupTimer);
+        const reqId = ++previewRequestId;
+        const info = extractQueryToken(elements.pairName.value);
+
+        if (!info) {
+          currentCoinIconUrl = '';
+          renderSearchBarIcon('', '');
+          renderResultCoinIcon('', '');
+          return;
+        }
+
+        const quickIcon = `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`;
+        currentCoinIconUrl = quickIcon;
+        renderSearchBarIcon(info.symbol, quickIcon);
+        renderResultCoinIcon(info.symbol, quickIcon);
+
+        previewLookupTimer = setTimeout(async () => {
+          const meta = await lookupCoinMetadata(info);
+          if (reqId !== previewRequestId) return;
+          if (meta && meta.iconUrl) {
+            currentCoinIconUrl = meta.iconUrl;
+            renderSearchBarIcon(info.symbol, currentCoinIconUrl);
+            renderResultCoinIcon(info.symbol, currentCoinIconUrl);
+          }
+        }, 350);
+      }
+
       elements.fetchPriceBtn.addEventListener('click', async () => {
         hideSearchError();
         const info = extractQueryToken(elements.pairName.value);
@@ -1398,7 +1454,8 @@
 
         elements.fetchPriceBtn.classList.add('loading');
         elements.fetchPriceBtn.disabled = true;
-        setPriceStatusWithIcon(info.symbol, `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`, `در حال جستجو و دریافت قیمت ${info.symbol}...`, 'info');
+        const activeIcon = currentCoinIconUrl || `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`;
+        setPriceStatusWithIcon(info.symbol, activeIcon, `در حال دریافت قیمت ${info.symbol}...`, 'info');
 
         const res = await fetchCoinPrice(info);
 
@@ -1415,7 +1472,10 @@
         }
 
         const formatted = formatPriceValue(res.price);
-        currentCoinIconUrl = res.iconUrl || '';
+        currentCoinIconUrl = res.iconUrl || activeIcon;
+        renderSearchBarIcon(res.label, currentCoinIconUrl);
+        renderResultCoinIcon(res.label, currentCoinIconUrl);
+
         const target = elements.priceTarget.value;
         if (target === 'entry' || target === 'both') elements.entryPrice.value = formatted;
         if (target === 'exit' || target === 'both') elements.exitPrice.value = formatted;
@@ -1424,7 +1484,6 @@
         setPriceStatusWithIcon(res.label, currentCoinIconUrl, `${res.label}: ${formatted} دلار (${res.source})`, 'success');
         addValidCoinToHistory({
           symbol: res.label,
-          price: formatted,
           iconUrl: currentCoinIconUrl
         });
         saveState();
@@ -1570,10 +1629,7 @@
 
       elements.pairName.addEventListener('input', () => {
         hideSearchError();
-        if (!elements.pairName.value.trim()) {
-          currentCoinIconUrl = '';
-          setPriceStatusWithIcon('', '', '', '');
-        }
+        scheduleLiveCoinPreview();
         saveState();
         calculatePnL(false);
       });
@@ -1581,6 +1637,8 @@
       elements.priceTarget.addEventListener('change', saveState);
 
       elements.resetBtn.addEventListener('click', () => {
+        clearTimeout(previewLookupTimer);
+        previewRequestId++;
         elements.pairName.value = '';
         currentCoinIconUrl = '';
         setSide('long');
@@ -1590,6 +1648,7 @@
         elements.leverage.value = '';
         elements.feePercent.value = '';
         hideSearchError();
+        renderSearchBarIcon('', '');
         setPriceStatusWithIcon('', '', '', '');
         safeRemove(STORAGE_KEY);
         calculatePnL(true);
@@ -1609,6 +1668,13 @@
       }
       if (safeGet(STEPPER_KEY) === '1') setSteppersVisible(true);
       loadState();
+      if (elements.pairName.value.trim()) {
+        const info = extractQueryToken(elements.pairName.value);
+        if (info) {
+          const icon = currentCoinIconUrl || `https://assets.coincap.io/assets/icons/${info.symbol.toLowerCase()}@2x.png`;
+          renderSearchBarIcon(info.symbol, icon);
+        }
+      }
       renderSearchHistory();
       calculatePnL(false);
     })();
