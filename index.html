@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ماشین‌حساب سود و زیان معامله</title>
+  <title>Trading Calculator — ماشین‌حساب و جریان نقدینگی</title>
   <link rel="manifest" href="./manifest.json" />
   <meta id="themeColorMeta" name="theme-color" content="#c5f432" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -79,20 +79,28 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 28px 16px 40px;
+      padding: 24px 16px 104px;
       transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
       overflow-x: hidden;
     }
 
     .container {
       width: 100%;
-      max-width: 680px;
-      animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      max-width: 720px;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(16px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
     }
 
     .top-bar {
@@ -786,6 +794,208 @@
       display: block;
     }
 
+    /* بخش تب جریان نقدینگی */
+    .flow-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tf-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      direction: ltr;
+    }
+
+    .tf-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tf-btn:hover {
+      color: var(--text-main);
+      border-color: var(--text-main);
+    }
+
+    .tf-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .refresh-flow-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .refresh-flow-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .flow-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .flow-hub-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hub-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hub-pill-lime {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    .hub-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .flow-section-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .flow-coins-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .flow-coins-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .flow-coin-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-coin-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-focus);
+      box-shadow: var(--focus-shadow);
+    }
+
+    .flow-coin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .flow-coin-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .flow-delta {
+      font-size: 0.88rem;
+      font-weight: 800;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .flow-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      direction: ltr;
+    }
+
+    .flow-bar-track {
+      height: 5px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      overflow: hidden;
+    }
+
+    .flow-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
     .disclaimer {
       margin-top: 14px;
       font-size: 0.76rem;
@@ -805,6 +1015,64 @@
     .app-footer strong {
       color: var(--text-main);
       font-weight: 800;
+    }
+
+    /* نوار تب ثابت پایین صفحه همراه با اسکرول */
+    .bottom-dock-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 20px;
+      padding: 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(12px);
+      transition: background-color var(--transition-speed) ease,
+                  border-color var(--transition-speed) ease;
+    }
+
+    .dock-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 15px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      user-select: none;
+    }
+
+    .dock-tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .dock-tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 14px rgba(197, 244, 50, 0.28);
     }
   </style>
 </head>
@@ -838,191 +1106,282 @@
       • <strong>آی‌او‌اس (Safari):</strong> در مرورگر Safari دکمه <strong>Share</strong> را بزنید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.
     </div>
 
-    <main class="calculator-card">
-      <div class="card-header">
-        <h1 class="card-title">ماشین‌حساب سود و زیان معامله</h1>
-        <span class="save-indicator" id="saveIndicator">ذخیره شد ✓</span>
-      </div>
-
-      <div class="form-group">
-        <label for="pairName">نام یا نماد کوین (انگلیسی)</label>
-        <div class="input-box search-input-wrap">
-          <input type="text" id="pairName" value="" placeholder="مثلاً BTC یا SOL یا TON یا PAXG" autocomplete="off" />
-          <span class="search-live-icon" id="searchLiveIconSlot"></span>
+    <!-- تب ۱: ماشین حساب -->
+    <section class="view-section active" id="view-calculator" aria-label="ماشین حساب">
+      <main class="calculator-card">
+        <div class="card-header">
+          <h1 class="card-title">ماشین‌حساب سود و زیان معامله</h1>
+          <span class="save-indicator" id="saveIndicator">ذخیره شد ✓</span>
         </div>
-        <div class="live-price-row">
-          <span class="price-status" id="priceStatus"></span>
-          <div class="fetch-controls">
-            <select class="target-select" id="priceTarget" title="قیمت لحظه‌ای در کدام فیلد قرار بگیرد؟">
-              <option value="entry">در قیمت ورود</option>
-              <option value="exit">در قیمت خروج</option>
-              <option value="both">در هر دو (ورود و خروج)</option>
-            </select>
-            <button type="button" class="fetch-btn" id="fetchPriceBtn">
-              <span class="spinner"></span>
-              <span>دریافت قیمت لحظه‌ای</span>
-            </button>
+
+        <div class="form-group">
+          <label for="pairName">نام یا نماد کوین (انگلیسی)</label>
+          <div class="input-box search-input-wrap">
+            <input type="text" id="pairName" value="" placeholder="مثلاً BTC یا SOL یا TON یا PAXG" autocomplete="off" />
+            <span class="search-live-icon" id="searchLiveIconSlot"></span>
+          </div>
+          <div class="live-price-row">
+            <span class="price-status" id="priceStatus"></span>
+            <div class="fetch-controls">
+              <select class="target-select" id="priceTarget" title="قیمت لحظه‌ای در کدام فیلد قرار بگیرد؟">
+                <option value="entry">در قیمت ورود</option>
+                <option value="exit">در قیمت خروج</option>
+                <option value="both">در هر دو (ورود و خروج)</option>
+              </select>
+              <button type="button" class="fetch-btn" id="fetchPriceBtn">
+                <span class="spinner"></span>
+                <span>دریافت قیمت لحظه‌ای</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-history-box" id="searchHistoryBox">
+            <span class="history-label">آخرین جستجوها:</span>
+            <div id="searchHistoryList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+
+          <div class="tv-error-card" id="tvErrorCard" role="alert">
+            <div class="tv-error-main">
+              <span class="tv-error-icon">!</span>
+              <div>
+                <div class="tv-error-title" id="tvErrorTitle">نماد یا کوین پیدا نشد</div>
+                <div class="tv-error-desc" id="tvErrorDesc">نماد را بررسی کن یا نام دقیق‌تری وارد کن (مثلاً BTC یا PAXG).</div>
+              </div>
+            </div>
+            <button type="button" class="tv-error-retry" id="tvErrorRetry">تلاش مجدد</button>
           </div>
         </div>
 
-        <div class="search-history-box" id="searchHistoryBox">
-          <span class="history-label">آخرین جستجوها:</span>
-          <div id="searchHistoryList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        <div class="form-group">
+          <label>جهت معامله</label>
+          <div class="side-switch" id="sideSwitch" data-side="long">
+            <div class="side-thumb"></div>
+            <button type="button" class="side-btn active" data-value="long">لانگ (خرید)</button>
+            <button type="button" class="side-btn" data-value="short">شورت (فروش)</button>
+          </div>
         </div>
 
-        <div class="tv-error-card" id="tvErrorCard" role="alert">
-          <div class="tv-error-main">
-            <span class="tv-error-icon">!</span>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="entryPrice">قیمت ورود</label>
+            <div class="input-box">
+              <input type="text" inputmode="decimal" class="num-input" id="entryPrice" value="" placeholder="0" autocomplete="off" />
+              <div class="stepper-controls">
+                <button type="button" class="step-btn" data-target="entryPrice" data-step="1">+</button>
+                <button type="button" class="step-btn" data-target="entryPrice" data-step="-1">−</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="exitPrice">قیمت خروج</label>
+            <div class="input-box">
+              <input type="text" inputmode="decimal" class="num-input" id="exitPrice" value="" placeholder="0" autocomplete="off" />
+              <div class="stepper-controls">
+                <button type="button" class="step-btn" data-target="exitPrice" data-step="1">+</button>
+                <button type="button" class="step-btn" data-target="exitPrice" data-step="-1">−</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="margin">سرمایه (دلار)</label>
+            <div class="input-box">
+              <input type="text" inputmode="decimal" class="num-input" id="margin" value="" placeholder="0" autocomplete="off" />
+              <div class="stepper-controls">
+                <button type="button" class="step-btn" data-target="margin" data-step="10">+</button>
+                <button type="button" class="step-btn" data-target="margin" data-step="-10">−</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="leverage">لوریج (اهرم)</label>
+            <div class="input-box">
+              <input type="text" inputmode="decimal" class="num-input" id="leverage" value="" placeholder="0" autocomplete="off" />
+              <div class="stepper-controls">
+                <button type="button" class="step-btn" data-target="leverage" data-step="1">+</button>
+                <button type="button" class="step-btn" data-target="leverage" data-step="-1">−</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="feePercent">کارمزد هر طرف معامله (درصد، اختیاری)</label>
+          <div class="input-box">
+            <input type="text" inputmode="decimal" class="num-input" id="feePercent" value="" placeholder="0" autocomplete="off" />
+            <div class="stepper-controls">
+              <button type="button" class="step-btn" data-target="feePercent" data-step="0.1">+</button>
+              <button type="button" class="step-btn" data-target="feePercent" data-step="-0.1">−</button>
+            </div>
+          </div>
+          <p class="helper-text">اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.</p>
+        </div>
+
+        <section class="result-box" id="resultBox">
+          <div class="result-top">
             <div>
-              <div class="tv-error-title" id="tvErrorTitle">نماد یا کوین پیدا نشد</div>
-              <div class="tv-error-desc" id="tvErrorDesc">نماد را بررسی کن یا نام دقیق‌تری وارد کن (مثلاً BTC یا PAXG).</div>
+              <div class="result-pair-wrap">
+                <span id="resultCoinIconSlot"></span>
+                <div class="result-pair-label" id="resultPairTitle">نتیجه معامله</div>
+              </div>
+              <span class="status-badge neutral" id="statusBadge">بدون تغییر</span>
+            </div>
+
+            <div class="result-main-numbers">
+              <div class="pnl-percent text-neutral" id="netPnlPercent">0.00%</div>
+              <div class="pnl-dollar text-neutral" id="netPnlDollar">0.00 دلار</div>
             </div>
           </div>
-          <button type="button" class="tv-error-retry" id="tvErrorRetry">تلاش مجدد</button>
-        </div>
-      </div>
 
-      <div class="form-group">
-        <label>جهت معامله</label>
-        <div class="side-switch" id="sideSwitch" data-side="long">
-          <div class="side-thumb"></div>
-          <button type="button" class="side-btn active" data-value="long">لانگ (خرید)</button>
-          <button type="button" class="side-btn" data-value="short">شورت (فروش)</button>
-        </div>
-      </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row">
+              <span class="breakdown-label">درصد تغییر قیمت</span>
+              <span class="breakdown-value" id="priceChangePercent">0.00%</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">بازده با لوریج، قبل از کارمزد</span>
+              <span class="breakdown-value" id="grossRoePercent">0.00%</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">سود/ضرر قبل از کارمزد</span>
+              <span class="breakdown-value" id="grossPnlDollar">0.00 دلار</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">کارمزد تخمینی ورود و خروج</span>
+              <span class="breakdown-value" id="totalFeeDollar">0.00 دلار</span>
+            </div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="entryPrice">قیمت ورود</label>
-          <div class="input-box">
-            <input type="text" inputmode="decimal" class="num-input" id="entryPrice" value="" placeholder="0" autocomplete="off" />
-            <div class="stepper-controls">
-              <button type="button" class="step-btn" data-target="entryPrice" data-step="1">+</button>
-              <button type="button" class="step-btn" data-target="entryPrice" data-step="-1">−</button>
+            <div class="divider"></div>
+
+            <div class="breakdown-row">
+              <span class="breakdown-label">سرمایه اولیه</span>
+              <span class="breakdown-value" id="initialMarginText">0.00 دلار</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">سرمایه نهایی تخمینی</span>
+              <span class="breakdown-value" id="finalMarginText">0.00 دلار</span>
             </div>
           </div>
+        </section>
+
+        <button type="button" class="reset-btn" id="resetBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          بازنشانی اعداد (صفر کردن همه)
+        </button>
+
+        <p class="disclaimer">
+          محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است. کارمزد با نرخ یکسان برای ورود و خروج تخمین زده می‌شود. فاندینگ، اسلیپیج و قیمت لیکویید شدن محاسبه نمی‌شوند. دریافت قیمت لحظه‌ای برای رمزارزها و توکن‌های پشتیبانی‌شده در APIهای عمومی انجام می‌شود.
+        </p>
+      </main>
+    </section>
+
+    <!-- تب ۲: جریان نقدینگی -->
+    <section class="view-section" id="view-flows" aria-label="جریان">
+      <main class="calculator-card">
+        <div class="card-header">
+          <h1 class="card-title">جریان ورود و خروج حجم معاملات</h1>
+          <span class="save-indicator visible" id="flowTfBadge">4h</span>
         </div>
 
-        <div class="form-group">
-          <label for="exitPrice">قیمت خروج</label>
-          <div class="input-box">
-            <input type="text" inputmode="decimal" class="num-input" id="exitPrice" value="" placeholder="0" autocomplete="off" />
-            <div class="stepper-controls">
-              <button type="button" class="step-btn" data-target="exitPrice" data-step="1">+</button>
-              <button type="button" class="step-btn" data-target="exitPrice" data-step="-1">−</button>
-            </div>
+        <div class="flow-controls-bar">
+          <div class="tf-group" id="flowTfGroup">
+            <button type="button" class="tf-btn" data-tf="1m">1m</button>
+            <button type="button" class="tf-btn" data-tf="15m">15m</button>
+            <button type="button" class="tf-btn" data-tf="1h">1h</button>
+            <button type="button" class="tf-btn active" data-tf="4h">4h</button>
+            <button type="button" class="tf-btn" data-tf="1d">1D</button>
           </div>
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="margin">سرمایه (دلار)</label>
-          <div class="input-box">
-            <input type="text" inputmode="decimal" class="num-input" id="margin" value="" placeholder="0" autocomplete="off" />
-            <div class="stepper-controls">
-              <button type="button" class="step-btn" data-target="margin" data-step="10">+</button>
-              <button type="button" class="step-btn" data-target="margin" data-step="-10">−</button>
-            </div>
-          </div>
+          <button type="button" class="refresh-flow-btn" id="refreshFlowBtn">
+            <span class="spinner" id="flowSpinner" style="display: none;"></span>
+            <span>به‌روزرسانی داده</span>
+          </button>
         </div>
 
-        <div class="form-group">
-          <label for="leverage">لوریج (اهرم)</label>
-          <div class="input-box">
-            <input type="text" inputmode="decimal" class="num-input" id="leverage" value="" placeholder="0" autocomplete="off" />
-            <div class="stepper-controls">
-              <button type="button" class="step-btn" data-target="leverage" data-step="1">+</button>
-              <button type="button" class="step-btn" data-target="leverage" data-step="-1">−</button>
-            </div>
-          </div>
+        <div class="flow-meta-line">
+          <span id="flowSourceStatus">منبع: کندل‌های عمومی بایننس (بدون کلید یا هزینه API)</span>
+          <span id="flowUpdatedAt">در حال بارگذاری...</span>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="feePercent">کارمزد هر طرف معامله (درصد، اختیاری)</label>
-        <div class="input-box">
-          <input type="text" inputmode="decimal" class="num-input" id="feePercent" value="" placeholder="0" autocomplete="off" />
-          <div class="stepper-controls">
-            <button type="button" class="step-btn" data-target="feePercent" data-step="0.1">+</button>
-            <button type="button" class="step-btn" data-target="feePercent" data-step="-0.1">−</button>
-          </div>
+        <div class="flow-section-label">
+          <span class="text-loss">فشار خروج / فروش خالص در کندل اخیر</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">روی هر کوین بزن تا به ماشین‌حساب برود</span>
         </div>
-        <p class="helper-text">اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.</p>
-      </div>
+        <div class="flow-coins-grid" id="outflowCoinsGrid"></div>
 
-      <section class="result-box" id="resultBox">
-        <div class="result-top">
-          <div>
-            <div class="result-pair-wrap">
-              <span id="resultCoinIconSlot"></span>
-              <div class="result-pair-label" id="resultPairTitle">نتیجه معامله</div>
-            </div>
-            <span class="status-badge neutral" id="statusBadge">بدون تغییر</span>
+        <div class="flow-hub-banner">
+          <div class="hub-title">
+            <span>USDT Quote Volume Hub</span>
+            <span class="hub-pill-lime" id="hubTfLabel">4h</span>
           </div>
-
-          <div class="result-main-numbers">
-            <div class="pnl-percent text-neutral" id="netPnlPercent">0.00%</div>
-            <div class="pnl-dollar text-neutral" id="netPnlDollar">0.00 دلار</div>
+          <div class="hub-stats">
+            <span class="text-loss" id="hubOutSum">OUT: $0</span>
+            <span class="text-profit" id="hubInSum">IN: $0</span>
+            <span id="hubNetSum">NET: $0</span>
           </div>
         </div>
 
-        <div class="breakdown-list">
-          <div class="breakdown-row">
-            <span class="breakdown-label">درصد تغییر قیمت</span>
-            <span class="breakdown-value" id="priceChangePercent">0.00%</span>
-          </div>
-          <div class="breakdown-row">
-            <span class="breakdown-label">بازده با لوریج، قبل از کارمزد</span>
-            <span class="breakdown-value" id="grossRoePercent">0.00%</span>
-          </div>
-          <div class="breakdown-row">
-            <span class="breakdown-label">سود/ضرر قبل از کارمزد</span>
-            <span class="breakdown-value" id="grossPnlDollar">0.00 دلار</span>
-          </div>
-          <div class="breakdown-row">
-            <span class="breakdown-label">کارمزد تخمینی ورود و خروج</span>
-            <span class="breakdown-value" id="totalFeeDollar">0.00 دلار</span>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="breakdown-row">
-            <span class="breakdown-label">سرمایه اولیه</span>
-            <span class="breakdown-value" id="initialMarginText">0.00 دلار</span>
-          </div>
-          <div class="breakdown-row">
-            <span class="breakdown-label">سرمایه نهایی تخمینی</span>
-            <span class="breakdown-value" id="finalMarginText">0.00 دلار</span>
-          </div>
+        <div class="flow-section-label">
+          <span class="text-profit">فشار ورود / خرید خالص در کندل اخیر</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">مبتنی بر Taker Buy Quote Volume</span>
         </div>
-      </section>
+        <div class="flow-coins-grid" id="inflowCoinsGrid"></div>
 
-      <button type="button" class="reset-btn" id="resetBtn">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-        </svg>
-        بازنشانی اعداد (صفر کردن همه)
-      </button>
-
-      <p class="disclaimer">
-        محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است. کارمزد با نرخ یکسان برای ورود و خروج تخمین زده می‌شود. فاندینگ، اسلیپیج و قیمت لیکویید شدن محاسبه نمی‌شوند. دریافت قیمت لحظه‌ای برای رمزارزها و توکن‌های پشتیبانی‌شده در APIهای عمومی انجام می‌شود.
-      </p>
-    </main>
+        <p class="disclaimer">
+          مقادیر نمایش‌داده‌شده از کندل‌های عمومی آخرین بازه زمانی (`klines`) برای هر کوین محاسبه می‌شوند: اختلاف حجم خرید تهاجمی (`takerBuyQuoteVolume`) نسبت به حجم فروش تهاجمی (`totalQuoteVolume - takerBuyQuoteVolume`) در همان کندل. این معیار نشان‌دهنده تسلط خرید یا فروش واقعی بازار در تایم‌فریم انتخابی است و جایگزین دیتای خصوصی سفارش‌نامه یا انتقالات آن‌چین اختصاصی نیست.
+        </p>
+      </main>
+    </section>
 
     <footer class="app-footer">
       طراح و برنامه‌نویس: <strong>محمد متین صادقی پور</strong>
     </footer>
   </div>
 
+  <!-- نوار تب ثابت پایین صفحه همراه با اسکرول -->
+  <div class="bottom-dock-wrap">
+    <nav class="bottom-dock" aria-label="ناوبری اصلی">
+      <button type="button" class="dock-tab-btn active" id="tabCalculatorBtn" data-tab="calculator">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2" width="16" height="20" rx="2"/>
+          <line x1="8" y1="6" x2="16" y2="6"/>
+          <line x1="8" y1="10" x2="10" y2="10"/>
+          <line x1="14" y1="10" x2="16" y2="10"/>
+          <line x1="8" y1="14" x2="10" y2="14"/>
+          <line x1="14" y1="14" x2="16" y2="14"/>
+          <line x1="8" y1="18" x2="16" y2="18"/>
+        </svg>
+        <span>ماشین حساب</span>
+      </button>
+
+      <button type="button" class="dock-tab-btn" id="tabFlowsBtn" data-tab="flows">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 7h11l-3-3"/>
+          <path d="M18 7l-3 3"/>
+          <path d="M17 17H6l3 3"/>
+          <path d="M6 17l3-3"/>
+        </svg>
+        <span>جریان</span>
+      </button>
+    </nav>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
+      const FLOW_CACHE_KEY = 'pnl_calc_flow_cache_v1';
       const THEME_KEY = 'pnl_calc_theme_v1';
       const STEPPER_KEY = 'pnl_calc_steppers_v1';
       const MAX_HISTORY = 3;
+      const FLOW_COINS = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'TON', 'PEPE', 'PAXG'];
 
       const $ = (id) => document.getElementById(id);
 
@@ -1066,11 +1425,29 @@
         totalFeeDollar: $('totalFeeDollar'),
         initialMarginText: $('initialMarginText'),
         finalMarginText: $('finalMarginText'),
-        resetBtn: $('resetBtn')
+        resetBtn: $('resetBtn'),
+        viewCalculator: $('view-calculator'),
+        viewFlows: $('view-flows'),
+        tabCalculatorBtn: $('tabCalculatorBtn'),
+        tabFlowsBtn: $('tabFlowsBtn'),
+        flowTfGroup: $('flowTfGroup'),
+        flowTfBadge: $('flowTfBadge'),
+        refreshFlowBtn: $('refreshFlowBtn'),
+        flowSpinner: $('flowSpinner'),
+        flowSourceStatus: $('flowSourceStatus'),
+        flowUpdatedAt: $('flowUpdatedAt'),
+        outflowCoinsGrid: $('outflowCoinsGrid'),
+        inflowCoinsGrid: $('inflowCoinsGrid'),
+        hubTfLabel: $('hubTfLabel'),
+        hubOutSum: $('hubOutSum'),
+        hubInSum: $('hubInSum'),
+        hubNetSum: $('hubNetSum')
       };
 
       let currentSide = 'long';
       let currentCoinIconUrl = '';
+      let currentFlowTf = '4h';
+      let flowsLoadedOnce = false;
       let saveTimer = null;
       let previewLookupTimer = null;
       let previewRequestId = 0;
@@ -1086,6 +1463,22 @@
       function safeRemove(key) {
         try { localStorage.removeItem(key); } catch {}
       }
+
+      function switchTab(tabName) {
+        const isFlows = tabName === 'flows';
+        elements.viewCalculator.classList.toggle('active', !isFlows);
+        elements.viewFlows.classList.toggle('active', isFlows);
+        elements.tabCalculatorBtn.classList.toggle('active', !isFlows);
+        elements.tabFlowsBtn.classList.toggle('active', isFlows);
+
+        if (isFlows && !flowsLoadedOnce) {
+          flowsLoadedOnce = true;
+          loadFlowData(currentFlowTf, false);
+        }
+      }
+
+      elements.tabCalculatorBtn.addEventListener('click', () => switchTab('calculator'));
+      elements.tabFlowsBtn.addEventListener('click', () => switchTab('flows'));
 
       function normalizeDecimalString(str) {
         if (!str) return '';
@@ -1411,6 +1804,228 @@
         if (price >= 0.01) return String(+price.toFixed(6));
         return String(+price.toFixed(8));
       }
+
+      function formatCompactUsd(amount) {
+        const abs = Math.abs(amount);
+        const sign = amount > 0 ? '+' : amount < 0 ? '-' : '';
+        if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+        if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+        return `${sign}$${abs.toFixed(0)}`;
+      }
+
+      function formatCompactUnsignedUsd(amount) {
+        const abs = Math.abs(amount);
+        if (abs >= 1e9) return `$${(abs / 1e9).toFixed(2)}B`;
+        if (abs >= 1e6) return `$${(abs / 1e6).toFixed(2)}M`;
+        if (abs >= 1e3) return `$${(abs / 1e3).toFixed(1)}K`;
+        return `$${abs.toFixed(0)}`;
+      }
+
+      function getFlowCache() {
+        const raw = safeGet(FLOW_CACHE_KEY);
+        if (!raw) return {};
+        try {
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function setFlowCacheEntry(tf, payload) {
+        const cache = getFlowCache();
+        cache[tf] = payload;
+        safeSet(FLOW_CACHE_KEY, JSON.stringify(cache));
+      }
+
+      function renderFlowCoins(rows, tf, timestampText, fromCache) {
+        elements.flowTfBadge.textContent = tf === '1d' ? '1D' : tf;
+        elements.hubTfLabel.textContent = tf === '1d' ? '1D' : tf;
+        elements.flowUpdatedAt.textContent = `به‌روزرسانی: ${timestampText}`;
+        elements.flowSourceStatus.textContent = fromCache
+          ? 'منبع: کش ذخیره‌شده از کندل‌های واقعی بایننس (بدون درخواست اضافه)'
+          : 'منبع: محاسبه زنده از کندل‌های عمومی بایننس (رایگان و بدون API پولی)';
+
+        const outflows = rows.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote);
+        const inflows = rows.filter((r) => r.netQuote >= 0).sort((a, b) => b.netQuote - a.netQuote);
+
+        const totalOutAbs = outflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
+        const totalInAbs = inflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
+        const netTotal = totalInAbs - totalOutAbs;
+        const maxMagnitude = Math.max(
+          1,
+          ...rows.map((r) => Math.abs(r.netQuote))
+        );
+
+        elements.hubOutSum.textContent = `OUT: -${formatCompactUnsignedUsd(totalOutAbs)}`;
+        elements.hubInSum.textContent = `IN: +${formatCompactUnsignedUsd(totalInAbs)}`;
+        elements.hubNetSum.textContent = `NET: ${formatCompactUsd(netTotal)}`;
+        elements.hubNetSum.className = netTotal >= 0 ? 'text-profit' : 'text-loss';
+
+        function buildCard(item) {
+          const card = document.createElement('div');
+          card.className = 'flow-coin-card';
+
+          const top = document.createElement('div');
+          top.className = 'flow-coin-top';
+
+          const nameWrap = document.createElement('div');
+          nameWrap.className = 'flow-coin-name';
+          nameWrap.appendChild(createCoinVisual(item.symbol, `https://assets.coincap.io/assets/icons/${item.symbol.toLowerCase()}@2x.png`));
+          const symText = document.createElement('span');
+          symText.textContent = item.symbol;
+          nameWrap.appendChild(symText);
+
+          const chgText = document.createElement('span');
+          chgText.style.fontSize = '0.72rem';
+          chgText.style.fontWeight = '800';
+          chgText.style.direction = 'ltr';
+          chgText.className = item.priceChangePct >= 0 ? 'text-profit' : 'text-loss';
+          chgText.textContent = `${item.priceChangePct >= 0 ? '+' : ''}${item.priceChangePct.toFixed(2)}%`;
+
+          top.appendChild(nameWrap);
+          top.appendChild(chgText);
+
+          const delta = document.createElement('div');
+          delta.className = `flow-delta ${item.netQuote >= 0 ? 'text-profit' : 'text-loss'}`;
+          delta.textContent = formatCompactUsd(item.netQuote);
+
+          const sub = document.createElement('div');
+          sub.className = 'flow-sub';
+          sub.innerHTML = `<span>Vol: ${formatCompactUnsignedUsd(item.quoteVolume)}</span><span>$${formatPriceValue(item.price)}</span>`;
+
+          const track = document.createElement('div');
+          track.className = 'flow-bar-track';
+          const fill = document.createElement('div');
+          fill.className = 'flow-bar-fill';
+          const pct = Math.min(100, Math.max(8, (Math.abs(item.netQuote) / maxMagnitude) * 100));
+          fill.style.width = `${pct}%`;
+          fill.style.background = item.netQuote >= 0 ? 'var(--profit)' : 'var(--loss)';
+          track.appendChild(fill);
+
+          card.appendChild(top);
+          card.appendChild(delta);
+          card.appendChild(sub);
+          card.appendChild(track);
+
+          card.addEventListener('click', () => {
+            elements.pairName.value = item.symbol;
+            currentCoinIconUrl = `https://assets.coincap.io/assets/icons/${item.symbol.toLowerCase()}@2x.png`;
+            const priceStr = formatPriceValue(item.price);
+            const target = elements.priceTarget.value;
+            if (target === 'entry' || target === 'both') elements.entryPrice.value = priceStr;
+            if (target === 'exit' || target === 'both') elements.exitPrice.value = priceStr;
+            renderSearchBarIcon(item.symbol, currentCoinIconUrl);
+            setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol}: ${priceStr} دلار (از تب جریان)`, 'success');
+            saveState();
+            calculatePnL(true);
+            switchTab('calculator');
+          });
+
+          return card;
+        }
+
+        elements.outflowCoinsGrid.innerHTML = '';
+        if (!outflows.length) {
+          elements.outflowCoinsGrid.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); grid-column:1/-1;">در این بازه کوین با فشار فروش خالص ثبت نشد.</div>';
+        } else {
+          outflows.forEach((item) => elements.outflowCoinsGrid.appendChild(buildCard(item)));
+        }
+
+        elements.inflowCoinsGrid.innerHTML = '';
+        if (!inflows.length) {
+          elements.inflowCoinsGrid.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); grid-column:1/-1;">در این بازه کوین با فشار خرید خالص ثبت نشد.</div>';
+        } else {
+          inflows.forEach((item) => elements.inflowCoinsGrid.appendChild(buildCard(item)));
+        }
+      }
+
+      async function loadFlowData(tf, forceRefresh = false) {
+        const cache = getFlowCache();
+        const cachedEntry = cache[tf];
+        const freshMs = 30000;
+
+        if (!forceRefresh && cachedEntry && Array.isArray(cachedEntry.rows) && cachedEntry.rows.length > 0 && (Date.now() - cachedEntry.savedAt < freshMs)) {
+          renderFlowCoins(cachedEntry.rows, tf, cachedEntry.timeStr, true);
+          return;
+        }
+
+        elements.flowSpinner.style.display = 'inline-block';
+        elements.refreshFlowBtn.disabled = true;
+        elements.flowUpdatedAt.textContent = 'در حال دریافت کندل‌های زنده...';
+
+        const results = await Promise.all(
+          FLOW_COINS.map(async (symbol) => {
+            const pair = `${symbol}USDT`;
+            const klines = await fetchJson(`https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(tf)}&limit=1`, 4500);
+            if (!Array.isArray(klines) || !klines.length || !Array.isArray(klines[0])) {
+              return null;
+            }
+            const k = klines[0];
+            const openPrice = parseFloat(k[1]);
+            const closePrice = parseFloat(k[4]);
+            const quoteVolume = parseFloat(k[7]);
+            const takerBuyQuoteVolume = parseFloat(k[10]);
+
+            if (!(closePrice > 0) || !(quoteVolume > 0)) return null;
+
+            const takerSellQuoteVolume = Math.max(0, quoteVolume - takerBuyQuoteVolume);
+            const netQuote = takerBuyQuoteVolume - takerSellQuoteVolume;
+            const priceChangePct = openPrice > 0 ? ((closePrice - openPrice) / openPrice) * 100 : 0;
+
+            return {
+              symbol,
+              price: closePrice,
+              quoteVolume,
+              netQuote,
+              priceChangePct
+            };
+          })
+        );
+
+        elements.flowSpinner.style.display = 'none';
+        elements.refreshFlowBtn.disabled = false;
+
+        const validRows = results.filter(Boolean);
+        if (validRows.length > 0) {
+          const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setFlowCacheEntry(tf, {
+            rows: validRows,
+            savedAt: Date.now(),
+            timeStr: nowTime
+          });
+          renderFlowCoins(validRows, tf, nowTime, false);
+          return;
+        }
+
+        if (cachedEntry && Array.isArray(cachedEntry.rows) && cachedEntry.rows.length > 0) {
+          renderFlowCoins(cachedEntry.rows, tf, cachedEntry.timeStr, true);
+          elements.flowSourceStatus.textContent = 'اتصال مستقیم در دسترس نبود؛ آخرین داده واقعی کش‌شده نمایش داده شد';
+          return;
+        }
+
+        elements.outflowCoinsGrid.innerHTML = '';
+        elements.inflowCoinsGrid.innerHTML = '';
+        elements.flowUpdatedAt.textContent = 'خطای شبکه';
+        elements.flowSourceStatus.textContent = 'امکان دریافت کندل عمومی بایننس وجود نداشت؛ اینترنت یا دسترسی به صرافی را چک کن و «به‌روزرسانی داده» را بزن.';
+      }
+
+      elements.flowTfGroup.querySelectorAll('.tf-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tf = btn.dataset.tf;
+          if (!tf) return;
+          currentFlowTf = tf;
+          elements.flowTfGroup.querySelectorAll('.tf-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.tf === tf);
+          });
+          loadFlowData(tf, false);
+        });
+      });
+
+      elements.refreshFlowBtn.addEventListener('click', () => {
+        loadFlowData(currentFlowTf, true);
+      });
 
       function scheduleLiveCoinPreview() {
         clearTimeout(previewLookupTimer);
