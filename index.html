@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trading Calculator — ماشین‌حساب و جریان نقدینگی</title>
+  <title>Trading Calculator — ماشین‌حساب، جریان و هشدار</title>
   <link rel="manifest" href="./manifest.json" />
   <meta id="themeColorMeta" name="theme-color" content="#c5f432" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -90,6 +90,19 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-new(root) {
+      animation: themeCircleReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes themeCircleReveal {
+      from { clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 24px)); }
+      to { clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 24px)); }
+    }
+
     body {
       font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-page);
@@ -98,7 +111,7 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 24px 16px 104px;
+      padding: 24px 16px 112px;
       transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
       overflow-x: hidden;
     }
@@ -116,16 +129,15 @@
 
     .view-section { display: none; }
     .view-section.active { display: block; }
-    .view-section.anim-from-left { animation: slideInFromLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .view-section.anim-from-right { animation: slideInFromRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .view-section.anim-from-left { animation: tabSlideLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .view-section.anim-from-right { animation: tabSlideRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    @keyframes slideInFromLeft {
-      from { opacity: 0; transform: translateX(-22px) scale(0.985); }
+    @keyframes tabSlideLeft {
+      from { opacity: 0; transform: translateX(-18px) scale(0.99); }
       to { opacity: 1; transform: translateX(0) scale(1); }
     }
-
-    @keyframes slideInFromRight {
-      from { opacity: 0; transform: translateX(22px) scale(0.985); }
+    @keyframes tabSlideRight {
+      from { opacity: 0; transform: translateX(18px) scale(0.99); }
       to { opacity: 1; transform: translateX(0) scale(1); }
     }
 
@@ -140,6 +152,35 @@
     }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+      direction: ltr;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
 
     .badge-reusable {
       display: inline-flex;
@@ -208,7 +249,8 @@
                   box-shadow var(--transition-speed) ease;
     }
 
-    #view-calculator .calculator-card { max-width: 680px; margin: 0 auto; }
+    #view-calculator .calculator-card,
+    #view-alerts .calculator-card { max-width: 680px; margin: 0 auto; }
 
     .card-header {
       display: flex;
@@ -260,7 +302,7 @@
 
     .input-box:focus-within { transform: translateY(-2px); box-shadow: var(--focus-shadow); }
 
-    input[type="text"] {
+    input[type="text"], select.form-select {
       width: 100%;
       background: var(--bg-input);
       color: var(--text-main);
@@ -268,15 +310,20 @@
       border-radius: 14px;
       padding: 12px 14px;
       font-family: inherit;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
       outline: none;
-      direction: ltr;
-      text-align: right;
       transition: border-color 0.2s ease, background-color var(--transition-speed) ease, color var(--transition-speed) ease;
     }
 
+    input[type="text"] { direction: ltr; text-align: right; }
+    html[dir="ltr"] input[type="text"] { text-align: left; }
+
     .search-input-wrap input[type="text"] { padding-left: 44px; }
+    html[dir="ltr"] .search-input-wrap input[type="text"] { padding-left: 14px; padding-right: 44px; }
+
+    input.is-valid { border-color: var(--profit); }
+    input.is-invalid { border-color: var(--loss); }
 
     .search-live-icon {
       position: absolute;
@@ -287,9 +334,21 @@
       pointer-events: none;
       z-index: 2;
     }
+    html[dir="ltr"] .search-live-icon { left: auto; right: 12px; }
 
     input::placeholder { color: var(--text-muted); opacity: 0.55; font-weight: 500; }
-    input:focus { border-color: var(--border-focus); }
+    input:focus, select.form-select:focus { border-color: var(--border-focus); }
+
+    .input-feedback {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-height: 18px;
+      transition: opacity 0.22s ease, color 0.22s ease;
+    }
+    .input-feedback.ok { color: var(--profit); }
+    .input-feedback.warn { color: var(--loss); }
 
     .live-price-row {
       display: flex;
@@ -313,10 +372,7 @@
       font-weight: 600;
       outline: none;
       cursor: pointer;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
-
-    .target-select:focus { border-color: var(--border-focus); box-shadow: var(--focus-shadow); }
 
     .fetch-btn {
       display: inline-flex;
@@ -335,7 +391,7 @@
       transition: all 0.2s ease;
     }
 
-    .fetch-btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
+    .fetch-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
     .fetch-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .spinner {
@@ -347,7 +403,6 @@
       animation: spin 0.7s linear infinite;
       display: none;
     }
-
     .fetch-btn.loading .spinner { display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -359,7 +414,6 @@
       color: var(--text-muted);
       min-height: 22px;
     }
-
     .price-status.success { color: var(--profit); font-weight: 700; }
     .price-status.info { color: var(--text-muted); }
 
@@ -379,7 +433,6 @@
       direction: ltr;
       user-select: none;
     }
-
     .coin-visual-wrap img {
       position: absolute;
       inset: 0;
@@ -391,13 +444,11 @@
       transition: opacity 0.2s ease;
       background: var(--bg-card);
     }
-
     .coin-visual-wrap img.loaded { opacity: 1; }
 
     .search-history-box { margin-top: 10px; display: none; align-items: center; flex-wrap: wrap; gap: 6px; }
     .search-history-box.visible { display: flex; }
     .history-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
-
     .history-chip {
       display: inline-flex;
       align-items: center;
@@ -413,8 +464,11 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-
-    .history-chip:hover { border-color: var(--border-focus); background: var(--accent-soft); transform: translateY(-1px); }
+    .history-chip:hover {
+      border-color: var(--border-focus);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
 
     .tv-error-card {
       margin-top: 10px;
@@ -428,169 +482,80 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-
     .tv-error-card.visible { display: flex; }
     .tv-error-main { display: flex; align-items: center; gap: 10px; }
-
     .tv-error-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: var(--loss-bg);
-      color: var(--loss);
-      font-size: 0.9rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--loss-bg); color: var(--loss);
+      font-size: 0.9rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-
-    .tv-error-title { font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+    .tv-error-title { font-size: 0.8rem; font-weight: 800; }
     .tv-error-desc { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
-
     .tv-error-retry {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 9px;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      background: transparent; color: var(--text-main);
+      border: 1px solid var(--border-color); border-radius: 9px;
+      padding: 5px 10px; font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
     }
 
-    .tv-error-retry:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-
-    .stepper-controls {
-      position: absolute;
-      left: 6px;
-      display: none;
-      align-items: center;
-      gap: 4px;
-      z-index: 2;
-    }
-
+    .stepper-controls { position: absolute; left: 6px; display: none; align-items: center; gap: 4px; z-index: 2; }
+    html[dir="ltr"] .stepper-controls { left: auto; right: 6px; }
     body.show-steppers .stepper-controls { display: flex; }
     body.show-steppers .num-input { padding-left: 68px; }
-
+    html[dir="ltr"] body.show-steppers .num-input { padding-left: 14px; padding-right: 68px; }
     .step-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-pill);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      user-select: none;
+      width: 26px; height: 26px; border-radius: 8px;
+      border: 1px solid var(--border-color); background: var(--bg-pill); color: var(--text-main);
+      font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
     }
 
-    .step-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .helper-text { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
 
     .side-switch {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-pill);
-      padding: 4px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      user-select: none;
+      position: relative; display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--bg-pill); padding: 4px; border-radius: 14px; border: 1px solid var(--border-color);
     }
-
     .side-thumb {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      right: 4px;
-      width: calc(50% - 4px);
-      border-radius: 11px;
-      background: var(--bg-card);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-      transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1), background-color var(--transition-speed) ease;
-      z-index: 1;
+      position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px);
+      border-radius: 11px; background: var(--bg-card); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1); z-index: 1;
     }
-
     .side-switch[data-side="short"] .side-thumb { transform: translateX(-100%); }
 
-    .side-btn {
-      position: relative;
-      z-index: 2;
-      background: transparent;
-      border: none;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
-      border-radius: 11px;
-      transition: color 0.22s ease;
-    }
+    html[dir="ltr"] .side-thumb { right: auto; left: 4px; }
+    html[dir="ltr"] .side-switch[data-side="short"] .side-thumb { transform: translateX(100%); }
 
+    .side-btn {
+      position: relative; z-index: 2; background: transparent; border: none;
+      padding: 10px 12px; font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      color: var(--text-muted); cursor: pointer; border-radius: 11px;
+    }
     .side-btn.active[data-value="long"] { color: var(--profit); }
     .side-btn.active[data-value="short"] { color: var(--loss); }
 
     .result-box {
-      margin-top: 22px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 20px;
-      transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+      margin-top: 22px; background: var(--bg-subtle); border: 1px solid var(--border-color);
+      border-radius: 20px; padding: 20px;
     }
-
     .result-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border-color);
     }
-
     .result-pair-wrap { display: inline-flex; align-items: center; gap: 8px; }
     .result-pair-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
-
-    .status-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
+    .status-badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; }
     .status-badge.profit { background: var(--profit-bg); color: var(--profit); }
     .status-badge.loss { background: var(--loss-bg); color: var(--loss); }
     .status-badge.neutral { background: var(--neutral-bg); color: var(--neutral); }
-
     .result-main-numbers { text-align: left; direction: ltr; }
+    html[dir="ltr"] .result-main-numbers { text-align: right; }
     .pnl-percent { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
     .pnl-dollar { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
     .pop-anim { animation: numPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }
-
-    @keyframes numPop {
-      0% { transform: scale(0.95); }
-      60% { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
-
+    @keyframes numPop { 0% { transform: scale(0.95); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
     .text-profit { color: var(--profit); }
     .text-loss { color: var(--loss); }
     .text-neutral { color: var(--neutral); }
-
     .breakdown-list { margin-top: 14px; display: flex; flex-direction: column; gap: 11px; }
     .breakdown-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
     .breakdown-label { color: var(--text-muted); font-weight: 500; }
@@ -598,392 +563,259 @@
     .divider { height: 1px; background: var(--border-color); margin: 4px 0; }
 
     .reset-btn {
-      width: 100%;
-      margin-top: 18px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: 1.5px solid var(--accent);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 18px rgba(197, 244, 50, 0.26);
-      transition: all 0.22s ease;
+      width: 100%; margin-top: 18px; background: var(--accent); color: var(--accent-text);
+      border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 16px;
+      font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 18px rgba(197, 244, 50, 0.26); transition: all 0.22s ease;
     }
-
-    .reset-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
-    .reset-btn:active { transform: scale(0.985); }
+    .reset-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
     .install-guide {
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-sm);
-      font-size: 0.78rem;
-      line-height: 1.75;
-      color: var(--text-muted);
-      display: none;
+      margin-bottom: 14px; padding: 12px 14px; border-radius: 14px;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      font-size: 0.78rem; line-height: 1.75; color: var(--text-muted); display: none;
     }
-
     .install-guide.open { display: block; }
 
-    /* تب جریان نقدینگی */
+    /* تب جریان */
     .flow-controls-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-      background: var(--bg-subtle);
-      padding: 10px 12px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 12px; background: var(--bg-subtle); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border-color);
     }
-
     .tf-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; direction: ltr; }
-
     .tf-btn {
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 6px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
     }
-
-    .tf-btn:hover { color: var(--text-main); border-color: var(--text-main); }
     .tf-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-
     .refresh-flow-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 6px 13px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: var(--accent-text);
+      border: 1px solid var(--accent); border-radius: 10px; padding: 6px 13px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
     }
-
-    .refresh-flow-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
-
-    .flow-meta-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    .auto-sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--profit-bg);
-      color: var(--profit);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.72rem;
-    }
-
-    .mobile-swipe-hint {
-      display: none;
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      opacity: 0.85;
-    }
+    .flow-meta-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px; }
+    .auto-sync-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--profit-bg); color: var(--profit); padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
+    .mobile-swipe-hint { display: none; text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px; opacity: 0.85; }
 
     .flow-stage-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 6px;
-      scrollbar-width: thin;
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px;
+      transition: transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
-
     .flow-diagram-canvas {
-      min-width: 780px;
-      background: var(--flow-canvas-bg);
-      border: 1.5px solid var(--flow-canvas-border);
-      border-radius: 22px;
-      padding: 20px 14px;
-      position: relative;
-      color: var(--text-main);
-      box-shadow: var(--flow-canvas-shadow);
-      transition: background-color var(--transition-speed) ease,
-                  border-color var(--transition-speed) ease,
-                  color var(--transition-speed) ease;
+      min-width: 780px; background: var(--flow-canvas-bg); border: 1.5px solid var(--flow-canvas-border);
+      border-radius: 22px; padding: 20px 14px; position: relative; color: var(--text-main); box-shadow: var(--flow-canvas-shadow);
     }
 
-    .flow-nodes-row {
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-end;
-      gap: 4px;
-      direction: ltr;
-      min-height: 82px;
+    .skeleton-row { display: flex; justify-content: space-around; gap: 10px; padding: 8px 0; }
+    .skeleton-chip {
+      width: 76px; height: 64px; border-radius: 14px;
+      background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--bg-pill) 50%, var(--bg-subtle) 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.25s ease-in-out infinite;
+    }
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
+    .flow-nodes-row { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; direction: ltr; min-height: 82px; }
     .flow-nodes-row.bottom-row { align-items: flex-start; }
-
     .flow-node-item {
-      flex: 1;
-      min-width: 66px;
-      max-width: 94px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 4px;
-      cursor: pointer;
-      padding: 6px 2px;
-      border-radius: 12px;
-      transition: transform 0.18s ease, background-color 0.18s ease;
+      flex: 1; min-width: 66px; max-width: 94px; display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 4px; cursor: pointer; padding: 6px 2px; border-radius: 12px; transition: transform 0.18s ease, background-color 0.18s ease;
     }
-
     .flow-node-item:hover { transform: translateY(-2px); background: var(--accent-soft); }
-
     .flow-node-val { font-size: 0.74rem; font-weight: 800; line-height: 1.2; direction: ltr; }
     .flow-node-val.out-val { color: var(--flow-out-color); }
     .flow-node-val.in-val { color: var(--flow-in-color); }
     .flow-node-sym { font-size: 0.76rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
-
     .flow-node-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--flow-node-bg);
-      border: 2px solid var(--flow-node-border);
-      box-shadow: var(--shadow-sm);
+      width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--flow-node-bg); border: 2px solid var(--flow-node-border); box-shadow: var(--shadow-sm);
     }
-
     .flow-node-icon-box .coin-visual-wrap { width: 30px; height: 30px; font-size: 0.72rem; }
-
     .flow-svg-wrap { width: 100%; height: 92px; display: block; direction: ltr; }
     .flow-svg-wrap svg { width: 100%; height: 92px; display: block; overflow: visible; }
-
     .flow-usdt-hub {
-      background: var(--flow-hub-bg);
-      border: 1.5px solid var(--flow-hub-border);
-      border-radius: 14px;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      direction: ltr;
-      box-shadow: var(--flow-hub-shadow);
-      transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+      background: var(--flow-hub-bg); border: 1.5px solid var(--flow-hub-border); border-radius: 14px;
+      padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; direction: ltr;
     }
-
-    .hub-brand { font-size: 1rem; font-weight: 800; color: var(--text-main); letter-spacing: 0.5px; }
+    .hub-brand { font-size: 1rem; font-weight: 800; color: var(--text-main); }
     .hub-metrics { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; font-weight: 800; }
     .hub-out { color: var(--flow-out-color); }
     .hub-in { color: var(--flow-in-color); }
     .hub-net { color: var(--flow-net-color); }
 
-    .flow-empty-notice {
-      width: 100%;
-      padding: 18px 14px;
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.75;
+    /* تب سوم: هشدار حرفه‌ای */
+    .alert-builder-box {
+      background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 18px; padding: 16px; margin-bottom: 16px;
     }
-
-    .disclaimer {
-      margin-top: 14px;
-      font-size: 0.76rem;
-      line-height: 1.7;
-      color: var(--text-muted);
-      text-align: justify;
+    .alert-search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .alert-live-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color); margin-bottom: 12px;
     }
-
-    .app-footer {
-      margin-top: 22px;
-      text-align: center;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      padding: 10px;
+    .alert-live-banner.visible { display: flex; }
+    .alert-live-left { display: flex; align-items: center; gap: 8px; }
+    .alert-live-price { font-size: 1.05rem; font-weight: 800; direction: ltr; color: var(--profit); }
+    .quick-pct-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; direction: ltr; }
+    .quick-pct-btn {
+      flex: 1; min-width: 52px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer;
     }
+    .quick-pct-btn.up:hover { background: var(--profit-bg); border-color: var(--profit); color: var(--profit); }
+    .quick-pct-btn.down:hover { background: var(--loss-bg); border-color: var(--loss); color: var(--loss); }
+    .alert-cond-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .alert-cond-btn {
+      padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--bg-card);
+      color: var(--text-muted); font-family: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    }
+    .alert-cond-btn.active[data-dir="gte"] { background: var(--profit-bg); border-color: var(--profit); color: var(--profit); }
+    .alert-cond-btn.active[data-dir="lte"] { background: var(--loss-bg); border-color: var(--loss); color: var(--loss); }
 
+    .alert-monitor-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 0.76rem; color: var(--text-muted); padding: 8px 12px; border-radius: 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color); margin-bottom: 12px;
+    }
+    .monitor-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--profit); margin-inline-end: 6px; animation: pulseDot 1.6s infinite; }
+    .monitor-dot.paused { background: var(--neutral); animation: none; }
+
+    .alarm-list { display: flex; flex-direction: column; gap: 10px; }
+    .alarm-item {
+      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px;
+      overflow: hidden; animation: alarmRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes alarmRise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .alarm-item.triggered { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .alarm-meta { display: flex; align-items: center; gap: 10px; }
+    .alarm-symbol { font-weight: 800; font-size: 0.94rem; direction: ltr; }
+    .alarm-cond { font-size: 0.78rem; color: var(--text-muted); direction: ltr; }
+    .alarm-live-info { font-size: 0.76rem; font-weight: 700; direction: ltr; margin-top: 2px; }
+    .alarm-actions { display: flex; align-items: center; gap: 6px; }
+
+    .hold-delete-btn {
+      position: relative; overflow: hidden; border: 1px solid rgba(220, 38, 38, 0.4);
+      background: var(--loss-bg); color: var(--loss); border-radius: 10px; padding: 6px 11px;
+      font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; user-select: none;
+    }
+    .hold-progress { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: rgba(220, 38, 38, 0.32); pointer-events: none; transition: width 0.05s linear; }
+    .hold-label { position: relative; z-index: 1; }
+
+    .empty-state-box { text-align: center; padding: 28px 16px; border-radius: 18px; background: var(--bg-subtle); border: 1px dashed var(--border-color); color: var(--text-muted); font-size: 0.84rem; }
+
+    .particle-burst { position: fixed; inset: 0; pointer-events: none; z-index: 140; }
+    .particle-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: particleFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes particleFly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
+
+    .disclaimer { margin-top: 14px; font-size: 0.76rem; line-height: 1.7; color: var(--text-muted); text-align: justify; }
+    .app-footer { margin-top: 22px; text-align: center; font-size: 0.84rem; color: var(--text-muted); padding: 10px; }
     .app-footer strong { color: var(--text-main); font-weight: 800; }
 
-    .bottom-dock-wrap {
-      position: fixed;
-      bottom: 14px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      padding: 0 16px;
-      z-index: 90;
-      pointer-events: none;
-    }
-
+    .bottom-dock-wrap { position: fixed; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 16px; z-index: 90; pointer-events: none; }
     .bottom-dock {
-      pointer-events: auto;
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: 100%;
-      max-width: 380px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-color);
-      border-radius: 20px;
-      padding: 6px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
-      backdrop-filter: blur(12px);
-      transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+      pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+      width: 100%; max-width: 460px; background: var(--bg-card); border: 1.5px solid var(--border-color);
+      border-radius: 20px; padding: 6px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); backdrop-filter: blur(12px);
     }
-
     .dock-thumb {
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      right: 6px;
-      width: calc(50% - 6px);
-      border-radius: 15px;
-      background: var(--accent);
-      box-shadow: 0 4px 14px rgba(197, 244, 50, 0.32);
-      transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1);
-      z-index: 1;
+      position: absolute; top: 6px; bottom: 6px; right: 6px; width: calc((100% - 12px) / 3);
+      border-radius: 15px; background: var(--accent); box-shadow: 0 4px 14px rgba(197, 244, 50, 0.32);
+      transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1); z-index: 1;
     }
-
     .bottom-dock[data-active-tab="flows"] .dock-thumb { transform: translateX(-100%); }
+    .bottom-dock[data-active-tab="alerts"] .dock-thumb { transform: translateX(-200%); }
+    html[dir="ltr"] .dock-thumb { right: auto; left: 6px; }
+    html[dir="ltr"] .bottom-dock[data-active-tab="flows"] .dock-thumb { transform: translateX(100%); }
+    html[dir="ltr"] .bottom-dock[data-active-tab="alerts"] .dock-thumb { transform: translateX(200%); }
 
     .dock-tab-btn {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 15px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: color 0.22s ease;
-      user-select: none;
+      position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 10px; border-radius: 15px; border: none; background: transparent;
+      color: var(--text-muted); font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer;
     }
-
-    .dock-tab-btn:hover { color: var(--text-main); }
     .dock-tab-btn.active { color: var(--accent-text); }
 
-    /* بهینه‌سازی اختصاصی موبایل (بدون تغییر در ویندوز) */
     @media (max-width: 640px) {
-      body { padding: 14px 10px 96px; }
+      body { padding: 14px 10px 102px; }
       .grid-2 { grid-template-columns: 1fr; }
       .calculator-card { padding: 16px 12px; border-radius: 20px; }
-      .card-header { margin-bottom: 14px; padding-bottom: 10px; }
-      .card-title { font-size: 1.05rem; }
       .flow-controls-bar { padding: 8px 10px; gap: 8px; border-radius: 14px; }
       .tf-group { width: 100%; justify-content: space-between; }
-      .tf-btn { flex: 1; text-align: center; padding: 7px 6px; font-size: 0.78rem; }
+      .tf-btn { flex: 1; text-align: center; padding: 7px 6px; }
       .refresh-flow-btn { width: 100%; justify-content: center; padding: 8px 12px; }
-      .flow-meta-line { font-size: 0.72rem; margin-bottom: 8px; }
       .mobile-swipe-hint { display: block; }
       .flow-diagram-canvas { min-width: 680px; padding: 14px 10px; border-radius: 18px; }
       .flow-svg-wrap, .flow-svg-wrap svg { height: 74px; }
-      .flow-usdt-hub { padding: 10px 12px; gap: 10px; border-radius: 12px; }
-      .hub-metrics { gap: 10px; font-size: 0.78rem; }
+      .alert-search-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div class="particle-burst" id="particleBurst"></div>
+
   <div class="container">
     <div class="top-bar">
       <span class="badge-reusable">
         <span class="dot"></span>
-        قابل استفاده مجدد
+        <span id="reusableBadgeText">قابل استفاده مجدد</span>
       </span>
 
       <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="fa">فا</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+
         <button type="button" class="pill-btn" id="installGuideBtn">
-          <span>نصب روی گوشی</span>
+          <span id="installBtnText">نصب روی گوشی</span>
         </button>
 
         <button type="button" class="pill-btn" id="stepperToggle">
-          <span>دکمه‌های +/-</span>
+          <span id="stepperBtnText">دکمه‌های +/-</span>
         </button>
 
-        <button type="button" class="pill-btn" id="themeToggle" aria-label="تغییر تم">
+        <button type="button" class="pill-btn" id="themeToggle" aria-label="Toggle theme">
           <span class="theme-icon" id="themeIcon">🌙</span>
           <span id="themeLabel">دارک مود</span>
         </button>
       </div>
     </div>
 
-    <div class="install-guide" id="installGuide">
-      <strong>نصب به عنوان اپلیکیشن روی اندروید و آی‌او‌اس:</strong><br />
-      • <strong>اندروید (Chrome):</strong> منوی سه‌نقطه بالا را بزنید و گزینه <strong>Install app</strong> یا <strong>Add to Home screen</strong> را انتخاب کنید.<br />
-      • <strong>آی‌او‌اس (Safari):</strong> در مرورگر Safari دکمه <strong>Share</strong> را بزنید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.
-    </div>
+    <div class="install-guide" id="installGuide"></div>
 
     <!-- تب ۱: ماشین حساب -->
-    <section class="view-section active" id="view-calculator" aria-label="ماشین حساب">
+    <section class="view-section active" id="view-calculator">
       <main class="calculator-card">
         <div class="card-header">
-          <h1 class="card-title">ماشین‌حساب سود و زیان معامله</h1>
+          <h1 class="card-title" id="calcTitle">ماشین‌حساب سود و زیان معامله</h1>
           <span class="save-indicator" id="saveIndicator">ذخیره شد ✓</span>
         </div>
 
         <div class="form-group">
-          <label for="pairName">نام یا نماد کوین (انگلیسی)</label>
+          <label for="pairName" id="pairLabel">نام یا نماد کوین (انگلیسی)</label>
           <div class="input-box search-input-wrap">
-            <input type="text" id="pairName" value="" placeholder="مثلاً BTC یا SOL یا TON یا PAXG" autocomplete="off" />
+            <input type="text" id="pairName" value="" placeholder="BTC, SOL, TON, PAXG" autocomplete="off" />
             <span class="search-live-icon" id="searchLiveIconSlot"></span>
           </div>
           <div class="live-price-row">
             <span class="price-status" id="priceStatus"></span>
             <div class="fetch-controls">
-              <select class="target-select" id="priceTarget" title="قیمت لحظه‌ای در کدام فیلد قرار بگیرد؟">
-                <option value="entry">در قیمت ورود</option>
-                <option value="exit">در قیمت خروج</option>
-                <option value="both">در هر دو (ورود و خروج)</option>
+              <select class="target-select" id="priceTarget">
+                <option value="entry" id="optEntry">در قیمت ورود</option>
+                <option value="exit" id="optExit">در قیمت خروج</option>
+                <option value="both" id="optBoth">در هر دو (ورود و خروج)</option>
               </select>
               <button type="button" class="fetch-btn" id="fetchPriceBtn">
                 <span class="spinner"></span>
-                <span>دریافت قیمت لحظه‌ای</span>
+                <span id="fetchBtnText">دریافت قیمت لحظه‌ای</span>
               </button>
             </div>
           </div>
 
           <div class="search-history-box" id="searchHistoryBox">
-            <span class="history-label">آخرین جستجوها:</span>
+            <span class="history-label" id="historyLabel">آخرین جستجوها:</span>
             <div id="searchHistoryList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
           </div>
 
@@ -992,7 +824,7 @@
               <span class="tv-error-icon">!</span>
               <div>
                 <div class="tv-error-title" id="tvErrorTitle">نماد یا کوین پیدا نشد</div>
-                <div class="tv-error-desc" id="tvErrorDesc">نماد را بررسی کن یا نام دقیق‌تری وارد کن (مثلاً BTC یا PAXG).</div>
+                <div class="tv-error-desc" id="tvErrorDesc">نماد را بررسی کن یا نام دقیق‌تری وارد کن.</div>
               </div>
             </div>
             <button type="button" class="tv-error-retry" id="tvErrorRetry">تلاش مجدد</button>
@@ -1000,17 +832,17 @@
         </div>
 
         <div class="form-group">
-          <label>جهت معامله</label>
+          <label id="sideLabel">جهت معامله</label>
           <div class="side-switch" id="sideSwitch" data-side="long">
             <div class="side-thumb"></div>
-            <button type="button" class="side-btn active" data-value="long">لانگ (خرید)</button>
-            <button type="button" class="side-btn" data-value="short">شورت (فروش)</button>
+            <button type="button" class="side-btn active" data-value="long" id="longBtn">لانگ (خرید)</button>
+            <button type="button" class="side-btn" data-value="short" id="shortBtn">شورت (فروش)</button>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label for="entryPrice">قیمت ورود</label>
+            <label for="entryPrice" id="entryLabel">قیمت ورود</label>
             <div class="input-box">
               <input type="text" inputmode="decimal" class="num-input" id="entryPrice" value="" placeholder="0" autocomplete="off" />
               <div class="stepper-controls">
@@ -1018,10 +850,11 @@
                 <button type="button" class="step-btn" data-target="entryPrice" data-step="-1">−</button>
               </div>
             </div>
+            <div class="input-feedback" id="entryFeedback"></div>
           </div>
 
           <div class="form-group">
-            <label for="exitPrice">قیمت خروج</label>
+            <label for="exitPrice" id="exitLabel">قیمت خروج</label>
             <div class="input-box">
               <input type="text" inputmode="decimal" class="num-input" id="exitPrice" value="" placeholder="0" autocomplete="off" />
               <div class="stepper-controls">
@@ -1029,12 +862,13 @@
                 <button type="button" class="step-btn" data-target="exitPrice" data-step="-1">−</button>
               </div>
             </div>
+            <div class="input-feedback" id="exitFeedback"></div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label for="margin">سرمایه (دلار)</label>
+            <label for="margin" id="marginLabel">سرمایه (دلار)</label>
             <div class="input-box">
               <input type="text" inputmode="decimal" class="num-input" id="margin" value="" placeholder="0" autocomplete="off" />
               <div class="stepper-controls">
@@ -1045,7 +879,7 @@
           </div>
 
           <div class="form-group">
-            <label for="leverage">لوریج (اهرم)</label>
+            <label for="leverage" id="leverageLabel">لوریج (اهرم)</label>
             <div class="input-box">
               <input type="text" inputmode="decimal" class="num-input" id="leverage" value="" placeholder="0" autocomplete="off" />
               <div class="stepper-controls">
@@ -1057,7 +891,7 @@
         </div>
 
         <div class="form-group">
-          <label for="feePercent">کارمزد هر طرف معامله (درصد، اختیاری)</label>
+          <label for="feePercent" id="feeLabel">کارمزد هر طرف معامله (درصد، اختیاری)</label>
           <div class="input-box">
             <input type="text" inputmode="decimal" class="num-input" id="feePercent" value="" placeholder="0" autocomplete="off" />
             <div class="stepper-controls">
@@ -1065,7 +899,7 @@
               <button type="button" class="step-btn" data-target="feePercent" data-step="-0.1">−</button>
             </div>
           </div>
-          <p class="helper-text">اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.</p>
+          <p class="helper-text" id="feeHelper">اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.</p>
         </div>
 
         <section class="result-box" id="resultBox">
@@ -1085,55 +919,32 @@
           </div>
 
           <div class="breakdown-list">
-            <div class="breakdown-row">
-              <span class="breakdown-label">درصد تغییر قیمت</span>
-              <span class="breakdown-value" id="priceChangePercent">0.00%</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">بازده با لوریج، قبل از کارمزد</span>
-              <span class="breakdown-value" id="grossRoePercent">0.00%</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">سود/ضرر قبل از کارمزد</span>
-              <span class="breakdown-value" id="grossPnlDollar">0.00 دلار</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">کارمزد تخمینی ورود و خروج</span>
-              <span class="breakdown-value" id="totalFeeDollar">0.00 دلار</span>
-            </div>
-
+            <div class="breakdown-row"><span class="breakdown-label" id="lblPriceChg">درصد تغییر قیمت</span><span class="breakdown-value" id="priceChangePercent">0.00%</span></div>
+            <div class="breakdown-row"><span class="breakdown-label" id="lblGrossRoe">بازده با لوریج، قبل از کارمزد</span><span class="breakdown-value" id="grossRoePercent">0.00%</span></div>
+            <div class="breakdown-row"><span class="breakdown-label" id="lblGrossPnl">سود/ضرر قبل از کارمزد</span><span class="breakdown-value" id="grossPnlDollar">0.00 دلار</span></div>
+            <div class="breakdown-row"><span class="breakdown-label" id="lblTotalFee">کارمزد تخمینی ورود و خروج</span><span class="breakdown-value" id="totalFeeDollar">0.00 دلار</span></div>
             <div class="divider"></div>
-
-            <div class="breakdown-row">
-              <span class="breakdown-label">سرمایه اولیه</span>
-              <span class="breakdown-value" id="initialMarginText">0.00 دلار</span>
-            </div>
-            <div class="breakdown-row">
-              <span class="breakdown-label">سرمایه نهایی تخمینی</span>
-              <span class="breakdown-value" id="finalMarginText">0.00 دلار</span>
-            </div>
+            <div class="breakdown-row"><span class="breakdown-label" id="lblInitMargin">سرمایه اولیه</span><span class="breakdown-value" id="initialMarginText">0.00 دلار</span></div>
+            <div class="breakdown-row"><span class="breakdown-label" id="lblFinalMargin">سرمایه نهایی تخمینی</span><span class="breakdown-value" id="finalMarginText">0.00 دلار</span></div>
           </div>
         </section>
 
         <button type="button" class="reset-btn" id="resetBtn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-          </svg>
-          بازنشانی اعداد (صفر کردن همه)
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span id="resetBtnText">بازنشانی اعداد (صفر کردن همه)</span>
         </button>
 
-        <p class="disclaimer">
-          محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است. کارمزد با نرخ یکسان برای ورود و خروج تخمین زده می‌شود. فاندینگ، اسلیپیج و قیمت لیکویید شدن محاسبه نمی‌شوند.
+        <p class="disclaimer" id="calcDisclaimer">
+          محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است.
         </p>
       </main>
     </section>
 
     <!-- تب ۲: جریان نقدینگی -->
-    <section class="view-section" id="view-flows" aria-label="جریان">
+    <section class="view-section" id="view-flows">
       <main class="calculator-card">
         <div class="card-header">
-          <h1 class="card-title">جریان ورود و خروج حجم کل بازار</h1>
+          <h1 class="card-title" id="flowTitle">جریان ورود و خروج حجم کل بازار</h1>
           <span class="save-indicator visible" id="flowTfBadge">4h</span>
         </div>
 
@@ -1148,23 +959,25 @@
 
           <button type="button" class="refresh-flow-btn" id="refreshFlowBtn">
             <span class="spinner" id="flowSpinner" style="display: none;"></span>
-            <span>به‌روزرسانی داده</span>
+            <span id="refreshFlowText">به‌روزرسانی داده</span>
           </button>
         </div>
 
         <div class="flow-meta-line">
-          <span id="flowSourceStatus">تجمیع حجم کل بازار (فیوچرز + اسپات صرافی‌های عمومی)</span>
+          <span id="flowSourceStatus">تجمیع حجم کل بازار</span>
           <div style="display: inline-flex; align-items: center; gap: 8px;">
             <span class="auto-sync-pill" id="autoSyncLabel">خودکار: هر ۴ ساعت</span>
             <span id="flowUpdatedAt">—</span>
           </div>
         </div>
 
-        <div class="mobile-swipe-hint">← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →</div>
+        <div class="mobile-swipe-hint" id="swipeHint">← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →</div>
 
-        <div class="flow-stage-scroll">
+        <div class="flow-stage-scroll" id="flowScrollBox">
           <div class="flow-diagram-canvas" id="flowDiagramCanvas">
-            <div class="flow-nodes-row" id="outflowNodesRow"></div>
+            <div class="flow-nodes-row" id="outflowNodesRow">
+              <div class="skeleton-row" style="width:100%"><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div></div>
+            </div>
 
             <div class="flow-svg-wrap">
               <svg id="outflowSvg">
@@ -1203,45 +1016,122 @@
               </svg>
             </div>
 
-            <div class="flow-nodes-row bottom-row" id="inflowNodesRow"></div>
+            <div class="flow-nodes-row bottom-row" id="inflowNodesRow">
+              <div class="skeleton-row" style="width:100%"><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div></div>
+            </div>
           </div>
         </div>
 
-        <p class="disclaimer">
-          حجم نمایش‌داده‌شده مجموع جریان خالص خرید/فروش از بازارهای فیوچرز و اسپات صرافی‌های عمومی (Bybit Linear & Spot، Binance، OKX، Bitget و پشتیبان CoinGecko) است و به صورت خودکار مطابق تایم‌فریم انتخابی به‌روزرسانی می‌شود. روی هر کوین کلیک کن تا قیمتش به ماشین‌حساب منتقل شود.
+        <p class="disclaimer" id="flowDisclaimer">
+          حجم نمایش‌داده‌شده مجموع جریان خالص خرید/فروش از بازارهای فیوچرز و اسپات صرافی‌های عمومی است.
+        </p>
+      </main>
+    </section>
+
+    <!-- تب ۳: مرکز حرفه‌ای هشدار قیمت -->
+    <section class="view-section" id="view-alerts">
+      <main class="calculator-card">
+        <div class="card-header">
+          <h1 class="card-title" id="alertTitle">مرکز هشدار قیمت کوین‌ها</h1>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn" id="toggleNotifBtn">
+              <span id="notifPermText">فعال‌سازی اعلان</span>
+            </button>
+            <button type="button" class="pill-btn" id="checkAlertsBtn">
+              <span id="checkAlertsText">بررسی الان</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="alert-builder-box">
+          <label for="alertSymbol" id="lblAlertCoin">جستجوی نماد کوین (مثلاً BTC، SOL، TON)</label>
+          <div class="alert-search-row">
+            <div class="input-box search-input-wrap">
+              <input type="text" id="alertSymbol" placeholder="BTC, ETH, SOL..." autocomplete="off" />
+              <span class="search-live-icon" id="alertCoinIconSlot"></span>
+            </div>
+            <button type="button" class="fetch-btn" id="alertFetchBtn" style="height:46px;">
+              <span class="spinner"></span>
+              <span id="alertFetchText">دریافت قیمت</span>
+            </button>
+          </div>
+
+          <div class="alert-live-banner" id="alertLiveBanner">
+            <div class="alert-live-left">
+              <span id="alertBannerIcon"></span>
+              <div>
+                <div style="font-size:0.78rem; color:var(--text-muted);" id="alertLiveLabel">قیمت لحظه‌ای:</div>
+                <div class="alert-live-price" id="alertLivePrice">$0</div>
+              </div>
+            </div>
+            <span style="font-size:0.74rem; color:var(--text-muted);" id="alertSourceBadge">Live</span>
+          </div>
+
+          <label id="lblAlertDir">چه زمانی به من اطلاع داده شود؟</label>
+          <div class="alert-cond-switch">
+            <button type="button" class="alert-cond-btn active" data-dir="gte" id="condGteBtn">وقتی بیشتر شد (≥)</button>
+            <button type="button" class="alert-cond-btn" data-dir="lte" id="condLteBtn">وقتی کمتر شد (≤)</button>
+          </div>
+
+          <label for="alertTarget" id="lblAlertTarget">قیمت هدف دلخواه یا انتخاب درصد از قیمت لحظه‌ای ($)</label>
+          <div class="input-box">
+            <input type="text" inputmode="decimal" id="alertTarget" placeholder="0" autocomplete="off" />
+          </div>
+
+          <div class="quick-pct-row" id="quickPctRow">
+            <button type="button" class="quick-pct-btn down" data-pct="-5">-5%</button>
+            <button type="button" class="quick-pct-btn down" data-pct="-2">-2%</button>
+            <button type="button" class="quick-pct-btn down" data-pct="-1">-1%</button>
+            <button type="button" class="quick-pct-btn up" data-pct="1">+1%</button>
+            <button type="button" class="quick-pct-btn up" data-pct="2">+2%</button>
+            <button type="button" class="quick-pct-btn up" data-pct="5">+5%</button>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="reset-btn" style="margin-top:0; flex:1;" id="addAlertBtn">
+              <span id="addAlertText">ثبت هشدار قیمت</span>
+            </button>
+            <button type="button" class="pill-btn" id="testBurstBtn">
+              <span id="testBurstText">تست صدا و اعلان</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="alert-monitor-bar">
+          <div style="display:flex; align-items:center;">
+            <span class="monitor-dot" id="monitorDot"></span>
+            <span id="monitorStatusText">بررسی لحظه‌ای خودکار هر ۱۵ ثانیه فعال است</span>
+          </div>
+          <button type="button" class="pill-btn" style="padding:4px 10px; font-size:0.74rem;" id="toggleMonitorBtn">
+            <span id="toggleMonitorText">توقف</span>
+          </button>
+        </div>
+
+        <div class="alarm-list" id="alarmList"></div>
+
+        <p class="disclaimer" id="alertDisclaimer">
+          هشدارها بدون محدودیت ذخیره می‌شوند و مرکز بررسی لحظه‌ای هر ۱۵ ثانیه قیمت‌ها را چک می‌کند. برای حذف هر هشدار، دکمه قرمز را حدود ۰.۸ ثانیه نگه دارید.
         </p>
       </main>
     </section>
 
     <footer class="app-footer">
-      طراح و برنامه‌نویس: <strong>محمد متین صادقی پور</strong>
+      <span id="footerCredit">طراح و برنامه‌نویس:</span> <strong>محمد متین صادقی پور</strong>
     </footer>
   </div>
 
+  <!-- نوار تب ۳تایی پایین صفحه -->
   <div class="bottom-dock-wrap">
-    <nav class="bottom-dock" id="bottomDock" data-active-tab="calculator" aria-label="ناوبری اصلی">
+    <nav class="bottom-dock" id="bottomDock" data-active-tab="calculator">
       <div class="dock-thumb"></div>
-      <button type="button" class="dock-tab-btn active" id="tabCalculatorBtn" data-tab="calculator">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="2" width="16" height="20" rx="2"/>
-          <line x1="8" y1="6" x2="16" y2="6"/>
-          <line x1="8" y1="10" x2="10" y2="10"/>
-          <line x1="14" y1="10" x2="16" y2="10"/>
-          <line x1="8" y1="14" x2="10" y2="14"/>
-          <line x1="14" y1="14" x2="16" y2="14"/>
-          <line x1="8" y1="18" x2="16" y2="18"/>
-        </svg>
-        <span>ماشین حساب</span>
+      <button type="button" class="dock-tab-btn active" data-tab="calculator">
+        <span id="dockCalc">ماشین حساب</span>
       </button>
-
-      <button type="button" class="dock-tab-btn" id="tabFlowsBtn" data-tab="flows">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 7h11l-3-3"/>
-          <path d="M18 7l-3 3"/>
-          <path d="M17 17H6l3 3"/>
-          <path d="M6 17l3-3"/>
-        </svg>
-        <span>جریان</span>
+      <button type="button" class="dock-tab-btn" data-tab="flows">
+        <span id="dockFlows">جریان</span>
+      </button>
+      <button type="button" class="dock-tab-btn" data-tab="alerts">
+        <span id="dockAlerts">هشدار</span>
       </button>
     </nav>
   </div>
@@ -1250,1133 +1140,780 @@
     (function () {
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
+      const ALERTS_KEY = 'pnl_calc_alerts_v2';
       const FLOW_CACHE_KEY = 'pnl_calc_flow_v6_cache';
       const THEME_KEY = 'pnl_calc_theme_v1';
+      const LANG_KEY = 'pnl_calc_lang_v1';
       const STEPPER_KEY = 'pnl_calc_steppers_v1';
       const MAX_HISTORY = 3;
 
+      const I18N = {
+        fa: {
+          dir: 'rtl', reusable: 'قابل استفاده مجدد', install: 'نصب روی گوشی', steppers: 'دکمه‌های +/-',
+          dark: 'دارک مود', light: 'لایت مود', calcTitle: 'ماشین‌حساب سود و زیان معامله', saved: 'ذخیره شد ✓',
+          pairLabel: 'نام یا نماد کوین (انگلیسی)', optEntry: 'در قیمت ورود', optExit: 'در قیمت خروج', optBoth: 'در هر دو (ورود و خروج)',
+          fetchPrice: 'دریافت قیمت لحظه‌ای', historyLabel: 'آخرین جستجوها:', sideLabel: 'جهت معامله',
+          longBtn: 'لانگ (خرید)', shortBtn: 'شورت (فروش)', entryLabel: 'قیمت ورود', exitLabel: 'قیمت خروج',
+          marginLabel: 'سرمایه (دلار)', leverageLabel: 'لوریج (اهرم)', feeLabel: 'کارمزد هر طرف معامله (درصد، اختیاری)',
+          feeHelper: 'اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.',
+          resultTitle: 'نتیجه معامله', neutralBadge: 'بدون تغییر', profitBadge: 'سود خالص', lossBadge: 'ضرر خالص', breakEven: 'سر به سر',
+          lblPriceChg: 'درصد تغییر قیمت', lblGrossRoe: 'بازده با لوریج، قبل از کارمزد', lblGrossPnl: 'سود/ضرر قبل از کارمزد',
+          lblTotalFee: 'کارمزد تخمینی ورود و خروج', lblInitMargin: 'سرمایه اولیه', lblFinalMargin: 'سرمایه نهایی تخمینی',
+          resetBtn: 'بازنشانی اعداد (صفر کردن همه)', calcDisclaimer: 'محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است.',
+          flowTitle: 'جریان ورود و خروج حجم کل بازار', refreshFlow: 'به‌روزرسانی داده',
+          swipeHint: '← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →',
+          flowDisclaimer: 'حجم نمایش‌داده‌شده مجموع جریان خالص خرید/فروش از بازارهای فیوچرز و اسپات صرافی‌های عمومی است.',
+          alertTitle: 'مرکز هشدار قیمت کوین‌ها', checkAlerts: 'بررسی الان', notifEnable: 'فعال‌سازی اعلان', notifOn: 'اعلان فعال است ✓',
+          lblAlertCoin: 'جستجوی نماد کوین (مثلاً BTC، SOL، TON)', alertFetch: 'دریافت قیمت', alertLiveLabel: 'قیمت لحظه‌ای:',
+          lblAlertDir: 'چه زمانی به من اطلاع داده شود؟', condGte: 'وقتی بیشتر شد (≥)', condLte: 'وقتی کمتر شد (≤)',
+          lblAlertTarget: 'قیمت هدف دلخواه یا انتخاب درصد از قیمت لحظه‌ای ($)', addAlert: 'ثبت هشدار قیمت', testBurst: 'تست صدا و اعلان',
+          monitorActive: 'بررسی لحظه‌ای خودکار هر ۱۵ ثانیه فعال است', monitorPaused: 'بررسی خودکار متوقف است',
+          btnPause: 'توقف', btnResume: 'شروع', emptyAlert: 'هنوز هشداری ثبت نشده است. کوین را جستجو کن، قیمت لحظه‌ای را بگیر و قیمت هدف را مشخص کن.',
+          holdDelete: 'نگه دارید برای حذف', triggeredBadge: 'رسید به هدف ✓', activeBadge: 'در حال پایش',
+          alertDisclaimer: 'هشدارها بدون محدودیت ذخیره می‌شوند و مرکز بررسی لحظه‌ای هر ۱۵ ثانیه قیمت‌ها را چک می‌کند. برای حذف هر هشدار، دکمه قرمز را حدود ۰.۸ ثانیه نگه دارید.',
+          footerCredit: 'طراح و برنامه‌نویس:', dockCalc: 'ماشین حساب', dockFlows: 'جریان', dockAlerts: 'هشدار',
+          validEntry: 'قیمت ورود معتبر است', validExit: 'قیمت خروج معتبر است', invalidNum: 'عدد معتبر وارد کنید',
+          installGuide: '<strong>نصب روی گوشی:</strong> از منوی مرورگر گزینه <strong>Install app</strong> یا <strong>Add to Home Screen</strong> را بزنید.',
+          tfAuto: { '1m': 'خودکار: هر ۱ دقیقه', '15m': 'خودکار: هر ۱۵ دقیقه', '1h': 'خودکار: هر ۱ ساعت', '4h': 'خودکار: هر ۴ ساعت', '1d': 'خودکار: هر ۱ روز' },
+          historySelected: 'انتخاب شد — در حال دریافت قیمت لحظه‌ای...',
+          notFoundTitle: 'نماد یا کوین پیدا نشد', notFoundDesc: 'نماد را بررسی کن یا نام دقیق‌تری وارد کن.'
+        },
+        en: {
+          dir: 'ltr', reusable: 'Reusable', install: 'Install App', steppers: '+/- Keys',
+          dark: 'Dark Mode', light: 'Light Mode', calcTitle: 'Trade Profit & Loss Calculator', saved: 'Saved ✓',
+          pairLabel: 'Coin Name or Symbol', optEntry: 'Set Entry Price', optExit: 'Set Exit Price', optBoth: 'Set Both (Entry & Exit)',
+          fetchPrice: 'Fetch Live Price', historyLabel: 'Recent:', sideLabel: 'Position Side',
+          longBtn: 'Long (Buy)', shortBtn: 'Short (Sell)', entryLabel: 'Entry Price', exitLabel: 'Exit Price',
+          marginLabel: 'Margin (USD)', leverageLabel: 'Leverage', feeLabel: 'Fee per Side (%, Optional)',
+          feeHelper: 'Leave empty or 0 to skip fee calculation.',
+          resultTitle: 'Trade Result', neutralBadge: 'No Change', profitBadge: 'Net Profit', lossBadge: 'Net Loss', breakEven: 'Break-even',
+          lblPriceChg: 'Price Change %', lblGrossRoe: 'Leveraged ROE (Pre-fee)', lblGrossPnl: 'Gross PnL',
+          lblTotalFee: 'Estimated Entry & Exit Fee', lblInitMargin: 'Initial Margin', lblFinalMargin: 'Estimated Final Margin',
+          resetBtn: 'Reset All Values', calcDisclaimer: 'Calculated assuming isolated margin and position size equal to margin × leverage.',
+          flowTitle: 'Aggregate Market Volume Flow', refreshFlow: 'Refresh Data',
+          swipeHint: '← Swipe horizontally to inspect all coins →',
+          flowDisclaimer: 'Aggregated net buy/sell pressure across public futures and spot markets.',
+          alertTitle: 'Price Alert Center', checkAlerts: 'Check Now', notifEnable: 'Enable Alerts', notifOn: 'Alerts On ✓',
+          lblAlertCoin: 'Search coin symbol (e.g. BTC, SOL, TON)', alertFetch: 'Get Price', alertLiveLabel: 'Live Price:',
+          lblAlertDir: 'Notify me when price is:', condGte: 'Above or equal (≥)', condLte: 'Below or equal (≤)',
+          lblAlertTarget: 'Target price or quick % from live price ($)', addAlert: 'Save Price Alert', testBurst: 'Test Sound & Alert',
+          monitorActive: 'Auto-monitoring live prices every 15s', monitorPaused: 'Auto-monitoring paused',
+          btnPause: 'Pause', btnResume: 'Resume', emptyAlert: 'No alerts yet. Search a coin, fetch its live price, and set your target.',
+          holdDelete: 'Hold to delete', triggeredBadge: 'Triggered ✓', activeBadge: 'Monitoring',
+          alertDisclaimer: 'Unlimited alerts monitored every 15s while open. Hold the red button ~0.8s to delete an alert.',
+          footerCredit: 'Designed & built by:', dockCalc: 'Calculator', dockFlows: 'Flows', dockAlerts: 'Alert',
+          validEntry: 'Valid entry price', validExit: 'Valid exit price', invalidNum: 'Enter a valid number',
+          installGuide: '<strong>Install on mobile:</strong> Open browser menu and tap <strong>Install app</strong> or <strong>Add to Home Screen</strong>.',
+          tfAuto: { '1m': 'Auto: every 1m', '15m': 'Auto: every 15m', '1h': 'Auto: every 1h', '4h': 'Auto: every 4h', '1d': 'Auto: every 1D' },
+          historySelected: 'Selected — fetching live price...',
+          notFoundTitle: 'Coin or symbol not found', notFoundDesc: 'Check the symbol or enter a more specific name.'
+        }
+      };
+
       const FLOW_COINS = [
-        { sym: 'BTC', cgId: 'bitcoin', color: '#f7931a' },
-        { sym: 'ETH', cgId: 'ethereum', color: '#627eea' },
-        { sym: 'SOL', cgId: 'solana', color: '#9945ff' },
-        { sym: 'BNB', cgId: 'binancecoin', color: '#f3ba2f' },
-        { sym: 'XRP', cgId: 'ripple', color: '#23292f' },
-        { sym: 'DOGE', cgId: 'dogecoin', color: '#c2a633' },
-        { sym: 'ADA', cgId: 'cardano', color: '#0033ad' },
-        { sym: 'AVAX', cgId: 'avalanche-2', color: '#e84142' },
-        { sym: 'LINK', cgId: 'chainlink', color: '#2a5ada' },
-        { sym: 'TON', cgId: 'the-open-network', color: '#0098ea' },
-        { sym: 'PEPE', cgId: 'pepe', color: '#4c9540' },
-        { sym: 'PAXG', cgId: 'pax-gold', color: '#d4af37' },
-        { sym: 'NEAR', cgId: 'near', color: '#00c08b' },
-        { sym: 'ARB', cgId: 'arbitrum', color: '#28a0f0' },
-        { sym: 'TRX', cgId: 'tron', color: '#eb0029' },
-        { sym: 'SUI', cgId: 'sui', color: '#4da2ff' },
-        { sym: 'LTC', cgId: 'litecoin', color: '#345d9d' },
-        { sym: 'UNI', cgId: 'uniswap', color: '#ff007a' },
-        { sym: 'DOT', cgId: 'polkadot', color: '#e6007a' },
-        { sym: 'APT', cgId: 'aptos', color: '#222222' },
-        { sym: 'OP', cgId: 'optimism', color: '#ff0420' },
-        { sym: 'ATOM', cgId: 'cosmos', color: '#2e3148' },
-        { sym: 'FIL', cgId: 'filecoin', color: '#0090ff' },
-        { sym: 'AAVE', cgId: 'aave', color: '#b6509e' },
-        { sym: 'BCH', cgId: 'bitcoin-cash', color: '#8dc351' },
-        { sym: 'WLD', cgId: 'worldcoin-wld', color: '#111111' },
-        { sym: 'TIA', cgId: 'celestia', color: '#7b2bf9' },
-        { sym: 'INJ', cgId: 'injective-protocol', color: '#00f2fe' },
-        { sym: 'SEI', cgId: 'sei-network', color: '#9b1c1c' },
-        { sym: 'FET', cgId: 'fetch-ai', color: '#1d2951' }
+        { sym: 'BTC', cgId: 'bitcoin', color: '#f7931a' }, { sym: 'ETH', cgId: 'ethereum', color: '#627eea' },
+        { sym: 'SOL', cgId: 'solana', color: '#9945ff' }, { sym: 'BNB', cgId: 'binancecoin', color: '#f3ba2f' },
+        { sym: 'XRP', cgId: 'ripple', color: '#23292f' }, { sym: 'DOGE', cgId: 'dogecoin', color: '#c2a633' },
+        { sym: 'ADA', cgId: 'cardano', color: '#0033ad' }, { sym: 'AVAX', cgId: 'avalanche-2', color: '#e84142' },
+        { sym: 'LINK', cgId: 'chainlink', color: '#2a5ada' }, { sym: 'TON', cgId: 'the-open-network', color: '#0098ea' },
+        { sym: 'PEPE', cgId: 'pepe', color: '#4c9540' }, { sym: 'PAXG', cgId: 'pax-gold', color: '#d4af37' },
+        { sym: 'NEAR', cgId: 'near', color: '#00c08b' }, { sym: 'ARB', cgId: 'arbitrum', color: '#28a0f0' },
+        { sym: 'TRX', cgId: 'tron', color: '#eb0029' }, { sym: 'SUI', cgId: 'sui', color: '#4da2ff' },
+        { sym: 'LTC', cgId: 'litecoin', color: '#345d9d' }, { sym: 'UNI', cgId: 'uniswap', color: '#ff007a' },
+        { sym: 'DOT', cgId: 'polkadot', color: '#e6007a' }, { sym: 'APT', cgId: 'aptos', color: '#222222' },
+        { sym: 'OP', cgId: 'optimism', color: '#ff0420' }, { sym: 'ATOM', cgId: 'cosmos', color: '#2e3148' },
+        { sym: 'FIL', cgId: 'filecoin', color: '#0090ff' }, { sym: 'AAVE', cgId: 'aave', color: '#b6509e' },
+        { sym: 'BCH', cgId: 'bitcoin-cash', color: '#8dc351' }, { sym: 'WLD', cgId: 'worldcoin-wld', color: '#111111' },
+        { sym: 'TIA', cgId: 'celestia', color: '#7b2bf9' }, { sym: 'INJ', cgId: 'injective-protocol', color: '#00f2fe' },
+        { sym: 'SEI', cgId: 'sei-network', color: '#9b1c1c' }, { sym: 'FET', cgId: 'fetch-ai', color: '#1d2951' }
       ];
-
-      const TF_REFRESH_MS = {
-        '1m': 60 * 1000,
-        '15m': 15 * 60 * 1000,
-        '1h': 60 * 60 * 1000,
-        '4h': 4 * 60 * 60 * 1000,
-        '1d': 24 * 60 * 60 * 1000
-      };
-
-      const TF_LABELS_FA = {
-        '1m': 'خودکار: هر ۱ دقیقه',
-        '15m': 'خودکار: هر ۱۵ دقیقه',
-        '1h': 'خودکار: هر ۱ ساعت',
-        '4h': 'خودکار: هر ۴ ساعت',
-        '1d': 'خودکار: هر ۱ روز'
-      };
-
       const COIN_COLOR_MAP = Object.fromEntries(FLOW_COINS.map((c) => [c.sym, c.color]));
-
-      function getFastIconUrl(sym) {
-        return `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color/${sym.toLowerCase()}.png`;
-      }
-
-      function preloadCoinIcons() {
-        FLOW_COINS.forEach((c) => {
-          const pre = new Image();
-          pre.decoding = 'async';
-          pre.src = getFastIconUrl(c.sym);
-        });
-      }
+      const TF_REFRESH_MS = { '1m': 60000, '15m': 900000, '1h': 3600000, '4h': 14400000, '1d': 86400000 };
 
       const $ = (id) => document.getElementById(id);
-
-      const elements = {
-        html: document.documentElement,
-        body: document.body,
-        themeColorMeta: $('themeColorMeta'),
-        installGuideBtn: $('installGuideBtn'),
-        installGuide: $('installGuide'),
-        themeToggle: $('themeToggle'),
-        themeIcon: $('themeIcon'),
-        themeLabel: $('themeLabel'),
-        stepperToggle: $('stepperToggle'),
-        saveIndicator: $('saveIndicator'),
-        pairName: $('pairName'),
-        searchLiveIconSlot: $('searchLiveIconSlot'),
-        priceTarget: $('priceTarget'),
-        fetchPriceBtn: $('fetchPriceBtn'),
-        priceStatus: $('priceStatus'),
-        searchHistoryBox: $('searchHistoryBox'),
-        searchHistoryList: $('searchHistoryList'),
-        tvErrorCard: $('tvErrorCard'),
-        tvErrorTitle: $('tvErrorTitle'),
-        tvErrorDesc: $('tvErrorDesc'),
-        tvErrorRetry: $('tvErrorRetry'),
-        sideSwitch: $('sideSwitch'),
-        sideBtns: document.querySelectorAll('.side-btn'),
-        entryPrice: $('entryPrice'),
-        exitPrice: $('exitPrice'),
-        margin: $('margin'),
-        leverage: $('leverage'),
-        feePercent: $('feePercent'),
-        resultCoinIconSlot: $('resultCoinIconSlot'),
-        resultPairTitle: $('resultPairTitle'),
-        statusBadge: $('statusBadge'),
-        netPnlPercent: $('netPnlPercent'),
-        netPnlDollar: $('netPnlDollar'),
-        priceChangePercent: $('priceChangePercent'),
-        grossRoePercent: $('grossRoePercent'),
-        grossPnlDollar: $('grossPnlDollar'),
-        totalFeeDollar: $('totalFeeDollar'),
-        initialMarginText: $('initialMarginText'),
-        finalMarginText: $('finalMarginText'),
-        resetBtn: $('resetBtn'),
-        viewCalculator: $('view-calculator'),
-        viewFlows: $('view-flows'),
-        bottomDock: $('bottomDock'),
-        tabCalculatorBtn: $('tabCalculatorBtn'),
-        tabFlowsBtn: $('tabFlowsBtn'),
-        flowTfGroup: $('flowTfGroup'),
-        flowTfBadge: $('flowTfBadge'),
-        refreshFlowBtn: $('refreshFlowBtn'),
-        flowSpinner: $('flowSpinner'),
-        flowSourceStatus: $('flowSourceStatus'),
-        autoSyncLabel: $('autoSyncLabel'),
-        flowUpdatedAt: $('flowUpdatedAt'),
-        outflowNodesRow: $('outflowNodesRow'),
-        inflowNodesRow: $('inflowNodesRow'),
-        outflowSvg: $('outflowSvg'),
-        inflowSvg: $('inflowSvg'),
-        hubOutSum: $('hubOutSum'),
-        hubInSum: $('hubInSum'),
-        hubNetSum: $('hubNetSum')
-      };
-
+      let currentLang = 'fa';
       let currentSide = 'long';
       let currentCoinIconUrl = '';
       let currentFlowTf = '4h';
       let currentActiveTab = 'calculator';
       let flowsLoadedOnce = false;
       let autoRefreshTimer = null;
+      let alertMonitorTimer = null;
+      let monitorEnabled = true;
+      let alertSelectedDir = 'gte';
+      let alertLastLivePrice = 0;
       let lastRenderedOutflows = [];
       let lastRenderedInflows = [];
-      let saveTimer = null;
-      let previewLookupTimer = null;
-      let previewRequestId = 0;
+      let alerts = [];
+      let previewTimer = null;
+      let previewReqId = 0;
 
-      function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
-      function safeSet(key, val) { try { localStorage.setItem(key, val); } catch {} }
-      function safeRemove(key) { try { localStorage.removeItem(key); } catch {} }
-
-      function startAutoRefresh(tf) {
-        if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-        if (elements.autoSyncLabel) {
-          elements.autoSyncLabel.textContent = TF_LABELS_FA[tf] || 'خودکار';
-        }
-        const intervalMs = TF_REFRESH_MS[tf] || 60000;
-        autoRefreshTimer = setInterval(() => {
-          if (currentActiveTab === 'flows' && !document.hidden) {
-            loadFlowData(currentFlowTf, true);
-          }
-        }, intervalMs);
+      function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+      function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
+      function getFastIconUrl(sym) { return `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color/${sym.toLowerCase()}.png`; }
+      function formatPrice(p) {
+        if (p >= 100) return String(+p.toFixed(2));
+        if (p >= 1) return String(+p.toFixed(4));
+        if (p >= 0.01) return String(+p.toFixed(6));
+        return String(+p.toFixed(8));
       }
 
-      function switchTab(tabName) {
-        if (tabName === currentActiveTab) return;
-        const isFlows = tabName === 'flows';
-        currentActiveTab = tabName;
-
-        elements.bottomDock.setAttribute('data-active-tab', tabName);
-        elements.tabCalculatorBtn.classList.toggle('active', !isFlows);
-        elements.tabFlowsBtn.classList.toggle('active', isFlows);
-
-        elements.viewCalculator.classList.remove('active', 'anim-from-left', 'anim-from-right');
-        elements.viewFlows.classList.remove('active', 'anim-from-left', 'anim-from-right');
-
-        if (isFlows) {
-          elements.viewFlows.classList.add('active', 'anim-from-left');
-          if (!flowsLoadedOnce) {
-            flowsLoadedOnce = true;
-            loadFlowData(currentFlowTf, false);
-            startAutoRefresh(currentFlowTf);
-          } else {
-            requestAnimationFrame(() => redrawAllConnectors());
-          }
-        } else {
-          elements.viewCalculator.classList.add('active', 'anim-from-right');
-        }
-      }
-
-      elements.tabCalculatorBtn.addEventListener('click', () => switchTab('calculator'));
-      elements.tabFlowsBtn.addEventListener('click', () => switchTab('flows'));
-
-      function normalizeDecimalString(str) {
-        if (!str) return '';
-        const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
-        const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
-        let out = '';
-        let hasDot = false;
-
-        for (let i = 0; i < str.length; i++) {
-          const ch = str[i];
-          const pIdx = persianDigits.indexOf(ch);
-          const aIdx = arabicDigits.indexOf(ch);
-          if (pIdx !== -1) out += pIdx;
-          else if (aIdx !== -1) out += aIdx;
-          else if (ch >= '0' && ch <= '9') out += ch;
-          else if ((ch === '.' || ch === '٫' || ch === '/') && !hasDot) {
-            out += '.';
-            hasDot = true;
-          }
-        }
-        return out;
-      }
-
-      function parseNum(val) {
-        const cleaned = normalizeDecimalString(val);
-        const n = parseFloat(cleaned);
-        return Number.isFinite(n) ? n : 0;
-      }
-
-      function setTheme(theme) {
-        const isDark = theme === 'dark';
-        elements.html.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        elements.themeIcon.textContent = isDark ? '☀️' : '🌙';
-        elements.themeLabel.textContent = isDark ? 'لایت مود' : 'دارک مود';
-        if (elements.themeColorMeta) elements.themeColorMeta.setAttribute('content', '#c5f432');
-        safeSet(THEME_KEY, isDark ? 'dark' : 'light');
-      }
-
-      function setSteppersVisible(visible) {
-        elements.body.classList.toggle('show-steppers', visible);
-        elements.stepperToggle.classList.toggle('active-option', visible);
-        safeSet(STEPPER_KEY, visible ? '1' : '0');
-      }
-
-      function setSide(side) {
-        currentSide = side === 'short' ? 'short' : 'long';
-        elements.sideSwitch.setAttribute('data-side', currentSide);
-        elements.sideBtns.forEach((b) => b.classList.toggle('active', b.dataset.value === currentSide));
-      }
-
-      function showSaved() {
-        elements.saveIndicator.classList.add('visible');
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => elements.saveIndicator.classList.remove('visible'), 1100);
-      }
-
-      function saveState() {
-        const payload = {
-          side: currentSide,
-          pairName: elements.pairName.value,
-          priceTarget: elements.priceTarget.value,
-          entryPrice: elements.entryPrice.value,
-          exitPrice: elements.exitPrice.value,
-          margin: elements.margin.value,
-          leverage: elements.leverage.value,
-          feePercent: elements.feePercent.value,
-          coinIconUrl: currentCoinIconUrl
-        };
-        safeSet(STORAGE_KEY, JSON.stringify(payload));
-        showSaved();
-      }
-
-      function loadState() {
-        const raw = safeGet(STORAGE_KEY);
-        if (!raw) return;
+      function playBeep() {
         try {
-          const s = JSON.parse(raw);
-          setSide(s.side || 'long');
-          elements.pairName.value = s.pairName || '';
-          if (s.priceTarget) elements.priceTarget.value = s.priceTarget;
-          elements.entryPrice.value = s.entryPrice || '';
-          elements.exitPrice.value = s.exitPrice || '';
-          elements.margin.value = s.margin || '';
-          elements.leverage.value = s.leverage || '';
-          elements.feePercent.value = s.feePercent || '';
-          currentCoinIconUrl = s.coinIconUrl || '';
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.36);
         } catch {}
       }
 
+      function spawnParticles(x, y) {
+        const host = $('particleBurst');
+        const colors = ['#c5f432', '#22c55e', '#818cf8', '#f59e0b'];
+        for (let i = 0; i < 14; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'particle-dot';
+          const angle = (Math.PI * 2 * i) / 14;
+          const dist = 36 + Math.random() * 44;
+          dot.style.left = `${x}px`; dot.style.top = `${y}px`;
+          dot.style.background = colors[i % colors.length];
+          dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          host.appendChild(dot);
+          setTimeout(() => dot.remove(), 600);
+        }
+      }
+
+      function updateNotifBtnLabel() {
+        const t = I18N[currentLang];
+        const granted = window.Notification && Notification.permission === 'granted';
+        $('notifPermText').textContent = granted ? t.notifOn : t.notifEnable;
+        $('toggleNotifBtn').classList.toggle('active-option', !!granted);
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'fa';
+        const t = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = t.dir;
+        safeSet(LANG_KEY, currentLang);
+        document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === currentLang));
+
+        const ids = [
+          ['reusableBadgeText', 'reusable'], ['installBtnText', 'install'], ['stepperBtnText', 'steppers'],
+          ['calcTitle', 'calcTitle'], ['saveIndicator', 'saved'], ['pairLabel', 'pairLabel'],
+          ['optEntry', 'optEntry'], ['optExit', 'optExit'], ['optBoth', 'optBoth'], ['fetchBtnText', 'fetchPrice'],
+          ['historyLabel', 'historyLabel'], ['sideLabel', 'sideLabel'], ['longBtn', 'longBtn'], ['shortBtn', 'shortBtn'],
+          ['entryLabel', 'entryLabel'], ['exitLabel', 'exitLabel'], ['marginLabel', 'marginLabel'],
+          ['leverageLabel', 'leverageLabel'], ['feeLabel', 'feeLabel'], ['feeHelper', 'feeHelper'],
+          ['lblPriceChg', 'lblPriceChg'], ['lblGrossRoe', 'lblGrossRoe'], ['lblGrossPnl', 'lblGrossPnl'],
+          ['lblTotalFee', 'lblTotalFee'], ['lblInitMargin', 'lblInitMargin'], ['lblFinalMargin', 'lblFinalMargin'],
+          ['resetBtnText', 'resetBtn'], ['calcDisclaimer', 'calcDisclaimer'], ['flowTitle', 'flowTitle'],
+          ['refreshFlowText', 'refreshFlow'], ['swipeHint', 'swipeHint'], ['flowDisclaimer', 'flowDisclaimer'],
+          ['alertTitle', 'alertTitle'], ['checkAlertsText', 'checkAlerts'], ['lblAlertCoin', 'lblAlertCoin'],
+          ['alertFetchText', 'alertFetch'], ['alertLiveLabel', 'alertLiveLabel'], ['lblAlertDir', 'lblAlertDir'],
+          ['condGteBtn', 'condGte'], ['condLteBtn', 'condLte'], ['lblAlertTarget', 'lblAlertTarget'],
+          ['addAlertText', 'addAlert'], ['testBurstText', 'testBurst'], ['alertDisclaimer', 'alertDisclaimer'],
+          ['footerCredit', 'footerCredit'], ['dockCalc', 'dockCalc'], ['dockFlows', 'dockFlows'], ['dockAlerts', 'dockAlerts']
+        ];
+        ids.forEach(([id, key]) => { if ($(id)) $(id).textContent = t[key]; });
+        $('installGuide').innerHTML = t.installGuide;
+        $('autoSyncLabel').textContent = t.tfAuto[currentFlowTf] || t.tfAuto['4h'];
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        $('themeLabel').textContent = isDark ? t.light : t.dark;
+        $('monitorStatusText').textContent = monitorEnabled ? t.monitorActive : t.monitorPaused;
+        $('toggleMonitorText').textContent = monitorEnabled ? t.btnPause : t.btnResume;
+        updateNotifBtnLabel();
+        calculatePnL(false);
+        renderAlerts();
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+
+      function setTheme(theme, ev) {
+        const isDark = theme === 'dark';
+        const apply = () => {
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+          $('themeIcon').textContent = isDark ? '☀️' : '🌙';
+          $('themeLabel').textContent = isDark ? I18N[currentLang].light : I18N[currentLang].dark;
+          safeSet(THEME_KEY, isDark ? 'dark' : 'light');
+        };
+        if (ev) {
+          document.documentElement.style.setProperty('--theme-x', `${ev.clientX}px`);
+          document.documentElement.style.setProperty('--theme-y', `${ev.clientY}px`);
+        }
+        if (document.startViewTransition) document.startViewTransition(apply);
+        else apply();
+      }
+
+      $('themeToggle').addEventListener('click', (e) => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', e));
+
+      function switchTab(tabName) {
+        if (tabName === currentActiveTab) return;
+        const order = ['calculator', 'flows', 'alerts'];
+        const dirClass = order.indexOf(tabName) > order.indexOf(currentActiveTab) ? 'anim-from-left' : 'anim-from-right';
+        currentActiveTab = tabName;
+        $('bottomDock').setAttribute('data-active-tab', tabName);
+        document.querySelectorAll('.dock-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+
+        ['calculator', 'flows', 'alerts'].forEach((name) => {
+          const sec = $('view-' + name);
+          sec.classList.remove('active', 'anim-from-left', 'anim-from-right');
+          if (name === tabName) sec.classList.add('active', dirClass);
+        });
+
+        if (tabName === 'flows') {
+          if (!flowsLoadedOnce) { flowsLoadedOnce = true; loadFlowData(currentFlowTf, false); startAutoRefresh(currentFlowTf); }
+          else requestAnimationFrame(redrawAllConnectors);
+        }
+      }
+      document.querySelectorAll('.dock-tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      function normalizeDecimalString(str) {
+        if (!str) return '';
+        const p = '۰۱۲۳۴۵۶۷۸۹', a = '٠١٢٣٤٥٦٧٨٩';
+        let out = '', dot = false;
+        for (const ch of str) {
+          if (p.includes(ch)) out += p.indexOf(ch);
+          else if (a.includes(ch)) out += a.indexOf(ch);
+          else if (ch >= '0' && ch <= '9') out += ch;
+          else if ((ch === '.' || ch === '٫') && !dot) { out += '.'; dot = true; }
+        }
+        return out;
+      }
+      const parseNum = (v) => { const n = parseFloat(normalizeDecimalString(v)); return Number.isFinite(n) ? n : 0; };
+
+      function updateInputFeedback() {
+        const t = I18N[currentLang];
+        const eVal = parseNum($('entryPrice').value), xVal = parseNum($('exitPrice').value);
+        const eInp = $('entryPrice'), xInp = $('exitPrice');
+        eInp.classList.toggle('is-valid', eVal > 0);
+        eInp.classList.toggle('is-invalid', eInp.value.trim() !== '' && eVal <= 0);
+        xInp.classList.toggle('is-valid', xVal > 0);
+        xInp.classList.toggle('is-invalid', xInp.value.trim() !== '' && xVal <= 0);
+        $('entryFeedback').textContent = eVal > 0 ? t.validEntry : (eInp.value.trim() ? t.invalidNum : '');
+        $('entryFeedback').className = `input-feedback ${eVal > 0 ? 'ok' : (eInp.value.trim() ? 'warn' : '')}`;
+        $('exitFeedback').textContent = xVal > 0 ? t.validExit : (xInp.value.trim() ? t.invalidNum : '');
+        $('exitFeedback').className = `input-feedback ${xVal > 0 ? 'ok' : (xInp.value.trim() ? 'warn' : '')}`;
+      }
+
       function createCoinVisual(symbol, iconUrl) {
-        const cleanSym = (symbol || 'C').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'C';
+        const sym = (symbol || 'C').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'C';
         const wrap = document.createElement('span');
         wrap.className = 'coin-visual-wrap';
-        wrap.style.background = COIN_COLOR_MAP[cleanSym] || '#27272a';
-        wrap.textContent = cleanSym.slice(0, 2);
-
-        const primarySrc = iconUrl || getFastIconUrl(cleanSym);
-        const fallbackSrc = `https://assets.coincap.io/assets/icons/${cleanSym.toLowerCase()}@2x.png`;
-
+        wrap.style.background = COIN_COLOR_MAP[sym] || '#27272a';
+        wrap.textContent = sym.slice(0, 2);
         const img = document.createElement('img');
-        img.alt = cleanSym;
         img.decoding = 'async';
         img.onload = () => img.classList.add('loaded');
-        img.onerror = () => {
-          if (img.dataset.triedFallback !== '1' && primarySrc !== fallbackSrc) {
-            img.dataset.triedFallback = '1';
-            img.src = fallbackSrc;
-          } else {
-            img.remove();
-          }
-        };
-        img.src = primarySrc;
+        img.onerror = () => img.remove();
+        img.src = iconUrl || getFastIconUrl(sym);
         wrap.appendChild(img);
         return wrap;
       }
 
-      function renderSearchBarIcon(symbol, iconUrl) {
-        elements.searchLiveIconSlot.innerHTML = '';
-        if (!symbol) return;
-        elements.searchLiveIconSlot.appendChild(createCoinVisual(symbol, iconUrl));
+      function formatSigned(num, d = 2) {
+        if (!Number.isFinite(num) || Math.abs(num) < 1e-6) return (0).toFixed(d);
+        return `${num > 0 ? '+' : '-'}${Math.abs(num).toFixed(d)}`;
       }
 
-      function renderResultCoinIcon(symbol, iconUrl) {
-        elements.resultCoinIconSlot.innerHTML = '';
-        if (!symbol) return;
-        elements.resultCoinIconSlot.appendChild(createCoinVisual(symbol, iconUrl));
+      function calculatePnL(animate = false) {
+        const t = I18N[currentLang];
+        const pair = $('pairName').value.trim().toUpperCase();
+        const entry = Math.max(0, parseNum($('entryPrice').value));
+        const exit = Math.max(0, parseNum($('exitPrice').value));
+        const margin = Math.max(0, parseNum($('margin').value));
+        const leverage = Math.max(0, parseNum($('leverage').value));
+        const feeRate = Math.max(0, parseNum($('feePercent').value) / 100);
+
+        $('resultPairTitle').textContent = pair ? `${t.resultTitle} ${pair}` : t.resultTitle;
+        $('resultCoinIconSlot').innerHTML = '';
+        if (pair) $('resultCoinIconSlot').appendChild(createCoinVisual(pair, currentCoinIconUrl));
+
+        const priceChg = (entry > 0 && exit > 0) ? ((exit - entry) / entry) * 100 : 0;
+        const dirPct = currentSide === 'long' ? priceChg : -priceChg;
+        const grossRoe = dirPct * leverage;
+        const grossPnl = margin * (grossRoe / 100);
+        const posSize = margin * leverage;
+        const exitPos = (entry > 0 && exit > 0) ? posSize * (exit / entry) : posSize;
+        const totalFee = posSize * feeRate + (exit > 0 ? exitPos : 0) * feeRate;
+        const netPnl = grossPnl - totalFee;
+        const netRoe = margin > 0 ? (netPnl / margin) * 100 : 0;
+        const finalMargin = margin > 0 ? Math.max(0, margin + netPnl) : 0;
+
+        let toneClass = 'text-neutral', badgeClass = 'neutral', badgeKey = 'neutralBadge';
+        if (netPnl > 0.0001) { toneClass = 'text-profit'; badgeClass = 'profit'; badgeKey = 'profitBadge'; }
+        else if (netPnl < -0.0001) { toneClass = 'text-loss'; badgeClass = 'loss'; badgeKey = 'lossBadge'; }
+        else if (margin > 0 && entry > 0 && exit > 0) { badgeKey = 'breakEven'; }
+
+        $('statusBadge').className = `status-badge ${badgeClass}`;
+        $('statusBadge').textContent = t[badgeKey];
+        $('netPnlPercent').className = `pnl-percent ${toneClass}`;
+        $('netPnlDollar').className = `pnl-dollar ${toneClass}`;
+        $('netPnlPercent').textContent = `${formatSigned(netRoe, 2)}%`;
+        $('netPnlDollar').textContent = `${formatSigned(netPnl, 2)} USD`;
+        $('priceChangePercent').textContent = `${formatSigned(priceChg, 2)}%`;
+        $('grossRoePercent').textContent = `${formatSigned(grossRoe, 2)}%`;
+        $('grossPnlDollar').textContent = `${formatSigned(grossPnl, 2)} USD`;
+        $('totalFeeDollar').textContent = `${Math.abs(totalFee).toFixed(2)} USD`;
+        $('initialMarginText').textContent = `${margin.toFixed(2)} USD`;
+        $('finalMarginText').textContent = `${finalMargin.toFixed(2)} USD`;
+
+        if (animate) {
+          $('netPnlPercent').classList.remove('pop-anim'); void $('netPnlPercent').offsetWidth; $('netPnlPercent').classList.add('pop-anim');
+        }
+        updateInputFeedback();
       }
 
+      async function fetchJson(url, ms = 4200) {
+        const ctrl = new AbortController();
+        const id = setTimeout(() => ctrl.abort(), ms);
+        try { const r = await fetch(url, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
+        catch { return null; }
+        finally { clearTimeout(id); }
+      }
+
+      async function fetchSpotPriceWithSource(sym) {
+        const clean = sym.toUpperCase().replace(/(USDT|USD)$/, '');
+        const d = await fetchJson(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(clean + 'USDT')}`, 3200);
+        if (d && parseFloat(d.price) > 0) return { price: parseFloat(d.price), source: 'Binance' };
+        const bybit = await fetchJson(`https://api.bybit.com/v5/market/tickers?category=spot&symbol=${encodeURIComponent(clean + 'USDT')}`, 3200);
+        const bp = parseFloat(bybit?.result?.list?.[0]?.lastPrice || 0);
+        if (bp > 0) return { price: bp, source: 'Bybit' };
+        const cgId = FLOW_COINS.find((c) => c.sym === clean)?.cgId || clean.toLowerCase();
+        const cg = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(cgId)}&vs_currencies=usd`, 4000);
+        const cp = parseFloat(Object.values(cg || {})[0]?.usd || 0);
+        return cp > 0 ? { price: cp, source: 'CoinGecko' } : null;
+      }
+
+      // پیش‌نمایش زنده نماد کنار فیلد جستجو هنگام تایپ
+      function extractQueryToken(raw) {
+        const cleaned = raw.trim().replace(/[^a-zA-Z0-9-]/g, '');
+        if (!cleaned) return null;
+        const symbol = cleaned.toUpperCase().replace(/(USDT|USDC|BUSD|USD)$/, '') || cleaned.toUpperCase();
+        return { symbol };
+      }
+
+      function scheduleLiveCoinPreview() {
+        clearTimeout(previewTimer);
+        const reqId = ++previewReqId;
+        const info = extractQueryToken($('pairName').value);
+        if (!info) {
+          currentCoinIconUrl = '';
+          $('searchLiveIconSlot').innerHTML = '';
+          return;
+        }
+        const quickIcon = getFastIconUrl(info.symbol);
+        currentCoinIconUrl = quickIcon;
+        $('searchLiveIconSlot').innerHTML = '';
+        $('searchLiveIconSlot').appendChild(createCoinVisual(info.symbol, quickIcon));
+        calculatePnL(false);
+
+        previewTimer = setTimeout(async () => {
+          const cg = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(info.symbol)}`, 3000);
+          if (reqId !== previewReqId) return;
+          const coin = cg?.coins?.find((c) => (c.symbol || '').toUpperCase() === info.symbol) || cg?.coins?.[0];
+          if (coin?.thumb) {
+            currentCoinIconUrl = coin.thumb;
+            $('searchLiveIconSlot').innerHTML = '';
+            $('searchLiveIconSlot').appendChild(createCoinVisual(info.symbol, currentCoinIconUrl));
+            calculatePnL(false);
+          }
+        }, 320);
+      }
+
+      // تاریخچه جستجو
       function getSearchHistory() {
-        const raw = safeGet(HISTORY_KEY);
-        if (!raw) return [];
-        try {
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
-        } catch { return []; }
+        try { const arr = JSON.parse(safeGet(HISTORY_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, MAX_HISTORY) : []; }
+        catch { return []; }
       }
-
-      function saveSearchHistory(items) {
-        safeSet(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
-      }
-
-      function addValidCoinToHistory(entry) {
-        if (!entry || !entry.symbol) return;
-        const list = getSearchHistory().filter((item) => (item.symbol || '').toUpperCase() !== entry.symbol.toUpperCase());
-        list.unshift({ symbol: entry.symbol.toUpperCase(), iconUrl: entry.iconUrl || getFastIconUrl(entry.symbol) });
-        saveSearchHistory(list.slice(0, MAX_HISTORY));
+      function addSearchHistory(symbol, iconUrl) {
+        const sym = symbol.toUpperCase();
+        const next = [{ symbol: sym, iconUrl: iconUrl || getFastIconUrl(sym) }, ...getSearchHistory().filter((x) => x.symbol !== sym)].slice(0, MAX_HISTORY);
+        safeSet(HISTORY_KEY, JSON.stringify(next));
         renderSearchHistory();
+      }
+
+      async function fetchAndApplyCalculatorPrice(symbol, iconUrl) {
+        const sym = symbol.toUpperCase();
+        $('tvErrorCard').classList.remove('visible');
+        $('fetchPriceBtn').classList.add('loading');
+        $('fetchPriceBtn').disabled = true;
+        const activeIcon = iconUrl || getFastIconUrl(sym);
+        $('priceStatus').innerHTML = '';
+        $('priceStatus').appendChild(createCoinVisual(sym, activeIcon));
+        const span = document.createElement('span');
+        span.textContent = I18N[currentLang].historySelected;
+        $('priceStatus').appendChild(span);
+        $('priceStatus').className = 'price-status info';
+
+        const res = await fetchSpotPriceWithSource(sym);
+        $('fetchPriceBtn').classList.remove('loading');
+        $('fetchPriceBtn').disabled = false;
+
+        if (!res || !(res.price > 0)) {
+          $('tvErrorTitle').textContent = I18N[currentLang].notFoundTitle;
+          $('tvErrorDesc').textContent = I18N[currentLang].notFoundDesc;
+          $('tvErrorCard').classList.add('visible');
+          return;
+        }
+        const val = formatPrice(res.price);
+        const tgt = $('priceTarget').value;
+        if (tgt === 'entry' || tgt === 'both') $('entryPrice').value = val;
+        if (tgt === 'exit' || tgt === 'both') $('exitPrice').value = val;
+        currentCoinIconUrl = activeIcon;
+        $('searchLiveIconSlot').innerHTML = '';
+        $('searchLiveIconSlot').appendChild(createCoinVisual(sym, currentCoinIconUrl));
+        $('priceStatus').innerHTML = '';
+        $('priceStatus').appendChild(createCoinVisual(sym, currentCoinIconUrl));
+        const s2 = document.createElement('span');
+        s2.textContent = `${sym}: $${val} (${res.source})`;
+        $('priceStatus').appendChild(s2);
+        $('priceStatus').className = 'price-status success';
+        addSearchHistory(sym, currentCoinIconUrl);
+        saveState();
+        calculatePnL(true);
       }
 
       function renderSearchHistory() {
         const items = getSearchHistory();
-        elements.searchHistoryList.innerHTML = '';
-        if (!items.length) {
-          elements.searchHistoryBox.classList.remove('visible');
-          return;
-        }
-        elements.searchHistoryBox.classList.add('visible');
-
+        $('searchHistoryList').innerHTML = '';
+        if (!items.length) { $('searchHistoryBox').classList.remove('visible'); return; }
+        $('searchHistoryBox').classList.add('visible');
         items.forEach((item) => {
           const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'history-chip';
+          chip.type = 'button'; chip.className = 'history-chip';
           chip.appendChild(createCoinVisual(item.symbol, item.iconUrl));
-
-          const symSpan = document.createElement('span');
-          symSpan.textContent = item.symbol;
-          chip.appendChild(symSpan);
-
+          const txt = document.createElement('span'); txt.textContent = item.symbol;
+          chip.appendChild(txt);
           chip.addEventListener('click', () => {
-            elements.pairName.value = item.symbol;
+            $('pairName').value = item.symbol;
             currentCoinIconUrl = item.iconUrl || getFastIconUrl(item.symbol);
-            hideSearchError();
-            renderSearchBarIcon(item.symbol, currentCoinIconUrl);
-            setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol} انتخاب شد — برای گرفتن قیمت لحظه‌ای دکمه را بزن`, 'info');
-            saveState();
-            calculatePnL(true);
+            $('searchLiveIconSlot').innerHTML = '';
+            $('searchLiveIconSlot').appendChild(createCoinVisual(item.symbol, currentCoinIconUrl));
+            fetchAndApplyCalculatorPrice(item.symbol, currentCoinIconUrl);
           });
-
-          elements.searchHistoryList.appendChild(chip);
+          $('searchHistoryList').appendChild(chip);
         });
       }
 
-      function hideSearchError() { elements.tvErrorCard.classList.remove('visible'); }
+      $('fetchPriceBtn').addEventListener('click', () => {
+        const info = extractQueryToken($('pairName').value);
+        if (!info) return;
+        fetchAndApplyCalculatorPrice(info.symbol, currentCoinIconUrl);
+      });
+      $('tvErrorRetry').addEventListener('click', () => $('fetchPriceBtn').click());
+      $('pairName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('fetchPriceBtn').click(); } });
+      $('pairName').addEventListener('input', () => { scheduleLiveCoinPreview(); saveState(); });
 
-      function showSearchError(title, desc) {
-        elements.tvErrorTitle.textContent = title;
-        elements.tvErrorDesc.textContent = desc;
-        elements.tvErrorCard.classList.add('visible');
+      // مرکز هشدار حرفه‌ای
+      function loadAlerts() { try { alerts = JSON.parse(safeGet(ALERTS_KEY) || '[]'); } catch { alerts = []; } }
+      function saveAlerts() { safeSet(ALERTS_KEY, JSON.stringify(alerts)); }
+
+      function setAlertCond(dir) {
+        alertSelectedDir = dir === 'lte' ? 'lte' : 'gte';
+        document.querySelectorAll('.alert-cond-btn').forEach((b) => b.classList.toggle('active', b.dataset.dir === alertSelectedDir));
       }
+      document.querySelectorAll('.alert-cond-btn').forEach((b) => b.addEventListener('click', () => setAlertCond(b.dataset.dir)));
 
-      function setPriceStatusWithIcon(symbol, iconUrl, msg, type = '') {
-        elements.priceStatus.innerHTML = '';
-        elements.priceStatus.className = `price-status ${type}`.trim();
-        if (!msg) return;
-        if (symbol || iconUrl) elements.priceStatus.appendChild(createCoinVisual(symbol, iconUrl));
-        const span = document.createElement('span');
-        span.textContent = msg;
-        elements.priceStatus.appendChild(span);
-      }
-
-      async function fetchJson(url, timeoutMs = 4200) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-        try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          if (!res.ok) return null;
-          return await res.json();
-        } catch {
-          return null;
-        } finally {
-          clearTimeout(timer);
+      async function lookupAlertCoinPrice() {
+        const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
+        if (!sym) return;
+        $('alertFetchBtn').classList.add('loading');
+        const res = await fetchSpotPriceWithSource(sym);
+        $('alertFetchBtn').classList.remove('loading');
+        if (res && res.price > 0) {
+          alertLastLivePrice = res.price;
+          $('alertLivePrice').textContent = `$${formatPrice(res.price)}`;
+          $('alertSourceBadge').textContent = res.source;
+          $('alertBannerIcon').innerHTML = ''; $('alertBannerIcon').appendChild(createCoinVisual(sym, getFastIconUrl(sym)));
+          $('alertCoinIconSlot').innerHTML = ''; $('alertCoinIconSlot').appendChild(createCoinVisual(sym, getFastIconUrl(sym)));
+          $('alertLiveBanner').classList.add('visible');
+          if (!$('alertTarget').value.trim()) $('alertTarget').value = formatPrice(res.price);
         }
       }
 
-      function extractQueryToken(raw) {
-        const cleaned = raw.trim().replace(/[^a-zA-Z0-9-]/g, '');
-        if (!cleaned) return null;
-        const upper = cleaned.toUpperCase().replace(/(USDT|USDC|BUSD|USD)$/, '');
-        return { raw: cleaned.toLowerCase(), symbol: (upper || cleaned).toUpperCase() };
+      $('alertFetchBtn').addEventListener('click', lookupAlertCoinPrice);
+      $('alertSymbol').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lookupAlertCoinPrice(); } });
+      $('alertSymbol').addEventListener('input', () => {
+        const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
+        $('alertCoinIconSlot').innerHTML = '';
+        if (sym) $('alertCoinIconSlot').appendChild(createCoinVisual(sym, getFastIconUrl(sym)));
+      });
+
+      document.querySelectorAll('.quick-pct-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const pct = parseFloat(btn.dataset.pct);
+          if (!(alertLastLivePrice > 0)) await lookupAlertCoinPrice();
+          if (!(alertLastLivePrice > 0)) return;
+          $('alertTarget').value = formatPrice(alertLastLivePrice * (1 + pct / 100));
+          setAlertCond(pct >= 0 ? 'gte' : 'lte');
+        });
+      });
+
+      function renderAlerts() {
+        const t = I18N[currentLang];
+        const list = $('alarmList');
+        list.innerHTML = '';
+        if (!alerts.length) { list.innerHTML = `<div class="empty-state-box">${t.emptyAlert}</div>`; return; }
+        alerts.forEach((al) => {
+          const row = document.createElement('div'); row.className = `alarm-item ${al.triggered ? 'triggered' : ''}`;
+          const meta = document.createElement('div'); meta.className = 'alarm-meta';
+          meta.appendChild(createCoinVisual(al.symbol, getFastIconUrl(al.symbol)));
+          const distHtml = al.lastPrice > 0
+            ? `<div class="alarm-live-info ${al.triggered ? 'text-profit' : ''}">Live: $${formatPrice(al.lastPrice)} (${formatSigned(((al.target - al.lastPrice) / al.lastPrice) * 100, 2)}%)</div>`
+            : '';
+          const infoDiv = document.createElement('div');
+          infoDiv.innerHTML = `<div class="alarm-symbol">${al.symbol}/USDT</div><div class="alarm-cond">${al.dir === 'gte' ? '≥' : '≤'} $${formatPrice(al.target)} · <span class="${al.triggered ? 'text-profit' : ''}">${al.triggered ? t.triggeredBadge : t.activeBadge}</span></div>${distHtml}`;
+          meta.appendChild(infoDiv);
+
+          const actions = document.createElement('div'); actions.className = 'alarm-actions';
+          const holdBtn = document.createElement('button'); holdBtn.type = 'button'; holdBtn.className = 'hold-delete-btn';
+          holdBtn.innerHTML = `<span class="hold-progress"></span><span class="hold-label">${t.holdDelete}</span>`;
+
+          let holdTimer = null, startT = 0;
+          const startHold = () => {
+            startT = Date.now();
+            const prog = holdBtn.querySelector('.hold-progress');
+            holdTimer = setInterval(() => {
+              const pct = Math.min(100, ((Date.now() - startT) / 800) * 100);
+              prog.style.width = `${pct}%`;
+              if (pct >= 100) { clearInterval(holdTimer); alerts = alerts.filter((x) => x.id !== al.id); saveAlerts(); renderAlerts(); }
+            }, 40);
+          };
+          const cancelHold = () => { clearInterval(holdTimer); holdBtn.querySelector('.hold-progress').style.width = '0%'; };
+          holdBtn.addEventListener('pointerdown', startHold);
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => holdBtn.addEventListener(ev, cancelHold));
+
+          actions.appendChild(holdBtn); row.append(meta, actions); list.appendChild(row);
+        });
       }
 
-      async function lookupCoinMetadata(queryInfo) {
-        const { symbol } = queryInfo;
-        const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`, 3200);
-        if (cgSearch && Array.isArray(cgSearch.coins) && cgSearch.coins.length > 0) {
-          const exactCoin = cgSearch.coins.find((c) => (c.symbol || '').toUpperCase() === symbol) || cgSearch.coins[0];
-          if (exactCoin) {
-            const sym = (exactCoin.symbol || symbol).toUpperCase();
-            return { symbol: sym, iconUrl: exactCoin.thumb || exactCoin.large || getFastIconUrl(sym) };
-          }
-        }
-        return { symbol, iconUrl: getFastIconUrl(symbol) };
-      }
+      async function checkAllAlerts() {
+        if (!alerts.length) return;
+        let newlyTriggered = false;
+        const uniqueSyms = [...new Set(alerts.map((a) => a.symbol))];
+        const priceMap = {};
+        await Promise.all(uniqueSyms.map(async (sym) => {
+          const res = await fetchSpotPriceWithSource(sym);
+          if (res && res.price > 0) priceMap[sym] = res.price;
+        }));
 
-      async function fetchCoinPrice(queryInfo) {
-        const { symbol } = queryInfo;
-
-        const binData = await fetchJson(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(symbol + 'USDT')}`, 3500);
-        if (binData && parseFloat(binData.price) > 0) {
-          return { price: parseFloat(binData.price), source: 'Binance', label: symbol, iconUrl: getFastIconUrl(symbol) };
-        }
-
-        const cgSearch = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol)}`, 4000);
-        if (cgSearch && Array.isArray(cgSearch.coins) && cgSearch.coins.length > 0) {
-          const exactCoin = cgSearch.coins.find((c) => (c.symbol || '').toUpperCase() === symbol) || cgSearch.coins[0];
-          if (exactCoin && exactCoin.id) {
-            const cgPrice = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(exactCoin.id)}&vs_currencies=usd`, 4000);
-            const p = cgPrice && cgPrice[exactCoin.id] ? parseFloat(cgPrice[exactCoin.id].usd) : 0;
-            if (p > 0) {
-              const sym = (exactCoin.symbol || symbol).toUpperCase();
-              return { price: p, source: 'CoinGecko', label: sym, iconUrl: exactCoin.thumb || exactCoin.large || getFastIconUrl(sym) };
+        alerts.forEach((al) => {
+          const p = priceMap[al.symbol]; if (!(p > 0)) return;
+          al.lastPrice = p;
+          const hit = (al.dir === 'gte' && p >= al.target) || (al.dir === 'lte' && p <= al.target);
+          if (hit && !al.triggered) {
+            al.triggered = true; newlyTriggered = true;
+            if (window.Notification && Notification.permission === 'granted') {
+              new Notification(`Price Alert: ${al.symbol}`, { body: `${al.symbol} reached $${formatPrice(p)}` });
             }
           }
-        }
-
-        const capSearch = await fetchJson(`https://api.coincap.io/v2/assets?search=${encodeURIComponent(symbol)}&limit=5`, 4000);
-        if (capSearch && Array.isArray(capSearch.data) && capSearch.data.length > 0) {
-          const exactSymbol = capSearch.data.find((a) => (a.symbol || '').toUpperCase() === symbol);
-          const chosen = exactSymbol || capSearch.data[0];
-          const p = parseFloat(chosen.priceUsd);
-          if (p > 0) {
-            const sym = (chosen.symbol || symbol).toUpperCase();
-            return { price: p, source: 'CoinCap', label: sym, iconUrl: getFastIconUrl(sym) };
-          }
-        }
-
-        return null;
-      }
-
-      function formatPriceValue(price) {
-        if (price >= 100) return String(+price.toFixed(2));
-        if (price >= 1) return String(+price.toFixed(4));
-        if (price >= 0.01) return String(+price.toFixed(6));
-        return String(+price.toFixed(8));
-      }
-
-      function formatCompactUsd(amount) {
-        const abs = Math.abs(amount);
-        const sign = amount > 0 ? '+' : amount < 0 ? '-' : '';
-        if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(2)}B`;
-        if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(1)}M`;
-        if (abs >= 1e3) return `${sign}${(abs / 1e3).toFixed(0)}K`;
-        return `${sign}$${abs.toFixed(0)}`;
-      }
-
-      function formatCompactUnsignedUsd(amount) {
-        const abs = Math.abs(amount);
-        if (abs >= 1e9) return `${(abs / 1e9).toFixed(2)}B`;
-        if (abs >= 1e6) return `${(abs / 1e6).toFixed(1)}M`;
-        if (abs >= 1e3) return `${(abs / 1e3).toFixed(0)}K`;
-        return `$${abs.toFixed(0)}`;
-      }
-
-      function mapTfToBybit(tf) {
-        if (tf === '1m') return '1';
-        if (tf === '15m') return '15';
-        if (tf === '1h') return '60';
-        if (tf === '4h') return '240';
-        return 'D';
-      }
-
-      function mapTfToOkx(tf) {
-        if (tf === '1m') return '1m';
-        if (tf === '15m') return '15m';
-        if (tf === '1h') return '1H';
-        if (tf === '4h') return '4H';
-        return '1D';
-      }
-
-      function mapTfToBitget(tf) {
-        if (tf === '1m') return '1m';
-        if (tf === '15m') return '15m';
-        if (tf === '1h') return '1H';
-        if (tf === '4h') return '4H';
-        return '1Dutc';
-      }
-
-      function calcCandleNetFlow(open, high, low, close, turnover) {
-        const range = Math.max(high - low, Math.abs(close - open), open * 0.0001);
-        const pressure = Math.max(-1, Math.min(1, (close - open) / range));
-        return turnover * pressure * 0.65;
-      }
-
-      async function fetchMarketFlowForCoin(coinObj, tf) {
-        const sym = coinObj.sym;
-        const samples = [];
-
-        const tasks = [
-          // 1. Binance Vision Spot
-          (async () => {
-            const d = await fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(tf)}&limit=1`, 4000);
-            if (!Array.isArray(d) || !d[0]) return null;
-            const close = parseFloat(d[0][4]);
-            const qVol = parseFloat(d[0][7]);
-            const buyQVol = parseFloat(d[0][10]);
-            if (!(close > 0) || !(qVol > 0)) return null;
-            const sellQVol = Math.max(0, qVol - buyQVol);
-            return { source: 'Binance', price: close, netQuote: buyQVol - sellQVol };
-          })(),
-
-          // 2. Bybit USDT Perpetual Futures
-          (async () => {
-            const bTf = mapTfToBybit(tf);
-            const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(bTf)}&limit=1`, 3800);
-            const list = d && d.result && Array.isArray(d.result.list) ? d.result.list : null;
-            if (!list || !list[0]) return null;
-            const k = list[0];
-            const open = parseFloat(k[1]);
-            const high = parseFloat(k[2]);
-            const low = parseFloat(k[3]);
-            const close = parseFloat(k[4]);
-            const turnover = parseFloat(k[6]);
-            if (!(close > 0) || !(turnover > 0)) return null;
-            return { source: 'Bybit Futures', price: close, netQuote: calcCandleNetFlow(open, high, low, close, turnover) };
-          })(),
-
-          // 3. Bybit Spot
-          (async () => {
-            const bTf = mapTfToBybit(tf);
-            const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${encodeURIComponent(sym + 'USDT')}&interval=${encodeURIComponent(bTf)}&limit=1`, 3800);
-            const list = d && d.result && Array.isArray(d.result.list) ? d.result.list : null;
-            if (!list || !list[0]) return null;
-            const k = list[0];
-            const open = parseFloat(k[1]);
-            const high = parseFloat(k[2]);
-            const low = parseFloat(k[3]);
-            const close = parseFloat(k[4]);
-            const turnover = parseFloat(k[6]);
-            if (!(close > 0) || !(turnover > 0)) return null;
-            return { source: 'Bybit Spot', price: close, netQuote: calcCandleNetFlow(open, high, low, close, turnover) };
-          })(),
-
-          // 4. Bitget USDT Futures
-          (async () => {
-            const bgTf = mapTfToBitget(tf);
-            const d = await fetchJson(`https://api.bitget.com/api/v2/mix/market/candles?symbol=${encodeURIComponent(sym + 'USDT')}&productType=USDT-FUTURES&granularity=${encodeURIComponent(bgTf)}&limit=1`, 3800);
-            if (!d || !Array.isArray(d.data) || !d.data[0]) return null;
-            const k = d.data[0];
-            const open = parseFloat(k[1]);
-            const high = parseFloat(k[2]);
-            const low = parseFloat(k[3]);
-            const close = parseFloat(k[4]);
-            const quoteVol = parseFloat(k[6]);
-            if (!(close > 0) || !(quoteVol > 0)) return null;
-            return { source: 'Bitget', price: close, netQuote: calcCandleNetFlow(open, high, low, close, quoteVol) };
-          })(),
-
-          // 5. OKX Perpetual Swap
-          (async () => {
-            const oTf = mapTfToOkx(tf);
-            const d = await fetchJson(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(sym + '-USDT-SWAP')}&bar=${encodeURIComponent(oTf)}&limit=1`, 3800);
-            if (!d || !Array.isArray(d.data) || !d.data[0]) return null;
-            const k = d.data[0];
-            const open = parseFloat(k[1]);
-            const high = parseFloat(k[2]);
-            const low = parseFloat(k[3]);
-            const close = parseFloat(k[4]);
-            const volCcyQuote = parseFloat(k[7]);
-            if (!(close > 0) || !(volCcyQuote > 0)) return null;
-            return { source: 'OKX', price: close, netQuote: calcCandleNetFlow(open, high, low, close, volCcyQuote) };
-          })()
-        ];
-
-        const settled = await Promise.allSettled(tasks);
-        settled.forEach((item) => {
-          if (item.status === 'fulfilled' && item.value) samples.push(item.value);
         });
+        saveAlerts(); renderAlerts();
+        if (newlyTriggered) { playBeep(); spawnParticles(window.innerWidth / 2, window.innerHeight / 3); }
+      }
 
+      function startAlertMonitor() {
+        if (alertMonitorTimer) clearInterval(alertMonitorTimer);
+        alertMonitorTimer = setInterval(() => { if (monitorEnabled && !document.hidden && alerts.length > 0) checkAllAlerts(); }, 15000);
+      }
+
+      $('toggleMonitorBtn').addEventListener('click', () => {
+        monitorEnabled = !monitorEnabled;
+        $('monitorDot').classList.toggle('paused', !monitorEnabled);
+        $('monitorStatusText').textContent = monitorEnabled ? I18N[currentLang].monitorActive : I18N[currentLang].monitorPaused;
+        $('toggleMonitorText').textContent = monitorEnabled ? I18N[currentLang].btnPause : I18N[currentLang].btnResume;
+      });
+      $('toggleNotifBtn').addEventListener('click', async () => { if (window.Notification) { await Notification.requestPermission(); updateNotifBtnLabel(); } });
+      $('addAlertBtn').addEventListener('click', (e) => {
+        const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
+        const target = parseNum($('alertTarget').value);
+        if (!sym || target <= 0) return;
+        alerts.unshift({ id: Date.now(), symbol: sym, dir: alertSelectedDir, target, lastPrice: alertLastLivePrice || 0, triggered: false });
+        saveAlerts(); renderAlerts(); spawnParticles(e.clientX || 200, e.clientY || 300); checkAllAlerts();
+      });
+      $('testBurstBtn').addEventListener('click', (e) => { playBeep(); spawnParticles(e.clientX || 240, e.clientY || 320); });
+      $('checkAlertsBtn').addEventListener('click', checkAllAlerts);
+
+      // جریان کل بازار
+      function mapTfToBybit(tf) { return tf === '1m' ? '1' : tf === '15m' ? '15' : tf === '1h' ? '60' : tf === '4h' ? '240' : 'D'; }
+      function mapTfToOkx(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1D'; }
+      function mapTfToBitget(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1Dutc'; }
+      function calcNetFlow(o, h, l, c, v) { const r = Math.max(h - l, Math.abs(c - o), o * 0.0001); return v * Math.max(-1, Math.min(1, (c - o) / r)) * 0.65; }
+
+      async function fetchMarketFlow(coin, tf) {
+        const sym = coin.sym, samples = [];
+        const res = await Promise.allSettled([
+          (async () => { const d = await fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}USDT&interval=${tf}&limit=1`, 4000); if (!d?.[0]) return null; const c = +d[0][4], q = +d[0][7], b = +d[0][10]; return c > 0 && q > 0 ? { source: 'Binance', price: c, netQuote: b - Math.max(0, q - b) } : null; })(),
+          (async () => { const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${sym}USDT&interval=${mapTfToBybit(tf)}&limit=1`, 3800); const k = d?.result?.list?.[0]; return k && +k[4] > 0 && +k[6] > 0 ? { source: 'Bybit', price: +k[4], netQuote: calcNetFlow(+k[1], +k[2], +k[3], +k[4], +k[6]) } : null; })(),
+          (async () => { const d = await fetchJson(`https://api.bitget.com/api/v2/mix/market/candles?symbol=${sym}USDT&productType=USDT-FUTURES&granularity=${mapTfToBitget(tf)}&limit=1`, 3800); const k = d?.data?.[0]; return k && +k[4] > 0 && +k[6] > 0 ? { source: 'Bitget', price: +k[4], netQuote: calcNetFlow(+k[1], +k[2], +k[3], +k[4], +k[6]) } : null; })(),
+          (async () => { const d = await fetchJson(`https://www.okx.com/api/v5/market/candles?instId=${sym}-USDT-SWAP&bar=${mapTfToOkx(tf)}&limit=1`, 3800); const k = d?.data?.[0]; return k && +k[4] > 0 && +k[7] > 0 ? { source: 'OKX', price: +k[4], netQuote: calcNetFlow(+k[1], +k[2], +k[3], +k[4], +k[7]) } : null; })()
+        ]);
+        res.forEach((r) => r.status === 'fulfilled' && r.value && samples.push(r.value));
         if (!samples.length) return null;
-
-        const avgPrice = samples.reduce((s, x) => s + x.price, 0) / samples.length;
-        const totalNetQuote = samples.reduce((s, x) => s + x.netQuote, 0);
-
-        return {
-          symbol: sym,
-          price: avgPrice,
-          netQuote: totalNetQuote,
-          iconUrl: getFastIconUrl(sym),
-          sourcesUsed: samples.map((x) => x.source)
-        };
+        return { symbol: sym, price: samples.reduce((a, b) => a + b.price, 0) / samples.length, netQuote: samples.reduce((a, b) => a + b.netQuote, 0), sourcesUsed: samples.map((x) => x.source) };
       }
 
-      async function fetchCoinGeckoBatchFallback(tf) {
-        const ids = FLOW_COINS.map((c) => c.cgId).join(',');
-        const data = await fetchJson(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=1h,24h`, 5000);
-        if (!Array.isArray(data) || !data.length) return [];
-
-        const tfScale = tf === '1m' ? 1 / 1440 : tf === '15m' ? 1 / 96 : tf === '1h' ? 1 / 24 : tf === '4h' ? 1 / 6 : 1;
-
-        return data.map((coin) => {
-          const matched = FLOW_COINS.find((c) => c.cgId === coin.id);
-          const sym = matched ? matched.sym : (coin.symbol || '').toUpperCase();
-          const vol24h = parseFloat(coin.total_volume) || 0;
-          const pct = tf === '1d'
-            ? (parseFloat(coin.price_change_percentage_24h) || 0)
-            : (parseFloat(coin.price_change_percentage_1h_in_currency) || parseFloat(coin.price_change_percentage_24h) || 0);
-          const estVol = vol24h * tfScale;
-          const ratio = Math.min(0.75, Math.max(-0.75, pct / 10));
-          return {
-            symbol: sym,
-            price: parseFloat(coin.current_price) || 0,
-            netQuote: estVol * ratio,
-            iconUrl: getFastIconUrl(sym),
-            sourcesUsed: ['CoinGecko Global']
-          };
-        }).filter((r) => r.price > 0 && Math.abs(r.netQuote) >= 5);
+      function fmtCompact(n) {
+        const a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '-' : '';
+        if (a >= 1e9) return `${s}${(a / 1e9).toFixed(2)}B`;
+        if (a >= 1e6) return `${s}${(a / 1e6).toFixed(1)}M`;
+        if (a >= 1e3) return `${s}${(a / 1e3).toFixed(0)}K`;
+        return `${s}$${a.toFixed(0)}`;
       }
 
-      function drawExactConnectors(svgEl, rowEl, items, mode) {
-        if (!svgEl || !rowEl) return;
-        const defs = svgEl.querySelector('defs');
-        svgEl.innerHTML = '';
-        if (defs) svgEl.appendChild(defs);
-
-        const nodes = rowEl.querySelectorAll('.flow-node-item');
+      function drawConnectors(svg, row, items, mode) {
+        const defs = svg.querySelector('defs'); svg.innerHTML = ''; if (defs) svg.appendChild(defs);
+        const nodes = row.querySelectorAll('.flow-node-item');
         if (!nodes.length || !items.length) return;
-
-        const svgRect = svgEl.getBoundingClientRect();
-        const width = svgRect.width || 800;
-        const height = svgRect.height || 92;
-        if (width <= 0) return;
-
-        svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
-        const maxVal = Math.max(1, ...items.map((x) => Math.abs(x.netQuote)));
-
-        nodes.forEach((nodeEl, idx) => {
-          const item = items[idx];
-          if (!item) return;
-
-          const nodeRect = nodeEl.getBoundingClientRect();
-          const centerX = (nodeRect.left - svgRect.left) + (nodeRect.width / 2);
-          const shift = (width / 2 - centerX) * 0.11;
-          const hubX = Math.max(16, Math.min(width - 16, centerX + shift));
-
-          const magRatio = Math.pow(Math.abs(item.netQuote) / maxVal, 0.65);
-          const strokeWidth = (2.0 + magRatio * 8.5).toFixed(1);
-
-          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          let d = '';
-          if (mode === 'out') {
-            d = `M ${centerX.toFixed(1)} 2 C ${centerX.toFixed(1)} ${(height * 0.42).toFixed(1)}, ${hubX.toFixed(1)} ${(height * 0.58).toFixed(1)}, ${hubX.toFixed(1)} ${(height - 9).toFixed(1)}`;
-            path.setAttribute('stroke', 'url(#outGrad)');
-            path.setAttribute('marker-end', 'url(#arrowOut)');
-          } else {
-            d = `M ${hubX.toFixed(1)} 2 C ${hubX.toFixed(1)} ${(height * 0.42).toFixed(1)}, ${centerX.toFixed(1)} ${(height * 0.58).toFixed(1)}, ${centerX.toFixed(1)} ${(height - 9).toFixed(1)}`;
-            path.setAttribute('stroke', 'url(#inGrad)');
-            path.setAttribute('marker-end', 'url(#arrowIn)');
-          }
-
-          path.setAttribute('d', d);
-          path.setAttribute('fill', 'none');
-          path.setAttribute('stroke-width', strokeWidth);
-          path.setAttribute('stroke-linecap', 'round');
-          svgEl.appendChild(path);
+        const rect = svg.getBoundingClientRect(), w = rect.width || 800, h = rect.height || 92;
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        const maxV = Math.max(1, ...items.map((x) => Math.abs(x.netQuote)));
+        nodes.forEach((node, i) => {
+          const item = items[i]; if (!item) return;
+          const nr = node.getBoundingClientRect(), cx = (nr.left - rect.left) + nr.width / 2;
+          const hx = Math.max(16, Math.min(w - 16, cx + (w / 2 - cx) * 0.11));
+          const sw = (2 + Math.pow(Math.abs(item.netQuote) / maxV, 0.65) * 8.5).toFixed(1);
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', mode === 'out'
+            ? `M ${cx.toFixed(1)} 2 C ${cx.toFixed(1)} ${(h * .42).toFixed(1)}, ${hx.toFixed(1)} ${(h * .58).toFixed(1)}, ${hx.toFixed(1)} ${(h - 9).toFixed(1)}`
+            : `M ${hx.toFixed(1)} 2 C ${hx.toFixed(1)} ${(h * .42).toFixed(1)}, ${cx.toFixed(1)} ${(h * .58).toFixed(1)}, ${cx.toFixed(1)} ${(h - 9).toFixed(1)}`);
+          p.setAttribute('fill', 'none'); p.setAttribute('stroke', mode === 'out' ? 'url(#outGrad)' : 'url(#inGrad)');
+          p.setAttribute('stroke-width', sw); p.setAttribute('stroke-linecap', 'round');
+          p.setAttribute('marker-end', mode === 'out' ? 'url(#arrowOut)' : 'url(#arrowIn)');
+          svg.appendChild(p);
         });
       }
 
       function redrawAllConnectors() {
-        drawExactConnectors(elements.outflowSvg, elements.outflowNodesRow, lastRenderedOutflows, 'out');
-        drawExactConnectors(elements.inflowSvg, elements.inflowNodesRow, lastRenderedInflows, 'in');
+        drawConnectors($('outflowSvg'), $('outflowNodesRow'), lastRenderedOutflows, 'out');
+        drawConnectors($('inflowSvg'), $('inflowNodesRow'), lastRenderedInflows, 'in');
       }
 
-      window.addEventListener('resize', () => {
-        if (currentActiveTab === 'flows') redrawAllConnectors();
-      });
+      function renderFlow(rows, tf, timeStr, sources) {
+        $('flowTfBadge').textContent = tf === '1d' ? '1D' : tf; $('flowUpdatedAt').textContent = timeStr; $('flowSourceStatus').textContent = sources.join(' + ');
+        const active = rows.filter((r) => Math.abs(r.netQuote) >= 5);
+        const out = active.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 9);
+        const inf = active.filter((r) => r.netQuote > 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 9);
+        lastRenderedOutflows = out; lastRenderedInflows = inf;
+        const outSum = out.reduce((s, x) => s + Math.abs(x.netQuote), 0), inSum = inf.reduce((s, x) => s + Math.abs(x.netQuote), 0);
+        $('hubOutSum').textContent = `OUT -${fmtCompact(outSum).replace('-', '')}`; $('hubInSum').textContent = `IN +${fmtCompact(inSum).replace('+', '')}`; $('hubNetSum').textContent = `NET ${fmtCompact(inSum - outSum)}`;
 
-      function createFlowCoinNode(item, isOut) {
-        const el = document.createElement('div');
-        el.className = 'flow-node-item';
-
-        const iconBox = document.createElement('div');
-        iconBox.className = 'flow-node-icon-box';
-        iconBox.appendChild(createCoinVisual(item.symbol, item.iconUrl));
-
-        const sym = document.createElement('div');
-        sym.className = 'flow-node-sym';
-        sym.textContent = item.symbol;
-
-        const val = document.createElement('div');
-        val.className = `flow-node-val ${isOut ? 'out-val' : 'in-val'}`;
-        val.textContent = formatCompactUsd(item.netQuote);
-
-        if (isOut) {
-          el.appendChild(val);
-          el.appendChild(sym);
-          el.appendChild(iconBox);
-        } else {
-          el.appendChild(iconBox);
-          el.appendChild(sym);
-          el.appendChild(val);
-        }
-
-        el.addEventListener('click', () => {
-          elements.pairName.value = item.symbol;
-          currentCoinIconUrl = item.iconUrl || getFastIconUrl(item.symbol);
-          const priceStr = formatPriceValue(item.price);
-          const target = elements.priceTarget.value;
-          if (target === 'entry' || target === 'both') elements.entryPrice.value = priceStr;
-          if (target === 'exit' || target === 'both') elements.exitPrice.value = priceStr;
-          renderSearchBarIcon(item.symbol, currentCoinIconUrl);
-          setPriceStatusWithIcon(item.symbol, currentCoinIconUrl, `${item.symbol}: ${priceStr} دلار (از تب جریان)`, 'success');
-          saveState();
-          calculatePnL(true);
-          switchTab('calculator');
-        });
-
-        return el;
+        const buildNode = (item, isOut) => {
+          const el = document.createElement('div'); el.className = 'flow-node-item';
+          const box = document.createElement('div'); box.className = 'flow-node-icon-box'; box.appendChild(createCoinVisual(item.symbol, getFastIconUrl(item.symbol)));
+          const sym = document.createElement('div'); sym.className = 'flow-node-sym'; sym.textContent = item.symbol;
+          const val = document.createElement('div'); val.className = `flow-node-val ${isOut ? 'out-val' : 'in-val'}`; val.textContent = fmtCompact(item.netQuote);
+          if (isOut) el.append(val, sym, box); else el.append(box, sym, val);
+          el.addEventListener('click', () => { $('pairName').value = item.symbol; switchTab('calculator'); fetchAndApplyCalculatorPrice(item.symbol, getFastIconUrl(item.symbol)); });
+          return el;
+        };
+        $('outflowNodesRow').innerHTML = ''; $('inflowNodesRow').innerHTML = '';
+        out.forEach((x) => $('outflowNodesRow').appendChild(buildNode(x, true))); inf.forEach((x) => $('inflowNodesRow').appendChild(buildNode(x, false)));
+        requestAnimationFrame(redrawAllConnectors);
       }
 
-      function getFlowCache() {
-        const raw = safeGet(FLOW_CACHE_KEY);
-        if (!raw) return {};
+      async function loadFlowData(tf, force = false) {
+        const cache = JSON.parse(safeGet(FLOW_CACHE_KEY) || '{}');
+        if (!force && cache[tf]?.rows?.length && Date.now() - cache[tf].savedAt < 25000) { renderFlow(cache[tf].rows, tf, cache[tf].timeStr, cache[tf].sources || []); return; }
+        $('flowSpinner').style.display = 'inline-block';
+        const rows = (await Promise.all(FLOW_COINS.map((c) => fetchMarketFlow(c, tf)))).filter(Boolean);
+        $('flowSpinner').style.display = 'none';
+        if (!rows.length) return;
+        const sources = [...new Set(rows.flatMap((r) => r.sourcesUsed || []))];
+        const timeStr = new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        cache[tf] = { rows, sources, savedAt: Date.now(), timeStr }; safeSet(FLOW_CACHE_KEY, JSON.stringify(cache));
+        renderFlow(rows, tf, timeStr, sources);
+      }
+
+      function startAutoRefresh(tf) {
+        if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+        $('autoSyncLabel').textContent = I18N[currentLang].tfAuto[tf] || I18N[currentLang].tfAuto['4h'];
+        autoRefreshTimer = setInterval(() => { if (currentActiveTab === 'flows' && !document.hidden) loadFlowData(currentFlowTf, true); }, TF_REFRESH_MS[tf] || 60000);
+      }
+
+      const scrollBox = $('flowScrollBox');
+      scrollBox.addEventListener('scroll', () => {
+        const maxS = scrollBox.scrollWidth - scrollBox.clientWidth; if (maxS <= 0) return;
+        if (scrollBox.scrollLeft < -12) scrollBox.style.transform = 'translateX(8px)';
+        else if (scrollBox.scrollLeft > maxS + 12) scrollBox.style.transform = 'translateX(-8px)';
+        else scrollBox.style.transform = '';
+      }, { passive: true });
+
+      document.querySelectorAll('.tf-btn').forEach((b) => b.addEventListener('click', () => {
+        currentFlowTf = b.dataset.tf;
+        document.querySelectorAll('.tf-btn').forEach((x) => x.classList.toggle('active', x.dataset.tf === currentFlowTf));
+        startAutoRefresh(currentFlowTf); loadFlowData(currentFlowTf, false);
+      }));
+      $('refreshFlowBtn').addEventListener('click', () => loadFlowData(currentFlowTf, true));
+
+      function saveState() {
+        safeSet(STORAGE_KEY, JSON.stringify({
+          side: currentSide, pairName: $('pairName').value, priceTarget: $('priceTarget').value,
+          entryPrice: $('entryPrice').value, exitPrice: $('exitPrice').value, margin: $('margin').value,
+          leverage: $('leverage').value, feePercent: $('feePercent').value, coinIconUrl: currentCoinIconUrl
+        }));
+        $('saveIndicator').classList.add('visible');
+        setTimeout(() => $('saveIndicator').classList.remove('visible'), 1100);
+      }
+
+      function loadState() {
         try {
-          const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch { return {}; }
-      }
-
-      function setFlowCacheEntry(tf, payload) {
-        const cache = getFlowCache();
-        cache[tf] = payload;
-        safeSet(FLOW_CACHE_KEY, JSON.stringify(cache));
-      }
-
-      function renderFlowDiagram(rows, tf, timestampText, fromCache, activeExchanges) {
-        elements.flowTfBadge.textContent = tf === '1d' ? '1D' : tf;
-        elements.flowUpdatedAt.textContent = `به‌روزرسانی: ${timestampText}`;
-
-        const exLabel = activeExchanges && activeExchanges.length ? activeExchanges.join(' + ') : 'بازار عمومی';
-        elements.flowSourceStatus.textContent = fromCache
-          ? `کش ذخیره‌شده (${exLabel})`
-          : `تجمیع کل بازار: ${exLabel}`;
-
-        const activeRows = rows.filter((r) => Math.abs(r.netQuote) >= 5);
-        const outflows = activeRows.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 9);
-        const inflows = activeRows.filter((r) => r.netQuote > 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 9);
-
-        lastRenderedOutflows = outflows;
-        lastRenderedInflows = inflows;
-
-        const totalOutAbs = outflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
-        const totalInAbs = inflows.reduce((acc, item) => acc + Math.abs(item.netQuote), 0);
-        const netTotal = totalInAbs - totalOutAbs;
-
-        elements.hubOutSum.textContent = `OUT -${formatCompactUnsignedUsd(totalOutAbs)}`;
-        elements.hubInSum.textContent = `IN +${formatCompactUnsignedUsd(totalInAbs)}`;
-        elements.hubNetSum.textContent = `NET ${formatCompactUsd(netTotal)}`;
-
-        elements.outflowNodesRow.innerHTML = '';
-        elements.inflowNodesRow.innerHTML = '';
-
-        if (!outflows.length) {
-          elements.outflowNodesRow.innerHTML = '<div class="flow-empty-notice">در این تایم‌فریم خروج خالصی ثبت نشد.</div>';
-        } else {
-          outflows.forEach((item) => elements.outflowNodesRow.appendChild(createFlowCoinNode(item, true)));
-        }
-
-        if (!inflows.length) {
-          elements.inflowNodesRow.innerHTML = '<div class="flow-empty-notice">در این تایم‌فریم ورود خالصی ثبت نشد.</div>';
-        } else {
-          inflows.forEach((item) => elements.inflowNodesRow.appendChild(createFlowCoinNode(item, false)));
-        }
-
-        requestAnimationFrame(() => redrawAllConnectors());
-      }
-
-      async function loadFlowData(tf, forceRefresh = false) {
-        const cache = getFlowCache();
-        const cachedEntry = cache[tf];
-        const freshMs = Math.min(25000, (TF_REFRESH_MS[tf] || 60000) * 0.4);
-
-        if (!forceRefresh && cachedEntry && Array.isArray(cachedEntry.rows) && cachedEntry.rows.length > 0 && (Date.now() - cachedEntry.savedAt < freshMs)) {
-          renderFlowDiagram(cachedEntry.rows, tf, cachedEntry.timeStr, true, cachedEntry.exchanges || []);
-          return;
-        }
-
-        elements.flowSpinner.style.display = 'inline-block';
-        elements.refreshFlowBtn.disabled = true;
-        elements.flowUpdatedAt.textContent = 'در حال دریافت حجم کل بازار...';
-
-        const results = await Promise.all(
-          FLOW_COINS.map((coin) => fetchMarketFlowForCoin(coin, tf))
-        );
-
-        let validRows = results.filter(Boolean);
-
-        if (validRows.length === 0) {
-          validRows = await fetchCoinGeckoBatchFallback(tf);
-        }
-
-        elements.flowSpinner.style.display = 'none';
-        elements.refreshFlowBtn.disabled = false;
-
-        if (validRows.length > 0) {
-          const exchangeSet = new Set();
-          validRows.forEach((r) => (r.sourcesUsed || []).forEach((s) => exchangeSet.add(s)));
-          const activeExchanges = Array.from(exchangeSet);
-          const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          setFlowCacheEntry(tf, {
-            rows: validRows,
-            exchanges: activeExchanges,
-            savedAt: Date.now(),
-            timeStr: nowTime
-          });
-          renderFlowDiagram(validRows, tf, nowTime, false, activeExchanges);
-          return;
-        }
-
-        if (cachedEntry && Array.isArray(cachedEntry.rows) && cachedEntry.rows.length > 0) {
-          renderFlowDiagram(cachedEntry.rows, tf, cachedEntry.timeStr, true, cachedEntry.exchanges || []);
-          elements.flowSourceStatus.textContent = 'اتصال مستقیم برقرار نشد؛ آخرین داده کش‌شده نمایش داده شد';
-          return;
-        }
-
-        lastRenderedOutflows = [];
-        lastRenderedInflows = [];
-        elements.outflowNodesRow.innerHTML = '<div class="flow-empty-notice">دریافت داده از سرورهای عمومی ممکن نشد؛ اینترنت یا فیلترشکن را بررسی کن و دوباره «به‌روزرسانی داده» را بزن.</div>';
-        elements.inflowNodesRow.innerHTML = '';
-        redrawAllConnectors();
-        elements.flowUpdatedAt.textContent = 'خطای اتصال';
-      }
-
-      elements.flowTfGroup.querySelectorAll('.tf-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tf = btn.dataset.tf;
-          if (!tf) return;
-          currentFlowTf = tf;
-          elements.flowTfGroup.querySelectorAll('.tf-btn').forEach((b) => {
-            b.classList.toggle('active', b.dataset.tf === tf);
-          });
-          startAutoRefresh(tf);
-          loadFlowData(tf, false);
-        });
-      });
-
-      elements.refreshFlowBtn.addEventListener('click', () => {
-        startAutoRefresh(currentFlowTf);
-        loadFlowData(currentFlowTf, true);
-      });
-
-      function scheduleLiveCoinPreview() {
-        clearTimeout(previewLookupTimer);
-        const reqId = ++previewRequestId;
-        const info = extractQueryToken(elements.pairName.value);
-
-        if (!info) {
-          currentCoinIconUrl = '';
-          renderSearchBarIcon('', '');
-          renderResultCoinIcon('', '');
-          return;
-        }
-
-        const quickIcon = getFastIconUrl(info.symbol);
-        currentCoinIconUrl = quickIcon;
-        renderSearchBarIcon(info.symbol, quickIcon);
-        renderResultCoinIcon(info.symbol, quickIcon);
-
-        previewLookupTimer = setTimeout(async () => {
-          const meta = await lookupCoinMetadata(info);
-          if (reqId !== previewRequestId) return;
-          if (meta && meta.iconUrl) {
-            currentCoinIconUrl = meta.iconUrl;
-            renderSearchBarIcon(info.symbol, currentCoinIconUrl);
-            renderResultCoinIcon(info.symbol, currentCoinIconUrl);
+          const s = JSON.parse(safeGet(STORAGE_KEY) || '{}');
+          currentSide = s.side === 'short' ? 'short' : 'long';
+          $('sideSwitch').setAttribute('data-side', currentSide);
+          document.querySelectorAll('.side-btn').forEach((b) => b.classList.toggle('active', b.dataset.value === currentSide));
+          ['pairName', 'entryPrice', 'exitPrice', 'margin', 'leverage', 'feePercent'].forEach((id) => { if (s[id]) $(id).value = s[id]; });
+          if (s.priceTarget) $('priceTarget').value = s.priceTarget;
+          currentCoinIconUrl = s.coinIconUrl || '';
+          if ($('pairName').value.trim()) {
+            const info = extractQueryToken($('pairName').value);
+            if (info) {
+              $('searchLiveIconSlot').innerHTML = '';
+              $('searchLiveIconSlot').appendChild(createCoinVisual(info.symbol, currentCoinIconUrl || getFastIconUrl(info.symbol)));
+            }
           }
-        }, 350);
+        } catch {}
       }
 
-      elements.fetchPriceBtn.addEventListener('click', async () => {
-        hideSearchError();
-        const info = extractQueryToken(elements.pairName.value);
-        if (!info) {
-          setPriceStatusWithIcon('', '', '', '');
-          showSearchError(
-            'ورودی جستجو خالی یا نامعتبر است',
-            'نام یا نماد انگلیسی ارز را وارد کن (مثلاً BTC، SOL یا PAXG) تا قیمت لحظه‌ای دریافت شود.'
-          );
-          return;
-        }
-
-        elements.fetchPriceBtn.classList.add('loading');
-        elements.fetchPriceBtn.disabled = true;
-        const activeIcon = currentCoinIconUrl || getFastIconUrl(info.symbol);
-        setPriceStatusWithIcon(info.symbol, activeIcon, `در حال دریافت قیمت ${info.symbol}...`, 'info');
-
-        const res = await fetchCoinPrice(info);
-
-        elements.fetchPriceBtn.classList.remove('loading');
-        elements.fetchPriceBtn.disabled = false;
-
-        if (!res) {
-          setPriceStatusWithIcon('', '', '', '');
-          showSearchError(
-            `کوین «${info.symbol}» پیدا نشد`,
-            'املای نماد را چک کن یا نام دقیق‌تری بزن (این جستجو در تاریخچه ثبت نشد).'
-          );
-          return;
-        }
-
-        const formatted = formatPriceValue(res.price);
-        currentCoinIconUrl = res.iconUrl || activeIcon;
-        renderSearchBarIcon(res.label, currentCoinIconUrl);
-        renderResultCoinIcon(res.label, currentCoinIconUrl);
-
-        const target = elements.priceTarget.value;
-        if (target === 'entry' || target === 'both') elements.entryPrice.value = formatted;
-        if (target === 'exit' || target === 'both') elements.exitPrice.value = formatted;
-
-        hideSearchError();
-        setPriceStatusWithIcon(res.label, currentCoinIconUrl, `${res.label}: ${formatted} دلار (${res.source})`, 'success');
-        addValidCoinToHistory({ symbol: res.label, iconUrl: currentCoinIconUrl });
-        saveState();
-        calculatePnL(true);
+      document.querySelectorAll('.side-btn').forEach((b) => b.addEventListener('click', () => {
+        currentSide = b.dataset.value; $('sideSwitch').setAttribute('data-side', currentSide);
+        document.querySelectorAll('.side-btn').forEach((x) => x.classList.toggle('active', x.dataset.value === currentSide));
+        saveState(); calculatePnL(true);
+      }));
+      document.querySelectorAll('.num-input').forEach((inp) => inp.addEventListener('input', () => {
+        const c = normalizeDecimalString(inp.value); if (inp.value !== c) inp.value = c;
+        saveState(); calculatePnL(true);
+      }));
+      $('installGuideBtn').addEventListener('click', () => $('installGuide').classList.toggle('open'));
+      $('stepperToggle').addEventListener('click', () => {
+        const v = !document.body.classList.contains('show-steppers');
+        document.body.classList.toggle('show-steppers', v); safeSet(STEPPER_KEY, v ? '1' : '0');
+      });
+      document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => {
+        const inp = $(b.dataset.target); if (!inp) return;
+        const next = Math.max(0, +(parseNum(inp.value) + parseFloat(b.dataset.step)).toFixed(6));
+        inp.value = next ? String(next) : ''; saveState(); calculatePnL(true);
+      }));
+      $('resetBtn').addEventListener('click', () => {
+        ['pairName', 'entryPrice', 'exitPrice', 'margin', 'leverage', 'feePercent'].forEach((id) => $(id).value = '');
+        currentCoinIconUrl = ''; $('searchLiveIconSlot').innerHTML = ''; $('priceStatus').innerHTML = '';
+        $('tvErrorCard').classList.remove('visible'); safeRemove(STORAGE_KEY); calculatePnL(true);
       });
 
-      elements.tvErrorRetry.addEventListener('click', () => elements.fetchPriceBtn.click());
-
-      elements.pairName.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          elements.fetchPriceBtn.click();
-        }
-      });
-
-      function formatSignedNumber(num, decimals = 2) {
-        if (!Number.isFinite(num) || Math.abs(num) < Math.pow(10, -decimals) / 2) return (0).toFixed(decimals);
-        const absVal = Math.abs(num).toFixed(decimals);
-        return num > 0 ? `+${absVal}` : `-${absVal}`;
-      }
-
-      function triggerPop(el) {
-        el.classList.remove('pop-anim');
-        void el.offsetWidth;
-        el.classList.add('pop-anim');
-      }
-
-      function calculatePnL(animate = false) {
-        const pair = elements.pairName.value.trim().toUpperCase();
-        const entry = Math.max(0, parseNum(elements.entryPrice.value));
-        const exit = Math.max(0, parseNum(elements.exitPrice.value));
-        const margin = Math.max(0, parseNum(elements.margin.value));
-        const leverage = Math.max(0, parseNum(elements.leverage.value));
-        const feeRate = Math.max(0, parseNum(elements.feePercent.value) / 100);
-
-        elements.resultPairTitle.textContent = pair ? `نتیجه معامله ${pair}` : 'نتیجه معامله';
-        renderResultCoinIcon(pair, currentCoinIconUrl);
-
-        let priceChangePct = 0;
-        let directionalPct = 0;
-
-        if (entry > 0 && exit > 0) {
-          priceChangePct = ((exit - entry) / entry) * 100;
-          directionalPct = currentSide === 'long' ? priceChangePct : -priceChangePct;
-        }
-
-        const grossRoePct = directionalPct * leverage;
-        const grossPnl = margin * (grossRoePct / 100);
-
-        const positionSize = margin * leverage;
-        const exitPositionSize = (entry > 0 && exit > 0) ? positionSize * (exit / entry) : positionSize;
-        const entryFee = positionSize * feeRate;
-        const exitFee = (exit > 0 ? exitPositionSize : 0) * feeRate;
-        const totalFee = entryFee + exitFee;
-
-        const netPnl = grossPnl - totalFee;
-        const netRoePct = margin > 0 ? (netPnl / margin) * 100 : 0;
-        const finalMargin = margin > 0 ? Math.max(0, margin + netPnl) : 0;
-
-        let toneClass = 'text-neutral';
-        let badgeClass = 'neutral';
-        let badgeText = 'بدون تغییر';
-
-        if (netPnl > 0.0001) {
-          toneClass = 'text-profit';
-          badgeClass = 'profit';
-          badgeText = 'سود خالص';
-        } else if (netPnl < -0.0001) {
-          toneClass = 'text-loss';
-          badgeClass = 'loss';
-          badgeText = 'ضرر خالص';
-        } else if (margin > 0 && entry > 0 && exit > 0) {
-          badgeText = 'سر به سر';
-        }
-
-        elements.statusBadge.className = `status-badge ${badgeClass}`;
-        elements.statusBadge.textContent = badgeText;
-
-        elements.netPnlPercent.className = `pnl-percent ${toneClass}`;
-        elements.netPnlDollar.className = `pnl-dollar ${toneClass}`;
-
-        elements.netPnlPercent.textContent = `${formatSignedNumber(netRoePct, 2)}%`;
-        elements.netPnlDollar.textContent = `${formatSignedNumber(netPnl, 2)} دلار`;
-
-        elements.priceChangePercent.textContent = `${formatSignedNumber(priceChangePct, 2)}%`;
-        elements.grossRoePercent.textContent = `${formatSignedNumber(grossRoePct, 2)}%`;
-        elements.grossPnlDollar.textContent = `${formatSignedNumber(grossPnl, 2)} دلار`;
-        elements.totalFeeDollar.textContent = `${Math.abs(totalFee).toFixed(2)} دلار`;
-        elements.initialMarginText.textContent = `${margin.toFixed(2)} دلار`;
-        elements.finalMarginText.textContent = `${finalMargin.toFixed(2)} دلار`;
-
-        if (animate) {
-          triggerPop(elements.netPnlPercent);
-          triggerPop(elements.netPnlDollar);
-        }
-      }
-
-      elements.installGuideBtn.addEventListener('click', () => {
-        const isOpen = elements.installGuide.classList.toggle('open');
-        elements.installGuideBtn.classList.toggle('active-option', isOpen);
-      });
-
-      elements.themeToggle.addEventListener('click', () => {
-        setTheme(elements.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-      });
-
-      elements.stepperToggle.addEventListener('click', () => {
-        setSteppersVisible(!elements.body.classList.contains('show-steppers'));
-      });
-
-      document.querySelectorAll('.step-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const input = $(btn.dataset.target);
-          if (!input) return;
-          const step = parseFloat(btn.dataset.step);
-          const nextVal = Math.max(0, +(parseNum(input.value) + step).toFixed(6));
-          input.value = nextVal === 0 ? '' : String(nextVal);
-          saveState();
-          calculatePnL(true);
-        });
-      });
-
-      elements.sideBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setSide(btn.dataset.value);
-          saveState();
-          calculatePnL(true);
-        });
-      });
-
-      document.querySelectorAll('.num-input').forEach((input) => {
-        input.addEventListener('input', () => {
-          const cleaned = normalizeDecimalString(input.value);
-          if (input.value !== cleaned) input.value = cleaned;
-          saveState();
-          calculatePnL(true);
-        });
-      });
-
-      elements.pairName.addEventListener('input', () => {
-        hideSearchError();
-        scheduleLiveCoinPreview();
-        saveState();
-        calculatePnL(false);
-      });
-
-      elements.priceTarget.addEventListener('change', saveState);
-
-      elements.resetBtn.addEventListener('click', () => {
-        clearTimeout(previewLookupTimer);
-        previewRequestId++;
-        elements.pairName.value = '';
-        currentCoinIconUrl = '';
-        setSide('long');
-        elements.entryPrice.value = '';
-        elements.exitPrice.value = '';
-        elements.margin.value = '';
-        elements.leverage.value = '';
-        elements.feePercent.value = '';
-        hideSearchError();
-        renderSearchBarIcon('', '');
-        setPriceStatusWithIcon('', '', '', '');
-        safeRemove(STORAGE_KEY);
-        calculatePnL(true);
-      });
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
-
-      preloadCoinIcons();
-
-      const savedTheme = safeGet(THEME_KEY);
-      if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
-      else setTheme('light');
-
-      if (safeGet(STEPPER_KEY) === '1') setSteppersVisible(true);
-      loadState();
-      if (elements.pairName.value.trim()) {
-        const info = extractQueryToken(elements.pairName.value);
-        if (info) {
-          const icon = currentCoinIconUrl || getFastIconUrl(info.symbol);
-          renderSearchBarIcon(info.symbol, icon);
-        }
-      }
-      renderSearchHistory();
-      calculatePnL(false);
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      const savedTheme = safeGet(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+      if (safeGet(STEPPER_KEY) === '1') document.body.classList.add('show-steppers');
+      loadState(); renderSearchHistory(); loadAlerts(); applyLanguage(safeGet(LANG_KEY) || 'fa'); startAlertMonitor();
     })();
   </script>
 </body>
