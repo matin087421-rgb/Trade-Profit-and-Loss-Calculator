@@ -25,12 +25,9 @@
       --text-main: #0b0b0c;
       --text-muted: #52525b;
       --border-color: #dcdce2;
-      --border-focus: #0b0b0c;
       --shadow-card: 0 20px 50px -14px rgba(11, 11, 12, 0.1);
       --shadow-sm: 0 2px 8px rgba(11, 11, 12, 0.05);
-      --focus-shadow: 0 12px 26px -6px rgba(11, 11, 12, 0.16), 0 0 0 3px rgba(197, 244, 50, 0.45);
       --accent: #c5f432;
-      --accent-hover: #b4e61e;
       --accent-text: #0b0b0c;
       --accent-soft: rgba(197, 244, 50, 0.28);
       --profit: #15803d;
@@ -41,12 +38,10 @@
       --neutral-bg: rgba(82, 82, 91, 0.12);
       --flow-canvas-bg: #ffffff;
       --flow-canvas-border: #dcdce2;
-      --flow-canvas-shadow: inset 0 0 24px rgba(11, 11, 12, 0.03);
       --flow-node-bg: #f5f5f7;
       --flow-node-border: #dcdce2;
       --flow-hub-bg: #f5f5f7;
       --flow-hub-border: #0b0b0c;
-      --flow-hub-shadow: 0 6px 18px rgba(11, 11, 12, 0.08);
       --flow-in-color: #15803d;
       --flow-out-color: #dc2626;
       --flow-net-color: #0b0b0c;
@@ -62,12 +57,9 @@
       --text-main: #ffffff;
       --text-muted: #a1a1aa;
       --border-color: #27272a;
-      --border-focus: #c5f432;
       --shadow-card: 0 24px 60px -15px rgba(0, 0, 0, 0.75);
       --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
-      --focus-shadow: 0 14px 30px -6px rgba(0, 0, 0, 0.85), 0 0 0 3px rgba(197, 244, 50, 0.22);
       --accent: #c5f432;
-      --accent-hover: #d1fa4b;
       --accent-text: #0b0b0c;
       --accent-soft: rgba(197, 244, 50, 0.16);
       --profit: #c5f432;
@@ -78,12 +70,10 @@
       --neutral-bg: rgba(161, 161, 170, 0.14);
       --flow-canvas-bg: #0b0b0c;
       --flow-canvas-border: #27272a;
-      --flow-canvas-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
       --flow-node-bg: #18181b;
       --flow-node-border: #2e2e36;
       --flow-hub-bg: linear-gradient(90deg, #161626 0%, #1d1c36 50%, #161626 100%);
       --flow-hub-border: #4c4a8a;
-      --flow-hub-shadow: 0 0 26px rgba(99, 102, 241, 0.22);
       --flow-in-color: #c5f432;
       --flow-out-color: #f87171;
       --flow-net-color: #c5f432;
@@ -117,431 +107,93 @@
       overflow-x: hidden;
     }
 
-    .container {
-      width: 100%;
-      max-width: 980px;
-      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .container { width: 100%; max-width: 980px; animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
     .view-section { display: none; }
     .view-section.active { display: block; }
     .view-section.anim-from-left { animation: tabSlideLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .view-section.anim-from-right { animation: tabSlideRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes tabSlideLeft { from { opacity: 0; transform: translateX(-18px) scale(0.99); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes tabSlideRight { from { opacity: 0; transform: translateX(18px) scale(0.99); } to { opacity: 1; transform: translateX(0) scale(1); } }
 
-    @keyframes tabSlideLeft {
-      from { opacity: 0; transform: translateX(-18px) scale(0.99); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
-    @keyframes tabSlideRight {
-      from { opacity: 0; transform: translateX(18px) scale(0.99); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 14px; padding: 0 2px; }
+    .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; min-width: 0; }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 0 4px;
-    }
+    .lang-switch { display: inline-flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 999px; padding: 2px; box-shadow: var(--shadow-sm); direction: ltr; flex-shrink: 0; }
+    .lang-btn { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.74rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
+    .lang-btn.active { background: var(--accent); color: var(--accent-text); }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-reusable { display: inline-flex; align-items: center; gap: 5px; background-color: var(--profit-bg); color: var(--profit); font-size: 0.74rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(197, 244, 50, 0.35); white-space: nowrap; flex-shrink: 0; }
+    .badge-reusable .dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--profit); animation: pulseDot 2s infinite; }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
 
-    .lang-switch {
-      display: inline-flex;
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 3px;
-      box-shadow: var(--shadow-sm);
-      direction: ltr;
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .lang-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .badge-reusable {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background-color: var(--profit-bg);
-      color: var(--profit);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(197, 244, 50, 0.35);
-    }
-
-    .badge-reusable .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--profit);
-      animation: pulseDot 2s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.6; }
-    }
-
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.22s ease;
-      user-select: none;
-    }
-
+    .pill-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 6px 10px; border-radius: 999px; font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.22s ease; user-select: none; white-space: nowrap; flex-shrink: 0; }
     .pill-btn:hover { transform: translateY(-1px); border-color: var(--text-main); }
-    .pill-btn:active { transform: scale(0.97); }
-    .pill-btn.active-option {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-text);
-      font-weight: 700;
-    }
 
-    .theme-icon { display: inline-flex; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .theme-circle-btn { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+    .theme-icon { display: inline-flex; font-size: 0.96rem; line-height: 1; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
     [data-theme="dark"] .theme-icon { transform: rotate(360deg); }
 
-    .calculator-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 24px;
-      padding: 26px;
-      box-shadow: var(--shadow-card);
-      transition: background-color var(--transition-speed) ease,
-                  border-color var(--transition-speed) ease,
-                  box-shadow var(--transition-speed) ease;
-    }
+    .calculator-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 26px; box-shadow: var(--shadow-card); }
+    #view-calculator .calculator-card, #view-alerts .calculator-card { max-width: 680px; margin: 0 auto; }
 
-    #view-calculator .calculator-card,
-    #view-alerts .calculator-card { max-width: 680px; margin: 0 auto; }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); }
     .card-title { font-size: 1.2rem; font-weight: 800; }
-
-    .save-indicator {
-      font-size: 0.74rem;
-      color: var(--accent-text);
-      background: var(--accent);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 800;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
+    .save-indicator { font-size: 0.74rem; color: var(--accent-text); background: var(--accent); padding: 4px 10px; border-radius: 999px; font-weight: 800; opacity: 0; transition: opacity 0.3s ease; }
     .save-indicator.visible { opacity: 1; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 7px;
-      transition: color 0.2s ease;
-    }
-
-    .form-group:focus-within label { color: var(--text-main); }
-
-    .input-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      border-radius: 14px;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
-    }
-
-    .input-box:focus-within { transform: translateY(-2px); box-shadow: var(--focus-shadow); }
-
-    input[type="text"], select.form-select {
-      width: 100%;
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1.5px solid var(--border-color);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.2s ease, background-color var(--transition-speed) ease, color var(--transition-speed) ease;
-    }
-
-    input[type="text"] { direction: ltr; text-align: right; }
+    .input-box { position: relative; display: flex; align-items: center; border-radius: 14px; }
+    input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text-main); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 12px 14px; font-family: inherit; font-size: 0.96rem; font-weight: 600; outline: none; direction: ltr; text-align: right; }
     html[dir="ltr"] input[type="text"] { text-align: left; }
-
     .search-input-wrap input[type="text"] { padding-left: 44px; }
     html[dir="ltr"] .search-input-wrap input[type="text"] { padding-left: 14px; padding-right: 44px; }
 
-    input.is-valid { border-color: var(--profit); }
-    input.is-invalid { border-color: var(--loss); }
-
-    .search-live-icon {
-      position: absolute;
-      left: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 2;
-    }
+    .search-live-icon { position: absolute; left: 12px; display: inline-flex; pointer-events: none; z-index: 2; }
     html[dir="ltr"] .search-live-icon { left: auto; right: 12px; }
 
-    input::placeholder { color: var(--text-muted); opacity: 0.55; font-weight: 500; }
-    input:focus, select.form-select:focus { border-color: var(--border-focus); }
-
-    .input-feedback {
-      margin-top: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      min-height: 18px;
-      transition: opacity 0.22s ease, color 0.22s ease;
-    }
-    .input-feedback.ok { color: var(--profit); }
-    .input-feedback.warn { color: var(--loss); }
-
-    .live-price-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
+    .live-price-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .fetch-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .target-select { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 0.78rem; font-weight: 600; }
 
-    .target-select {
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .fetch-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 6px 13px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(197, 244, 50, 0.26);
-      transition: all 0.2s ease;
-    }
-
-    .fetch-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
-    .fetch-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .spinner {
-      width: 13px;
-      height: 13px;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: none;
-    }
+    .fetch-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 10px; padding: 6px 13px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .spinner { width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
     .fetch-btn.loading .spinner { display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .price-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      min-height: 22px;
-    }
+    .price-status { display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--text-muted); min-height: 22px; }
     .price-status.success { color: var(--profit); font-weight: 700; }
-    .price-status.info { color: var(--text-muted); }
 
-    .coin-visual-wrap {
-      position: relative;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.6rem;
-      font-weight: 800;
-      color: #ffffff;
-      flex-shrink: 0;
-      overflow: hidden;
-      direction: ltr;
-      user-select: none;
-    }
-    .coin-visual-wrap img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      background: var(--bg-card);
-    }
+    .coin-visual-wrap { position: relative; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: #fff; flex-shrink: 0; overflow: hidden; direction: ltr; }
+    .coin-visual-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; opacity: 0; }
     .coin-visual-wrap img.loaded { opacity: 1; }
 
     .search-history-box { margin-top: 10px; display: none; align-items: center; flex-wrap: wrap; gap: 6px; }
     .search-history-box.visible { display: flex; }
     .history-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
-    .history-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 5px 11px 5px 7px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .history-chip:hover {
-      border-color: var(--border-focus);
-      background: var(--accent-soft);
-      transform: translateY(-1px);
-    }
+    .history-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 11px 5px 7px; font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
 
-    .tv-error-card {
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--bg-subtle);
-      border: 1px solid rgba(220, 38, 38, 0.35);
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .tv-error-card { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--bg-subtle); border: 1px solid rgba(220, 38, 38, 0.35); display: none; align-items: center; justify-content: space-between; gap: 10px; }
     .tv-error-card.visible { display: flex; }
-    .tv-error-main { display: flex; align-items: center; gap: 10px; }
-    .tv-error-icon {
-      width: 28px; height: 28px; border-radius: 9px;
-      background: var(--loss-bg); color: var(--loss);
-      font-size: 0.9rem; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .tv-error-title { font-size: 0.8rem; font-weight: 800; }
-    .tv-error-desc { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
-    .tv-error-retry {
-      background: transparent; color: var(--text-main);
-      border: 1px solid var(--border-color); border-radius: 9px;
-      padding: 5px 10px; font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
-    }
 
     .stepper-controls { position: absolute; left: 6px; display: none; align-items: center; gap: 4px; z-index: 2; }
-    html[dir="ltr"] .stepper-controls { left: auto; right: 6px; }
     body.show-steppers .stepper-controls { display: flex; }
-    body.show-steppers .num-input { padding-left: 68px; }
-    html[dir="ltr"] body.show-steppers .num-input { padding-left: 14px; padding-right: 68px; }
-    .step-btn {
-      width: 26px; height: 26px; border-radius: 8px;
-      border: 1px solid var(--border-color); background: var(--bg-pill); color: var(--text-main);
-      font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
-    }
 
     .helper-text { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; }
 
-    .side-switch {
-      position: relative; display: grid; grid-template-columns: 1fr 1fr;
-      background: var(--bg-pill); padding: 4px; border-radius: 14px; border: 1px solid var(--border-color);
-    }
-    .side-thumb {
-      position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px);
-      border-radius: 11px; background: var(--bg-card); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-      transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1); z-index: 1;
-    }
+    .side-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-pill); padding: 4px; border-radius: 14px; border: 1px solid var(--border-color); }
+    .side-thumb { position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px); border-radius: 11px; background: var(--bg-card); transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1); z-index: 1; }
     .side-switch[data-side="short"] .side-thumb { transform: translateX(-100%); }
-
-    html[dir="ltr"] .side-thumb { right: auto; left: 4px; }
-    html[dir="ltr"] .side-switch[data-side="short"] .side-thumb { transform: translateX(100%); }
-
-    .side-btn {
-      position: relative; z-index: 2; background: transparent; border: none;
-      padding: 10px 12px; font-family: inherit; font-size: 0.9rem; font-weight: 700;
-      color: var(--text-muted); cursor: pointer; border-radius: 11px;
-    }
+    .side-btn { position: relative; z-index: 2; background: transparent; border: none; padding: 10px 12px; font-family: inherit; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
     .side-btn.active[data-value="long"] { color: var(--profit); }
     .side-btn.active[data-value="short"] { color: var(--loss); }
 
-    .result-box {
-      margin-top: 22px; background: var(--bg-subtle); border: 1px solid var(--border-color);
-      border-radius: 20px; padding: 20px;
-    }
-    .result-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--border-color);
-    }
+    .result-box { margin-top: 22px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 20px; padding: 20px; }
+    .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
     .result-pair-wrap { display: inline-flex; align-items: center; gap: 8px; }
     .result-pair-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
     .status-badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; }
@@ -549,208 +201,104 @@
     .status-badge.loss { background: var(--loss-bg); color: var(--loss); }
     .status-badge.neutral { background: var(--neutral-bg); color: var(--neutral); }
     .result-main-numbers { text-align: left; direction: ltr; }
-    html[dir="ltr"] .result-main-numbers { text-align: right; }
     .pnl-percent { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
     .pnl-dollar { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
-    .pop-anim { animation: numPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes numPop { 0% { transform: scale(0.95); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
     .text-profit { color: var(--profit); }
     .text-loss { color: var(--loss); }
     .text-neutral { color: var(--neutral); }
     .breakdown-list { margin-top: 14px; display: flex; flex-direction: column; gap: 11px; }
     .breakdown-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
-    .breakdown-label { color: var(--text-muted); font-weight: 500; }
-    .breakdown-value { font-weight: 700; direction: ltr; text-align: left; }
+    .breakdown-label { color: var(--text-muted); }
+    .breakdown-value { font-weight: 700; direction: ltr; }
     .divider { height: 1px; background: var(--border-color); margin: 4px 0; }
 
-    .reset-btn {
-      width: 100%; margin-top: 18px; background: var(--accent); color: var(--accent-text);
-      border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 16px;
-      font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 6px 18px rgba(197, 244, 50, 0.26); transition: all 0.22s ease;
-    }
-    .reset-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .reset-btn { width: 100%; margin-top: 18px; background: var(--accent); color: var(--accent-text); border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 16px; font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
-    .install-guide {
-      margin-bottom: 14px; padding: 12px 14px; border-radius: 14px;
-      background: var(--bg-card); border: 1px solid var(--border-color);
-      font-size: 0.78rem; line-height: 1.75; color: var(--text-muted); display: none;
-    }
+    .install-guide { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-muted); display: none; }
     .install-guide.open { display: block; }
 
-    .flow-controls-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      margin-bottom: 12px; background: var(--bg-subtle); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border-color);
-    }
+    .flow-controls-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; background: var(--bg-subtle); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border-color); }
     .tf-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; direction: ltr; }
-    .tf-btn {
-      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color);
-      border-radius: 10px; padding: 6px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
-    }
+    .tf-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 10px; padding: 6px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .tf-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-    .refresh-flow-btn {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: var(--accent-text);
-      border: 1px solid var(--accent); border-radius: 10px; padding: 6px 13px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
-    }
+    .refresh-flow-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent); border-radius: 10px; padding: 6px 13px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .flow-meta-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px; }
-    .auto-sync-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--profit-bg); color: var(--profit); padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 0.72rem; }
-    .mobile-swipe-hint { display: none; text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px; opacity: 0.85; }
-
-    .flow-stage-scroll {
-      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px;
-      transition: transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1);
-    }
-    .flow-diagram-canvas {
-      min-width: 780px; background: var(--flow-canvas-bg); border: 1.5px solid var(--flow-canvas-border);
-      border-radius: 22px; padding: 20px 14px; position: relative; color: var(--text-main); box-shadow: var(--flow-canvas-shadow);
-    }
-
-    .skeleton-row { display: flex; justify-content: space-around; gap: 10px; padding: 8px 0; }
-    .skeleton-chip {
-      width: 76px; height: 64px; border-radius: 14px;
-      background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--bg-pill) 50%, var(--bg-subtle) 75%);
-      background-size: 200% 100%;
-      animation: skeletonShimmer 1.25s ease-in-out infinite;
-    }
-    @keyframes skeletonShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
+    .flow-stage-scroll { width: 100%; overflow-x: auto; padding-bottom: 6px; }
+    .flow-diagram-canvas { min-width: 780px; background: var(--flow-canvas-bg); border: 1.5px solid var(--flow-canvas-border); border-radius: 22px; padding: 20px 14px; }
     .flow-nodes-row { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; direction: ltr; min-height: 82px; }
     .flow-nodes-row.bottom-row { align-items: flex-start; }
-    .flow-node-item {
-      flex: 1; min-width: 66px; max-width: 94px; display: flex; flex-direction: column; align-items: center; text-align: center;
-      gap: 4px; cursor: pointer; padding: 6px 2px; border-radius: 12px; transition: transform 0.18s ease, background-color 0.18s ease;
-    }
-    .flow-node-item:hover { transform: translateY(-2px); background: var(--accent-soft); }
-    .flow-node-val { font-size: 0.74rem; font-weight: 800; line-height: 1.2; direction: ltr; }
+    .flow-node-item { flex: 1; min-width: 66px; max-width: 94px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .flow-node-val { font-size: 0.74rem; font-weight: 800; }
     .flow-node-val.out-val { color: var(--flow-out-color); }
     .flow-node-val.in-val { color: var(--flow-in-color); }
-    .flow-node-sym { font-size: 0.76rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
-    .flow-node-icon-box {
-      width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-      background: var(--flow-node-bg); border: 2px solid var(--flow-node-border); box-shadow: var(--shadow-sm);
-    }
-    .flow-node-icon-box .coin-visual-wrap { width: 30px; height: 30px; font-size: 0.72rem; }
-    .flow-svg-wrap { width: 100%; height: 92px; display: block; direction: ltr; }
-    .flow-svg-wrap svg { width: 100%; height: 92px; display: block; overflow: visible; }
-    .flow-usdt-hub {
-      background: var(--flow-hub-bg); border: 1.5px solid var(--flow-hub-border); border-radius: 14px;
-      padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; direction: ltr;
-    }
-    .hub-brand { font-size: 1rem; font-weight: 800; color: var(--text-main); }
-    .hub-metrics { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; font-weight: 800; }
+    .flow-node-sym { font-size: 0.76rem; font-weight: 800; }
+    .flow-svg-wrap, .flow-svg-wrap svg { width: 100%; height: 92px; display: block; }
+    .flow-usdt-hub { background: var(--flow-hub-bg); border: 1.5px solid var(--flow-hub-border); border-radius: 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 18px; direction: ltr; }
+    .hub-metrics { display: flex; gap: 14px; font-size: 0.82rem; font-weight: 800; }
     .hub-out { color: var(--flow-out-color); }
     .hub-in { color: var(--flow-in-color); }
     .hub-net { color: var(--flow-net-color); }
 
-    .alert-builder-box {
-      background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 18px; padding: 16px; margin-bottom: 16px;
-    }
+    .alert-builder-box { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
     .alert-search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .alert-live-banner {
-      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color); margin-bottom: 12px;
-    }
+    .alert-live-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color); margin-bottom: 12px; }
     .alert-live-banner.visible { display: flex; }
     .alert-live-left { display: flex; align-items: center; gap: 8px; }
     .alert-live-price { font-size: 1.05rem; font-weight: 800; direction: ltr; color: var(--profit); }
     .quick-pct-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; direction: ltr; }
-    .quick-pct-btn {
-      flex: 1; min-width: 52px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border-color);
-      background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer;
-    }
-    .quick-pct-btn.up:hover { background: var(--profit-bg); border-color: var(--profit); color: var(--profit); }
-    .quick-pct-btn.down:hover { background: var(--loss-bg); border-color: var(--loss); color: var(--loss); }
+    .quick-pct-btn { flex: 1; min-width: 52px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
     .alert-cond-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .alert-cond-btn {
-      padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--bg-card);
-      color: var(--text-muted); font-family: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer;
-    }
+    .alert-cond-btn { padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); font-family: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
     .alert-cond-btn.active[data-dir="gte"] { background: var(--profit-bg); border-color: var(--profit); color: var(--profit); }
     .alert-cond-btn.active[data-dir="lte"] { background: var(--loss-bg); border-color: var(--loss); color: var(--loss); }
 
-    .alert-monitor-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      font-size: 0.76rem; color: var(--text-muted); padding: 8px 12px; border-radius: 12px;
-      background: var(--bg-subtle); border: 1px solid var(--border-color); margin-bottom: 12px;
-    }
+    .worker-sync-box { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .worker-sync-status { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); margin-top: 8px; min-height: 20px; }
+    .worker-sync-status.ok { color: var(--profit); }
+    .worker-sync-status.err { color: var(--loss); }
+
+    .alert-monitor-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.76rem; color: var(--text-muted); padding: 8px 12px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-color); margin-bottom: 12px; }
     .monitor-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--profit); margin-inline-end: 6px; animation: pulseDot 1.6s infinite; }
     .monitor-dot.paused { background: var(--neutral); animation: none; }
 
     .alarm-list { display: flex; flex-direction: column; gap: 10px; }
-    .alarm-item {
-      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px;
-      overflow: hidden; animation: alarmRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes alarmRise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .alarm-item.triggered { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .alarm-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px; }
+    .alarm-item.triggered { border-color: var(--accent); background: var(--accent-soft); }
     .alarm-meta { display: flex; align-items: center; gap: 10px; }
     .alarm-symbol { font-weight: 800; font-size: 0.94rem; direction: ltr; }
     .alarm-cond { font-size: 0.78rem; color: var(--text-muted); direction: ltr; }
-    .alarm-live-info { font-size: 0.76rem; font-weight: 700; direction: ltr; margin-top: 2px; }
-    .alarm-actions { display: flex; align-items: center; gap: 6px; }
 
-    .hold-delete-btn {
-      position: relative; overflow: hidden; border: 1px solid rgba(220, 38, 38, 0.4);
-      background: var(--loss-bg); color: var(--loss); border-radius: 10px; padding: 6px 11px;
-      font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; user-select: none;
-    }
-    .hold-progress { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: rgba(220, 38, 38, 0.32); pointer-events: none; transition: width 0.05s linear; }
+    .hold-delete-btn { position: relative; overflow: hidden; border: 1px solid rgba(220, 38, 38, 0.4); background: var(--loss-bg); color: var(--loss); border-radius: 10px; padding: 6px 11px; font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; user-select: none; }
+    .hold-progress { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: rgba(220, 38, 38, 0.32); pointer-events: none; }
     .hold-label { position: relative; z-index: 1; }
 
     .empty-state-box { text-align: center; padding: 28px 16px; border-radius: 18px; background: var(--bg-subtle); border: 1px dashed var(--border-color); color: var(--text-muted); font-size: 0.84rem; }
-
     .particle-burst { position: fixed; inset: 0; pointer-events: none; z-index: 140; }
     .particle-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: particleFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes particleFly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
 
     .disclaimer { margin-top: 14px; font-size: 0.76rem; line-height: 1.7; color: var(--text-muted); text-align: justify; }
     .app-footer { margin-top: 22px; text-align: center; font-size: 0.84rem; color: var(--text-muted); padding: 10px; }
-    .app-footer strong { color: var(--text-main); font-weight: 800; }
 
     .bottom-dock-wrap { position: fixed; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 16px; z-index: 90; pointer-events: none; }
-    .bottom-dock {
-      pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
-      width: 100%; max-width: 460px; background: var(--bg-card); border: 1.5px solid var(--border-color);
-      border-radius: 20px; padding: 6px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); backdrop-filter: blur(12px);
-    }
-    .dock-thumb {
-      position: absolute; top: 6px; bottom: 6px; right: 6px; width: calc((100% - 12px) / 3);
-      border-radius: 15px; background: var(--accent); box-shadow: 0 4px 14px rgba(197, 244, 50, 0.32);
-      transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1); z-index: 1;
-    }
+    .bottom-dock { pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 460px; background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 20px; padding: 6px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); }
+    .dock-thumb { position: absolute; top: 6px; bottom: 6px; right: 6px; width: calc((100% - 12px) / 3); border-radius: 15px; background: var(--accent); transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1); z-index: 1; }
     .bottom-dock[data-active-tab="flows"] .dock-thumb { transform: translateX(-100%); }
     .bottom-dock[data-active-tab="alerts"] .dock-thumb { transform: translateX(-200%); }
-    html[dir="ltr"] .dock-thumb { right: auto; left: 6px; }
-    html[dir="ltr"] .bottom-dock[data-active-tab="flows"] .dock-thumb { transform: translateX(100%); }
-    html[dir="ltr"] .bottom-dock[data-active-tab="alerts"] .dock-thumb { transform: translateX(200%); }
-
-    .dock-tab-btn {
-      position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 10px; border-radius: 15px; border: none; background: transparent;
-      color: var(--text-muted); font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer;
-      white-space: nowrap;
-    }
-    .dock-tab-btn:hover { color: var(--text-main); }
+    .dock-tab-btn { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; padding: 10px; border-radius: 15px; border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer; }
     .dock-tab-btn.active { color: var(--accent-text); }
 
     @media (max-width: 640px) {
       body { padding: 14px 10px 102px; }
+      .top-bar { gap: 5px; }
+      .top-actions { gap: 4px; }
+      .badge-reusable { font-size: 0.68rem; padding: 5px 8px; }
+      .lang-btn { font-size: 0.7rem; padding: 4px 7px; }
+      .pill-btn { font-size: 0.7rem; padding: 5px 8px; }
+      .theme-circle-btn { width: 30px; height: 30px; }
       .grid-2 { grid-template-columns: 1fr; }
       .calculator-card { padding: 16px 12px; border-radius: 20px; }
-      .flow-controls-bar { padding: 8px 10px; gap: 8px; border-radius: 14px; }
-      .tf-group { width: 100%; justify-content: space-between; }
-      .tf-btn { flex: 1; text-align: center; padding: 7px 6px; }
-      .refresh-flow-btn { width: 100%; justify-content: center; padding: 8px 12px; }
-      .mobile-swipe-hint { display: block; }
-      .flow-diagram-canvas { min-width: 680px; padding: 14px 10px; border-radius: 18px; }
-      .flow-svg-wrap, .flow-svg-wrap svg { height: 74px; }
       .alert-search-row { grid-template-columns: 1fr; }
-      .dock-tab-btn { font-size: 0.78rem; padding: 10px 4px; }
     }
   </style>
 </head>
@@ -759,29 +307,15 @@
 
   <div class="container">
     <div class="top-bar">
-      <span class="badge-reusable">
-        <span class="dot"></span>
-        <span id="reusableBadgeText">قابل استفاده مجدد</span>
-      </span>
-
+      <span class="badge-reusable"><span class="dot"></span><span id="reusableBadgeText">قابل استفاده مجدد</span></span>
       <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Language switch">
+        <div class="lang-switch">
           <button type="button" class="lang-btn active" data-lang="fa">فا</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-
-        <button type="button" class="pill-btn" id="installGuideBtn">
-          <span id="installBtnText">نصب روی گوشی</span>
-        </button>
-
-        <button type="button" class="pill-btn" id="stepperToggle">
-          <span id="stepperBtnText">دکمه‌های +/-</span>
-        </button>
-
-        <button type="button" class="pill-btn" id="themeToggle" aria-label="Toggle theme">
-          <span class="theme-icon" id="themeIcon">🌙</span>
-          <span id="themeLabel">دارک مود</span>
-        </button>
+        <button type="button" class="pill-btn" id="installGuideBtn"><span id="installBtnText">نصب روی گوشی</span></button>
+        <button type="button" class="pill-btn" id="stepperToggle"><span id="stepperBtnText">دکمه‌های +/-</span></button>
+        <button type="button" class="pill-btn theme-circle-btn" id="themeToggle" aria-label="Toggle theme"><span class="theme-icon" id="themeIcon">🌙</span></button>
       </div>
     </div>
 
@@ -798,7 +332,7 @@
         <div class="form-group">
           <label for="pairName" id="pairLabel">نام یا نماد کوین (انگلیسی)</label>
           <div class="input-box search-input-wrap">
-            <input type="text" id="pairName" value="" placeholder="BTC, SOL, TON, PAXG" autocomplete="off" />
+            <input type="text" id="pairName" placeholder="BTC, SOL, TON, PAXG" autocomplete="off" />
             <span class="search-live-icon" id="searchLiveIconSlot"></span>
           </div>
           <div class="live-price-row">
@@ -809,27 +343,16 @@
                 <option value="exit" id="optExit">در قیمت خروج</option>
                 <option value="both" id="optBoth">در هر دو (ورود و خروج)</option>
               </select>
-              <button type="button" class="fetch-btn" id="fetchPriceBtn">
-                <span class="spinner"></span>
-                <span id="fetchBtnText">دریافت قیمت لحظه‌ای</span>
-              </button>
+              <button type="button" class="fetch-btn" id="fetchPriceBtn"><span class="spinner"></span><span id="fetchBtnText">دریافت قیمت لحظه‌ای</span></button>
             </div>
           </div>
-
           <div class="search-history-box" id="searchHistoryBox">
             <span class="history-label" id="historyLabel">آخرین جستجوها:</span>
-            <div id="searchHistoryList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            <div id="searchHistoryList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           </div>
-
-          <div class="tv-error-card" id="tvErrorCard" role="alert">
-            <div class="tv-error-main">
-              <span class="tv-error-icon">!</span>
-              <div>
-                <div class="tv-error-title" id="tvErrorTitle">نماد یا کوین پیدا نشد</div>
-                <div class="tv-error-desc" id="tvErrorDesc">نماد را بررسی کن یا نام دقیق‌تری وارد کن.</div>
-              </div>
-            </div>
-            <button type="button" class="tv-error-retry" id="tvErrorRetry">تلاش مجدد</button>
+          <div class="tv-error-card" id="tvErrorCard">
+            <div><strong id="tvErrorTitle">نماد یا کوین پیدا نشد</strong><div id="tvErrorDesc" style="font-size:0.74rem;color:var(--text-muted);">نماد را بررسی کن.</div></div>
+            <button type="button" class="pill-btn" id="tvErrorRetry">تلاش مجدد</button>
           </div>
         </div>
 
@@ -845,81 +368,36 @@
         <div class="grid-2">
           <div class="form-group">
             <label for="entryPrice" id="entryLabel">قیمت ورود</label>
-            <div class="input-box">
-              <input type="text" inputmode="decimal" class="num-input" id="entryPrice" value="" placeholder="0" autocomplete="off" />
-              <div class="stepper-controls">
-                <button type="button" class="step-btn" data-target="entryPrice" data-step="1">+</button>
-                <button type="button" class="step-btn" data-target="entryPrice" data-step="-1">−</button>
-              </div>
-            </div>
-            <div class="input-feedback" id="entryFeedback"></div>
+            <div class="input-box"><input type="text" inputmode="decimal" class="num-input" id="entryPrice" placeholder="0" autocomplete="off" /></div>
           </div>
-
           <div class="form-group">
             <label for="exitPrice" id="exitLabel">قیمت خروج</label>
-            <div class="input-box">
-              <input type="text" inputmode="decimal" class="num-input" id="exitPrice" value="" placeholder="0" autocomplete="off" />
-              <div class="stepper-controls">
-                <button type="button" class="step-btn" data-target="exitPrice" data-step="1">+</button>
-                <button type="button" class="step-btn" data-target="exitPrice" data-step="-1">−</button>
-              </div>
-            </div>
-            <div class="input-feedback" id="exitFeedback"></div>
+            <div class="input-box"><input type="text" inputmode="decimal" class="num-input" id="exitPrice" placeholder="0" autocomplete="off" /></div>
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="form-group">
-            <label for="margin" id="marginLabel">سرمایه (دلار)</label>
-            <div class="input-box">
-              <input type="text" inputmode="decimal" class="num-input" id="margin" value="" placeholder="0" autocomplete="off" />
-              <div class="stepper-controls">
-                <button type="button" class="step-btn" data-target="margin" data-step="10">+</button>
-                <button type="button" class="step-btn" data-target="margin" data-step="-10">−</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="leverage" id="leverageLabel">لوریج (اهرم)</label>
-            <div class="input-box">
-              <input type="text" inputmode="decimal" class="num-input" id="leverage" value="" placeholder="0" autocomplete="off" />
-              <div class="stepper-controls">
-                <button type="button" class="step-btn" data-target="leverage" data-step="1">+</button>
-                <button type="button" class="step-btn" data-target="leverage" data-step="-1">−</button>
-              </div>
-            </div>
-          </div>
+          <div class="form-group"><label for="margin" id="marginLabel">سرمایه (دلار)</label><div class="input-box"><input type="text" inputmode="decimal" class="num-input" id="margin" placeholder="0" autocomplete="off" /></div></div>
+          <div class="form-group"><label for="leverage" id="leverageLabel">لوریج (اهرم)</label><div class="input-box"><input type="text" inputmode="decimal" class="num-input" id="leverage" placeholder="0" autocomplete="off" /></div></div>
         </div>
 
         <div class="form-group">
           <label for="feePercent" id="feeLabel">کارمزد هر طرف معامله (درصد، اختیاری)</label>
-          <div class="input-box">
-            <input type="text" inputmode="decimal" class="num-input" id="feePercent" value="" placeholder="0" autocomplete="off" />
-            <div class="stepper-controls">
-              <button type="button" class="step-btn" data-target="feePercent" data-step="0.1">+</button>
-              <button type="button" class="step-btn" data-target="feePercent" data-step="-0.1">−</button>
-            </div>
-          </div>
+          <div class="input-box"><input type="text" inputmode="decimal" class="num-input" id="feePercent" placeholder="0" autocomplete="off" /></div>
           <p class="helper-text" id="feeHelper">اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.</p>
         </div>
 
-        <section class="result-box" id="resultBox">
+        <section class="result-box">
           <div class="result-top">
             <div>
-              <div class="result-pair-wrap">
-                <span id="resultCoinIconSlot"></span>
-                <div class="result-pair-label" id="resultPairTitle">نتیجه معامله</div>
-              </div>
+              <div class="result-pair-wrap"><span id="resultCoinIconSlot"></span><div class="result-pair-label" id="resultPairTitle">نتیجه معامله</div></div>
               <span class="status-badge neutral" id="statusBadge">بدون تغییر</span>
             </div>
-
             <div class="result-main-numbers">
               <div class="pnl-percent text-neutral" id="netPnlPercent">0.00%</div>
               <div class="pnl-dollar text-neutral" id="netPnlDollar">0.00 دلار</div>
             </div>
           </div>
-
           <div class="breakdown-list">
             <div class="breakdown-row"><span class="breakdown-label" id="lblPriceChg">درصد تغییر قیمت</span><span class="breakdown-value" id="priceChangePercent">0.00%</span></div>
             <div class="breakdown-row"><span class="breakdown-label" id="lblGrossRoe">بازده با لوریج، قبل از کارمزد</span><span class="breakdown-value" id="grossRoePercent">0.00%</span></div>
@@ -931,25 +409,15 @@
           </div>
         </section>
 
-        <button type="button" class="reset-btn" id="resetBtn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span id="resetBtnText">بازنشانی اعداد (صفر کردن همه)</span>
-        </button>
-
-        <p class="disclaimer" id="calcDisclaimer">
-          محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است.
-        </p>
+        <button type="button" class="reset-btn" id="resetBtn"><span id="resetBtnText">بازنشانی اعداد (صفر کردن همه)</span></button>
+        <p class="disclaimer" id="calcDisclaimer">محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است.</p>
       </main>
     </section>
 
     <!-- تب ۲: جریان نقدینگی -->
     <section class="view-section" id="view-flows">
       <main class="calculator-card">
-        <div class="card-header">
-          <h1 class="card-title" id="flowTitle">جریان ورود و خروج حجم کل بازار</h1>
-          <span class="save-indicator visible" id="flowTfBadge">4h</span>
-        </div>
-
+        <div class="card-header"><h1 class="card-title" id="flowTitle">جریان ورود و خروج حجم کل بازار</h1><span class="save-indicator visible" id="flowTfBadge">4h</span></div>
         <div class="flow-controls-bar">
           <div class="tf-group" id="flowTfGroup">
             <button type="button" class="tf-btn" data-tf="1m">1m</button>
@@ -958,115 +426,60 @@
             <button type="button" class="tf-btn active" data-tf="4h">4h</button>
             <button type="button" class="tf-btn" data-tf="1d">1D</button>
           </div>
-
-          <button type="button" class="refresh-flow-btn" id="refreshFlowBtn">
-            <span class="spinner" id="flowSpinner" style="display: none;"></span>
-            <span id="refreshFlowText">به‌روزرسانی داده</span>
-          </button>
+          <button type="button" class="refresh-flow-btn" id="refreshFlowBtn"><span class="spinner" id="flowSpinner"></span><span id="refreshFlowText">به‌روزرسانی داده</span></button>
         </div>
-
-        <div class="flow-meta-line">
-          <span id="flowSourceStatus">تجمیع حجم کل بازار</span>
-          <div style="display: inline-flex; align-items: center; gap: 8px;">
-            <span class="auto-sync-pill" id="autoSyncLabel">خودکار: هر ۴ ساعت</span>
-            <span id="flowUpdatedAt">—</span>
-          </div>
-        </div>
-
-        <div class="mobile-swipe-hint" id="swipeHint">← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →</div>
-
+        <div class="flow-meta-line"><span id="flowSourceStatus">تجمیع حجم کل بازار</span><span id="flowUpdatedAt">—</span></div>
         <div class="flow-stage-scroll" id="flowScrollBox">
-          <div class="flow-diagram-canvas" id="flowDiagramCanvas">
-            <div class="flow-nodes-row" id="outflowNodesRow">
-              <div class="skeleton-row" style="width:100%"><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div></div>
-            </div>
-
-            <div class="flow-svg-wrap">
-              <svg id="outflowSvg">
-                <defs>
-                  <linearGradient id="outGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="92">
-                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#818cf8" stop-opacity="0.9" />
-                  </linearGradient>
-                  <marker id="arrowOut" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="12" markerHeight="12" orient="auto">
-                    <path d="M 1 2 L 10 6 L 1 10 L 3.2 6 z" fill="#818cf8" />
-                  </marker>
-                </defs>
-              </svg>
-            </div>
-
-            <div class="flow-usdt-hub">
-              <span class="hub-brand">USDT</span>
-              <div class="hub-metrics">
-                <span class="hub-out" id="hubOutSum">OUT $0</span>
-                <span class="hub-in" id="hubInSum">IN $0</span>
-                <span class="hub-net" id="hubNetSum">NET $0</span>
-              </div>
-            </div>
-
-            <div class="flow-svg-wrap">
-              <svg id="inflowSvg">
-                <defs>
-                  <linearGradient id="inGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="92">
-                    <stop offset="0%" stop-color="#6366f1" stop-opacity="0.9" />
-                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0.95" />
-                  </linearGradient>
-                  <marker id="arrowIn" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="12" markerHeight="12" orient="auto">
-                    <path d="M 1 2 L 10 6 L 1 10 L 3.2 6 z" fill="#22c55e" />
-                  </marker>
-                </defs>
-              </svg>
-            </div>
-
-            <div class="flow-nodes-row bottom-row" id="inflowNodesRow">
-              <div class="skeleton-row" style="width:100%"><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div><div class="skeleton-chip"></div></div>
-            </div>
+          <div class="flow-diagram-canvas">
+            <div class="flow-nodes-row" id="outflowNodesRow"></div>
+            <div class="flow-svg-wrap"><svg id="outflowSvg"></svg></div>
+            <div class="flow-usdt-hub"><span class="hub-brand">USDT</span><div class="hub-metrics"><span class="hub-out" id="hubOutSum">OUT $0</span><span class="hub-in" id="hubInSum">IN $0</span><span class="hub-net" id="hubNetSum">NET $0</span></div></div>
+            <div class="flow-svg-wrap"><svg id="inflowSvg"></svg></div>
+            <div class="flow-nodes-row bottom-row" id="inflowNodesRow"></div>
           </div>
         </div>
-
-        <p class="disclaimer" id="flowDisclaimer">
-          حجم نمایش‌داده‌شده مجموع جریان خالص خرید/فروش از بازارهای فیوچرز و اسپات صرافی‌های عمومی است.
-        </p>
       </main>
     </section>
 
-    <!-- تب ۳: مرکز حرفه‌ای هشدار قیمت -->
+    <!-- تب ۳: مرکز هشدار قیمت + اتصال واقعی به Worker -->
     <section class="view-section" id="view-alerts">
       <main class="calculator-card">
         <div class="card-header">
           <h1 class="card-title" id="alertTitle">مرکز هشدار قیمت کوین‌ها</h1>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="pill-btn" id="toggleNotifBtn">
-              <span id="notifPermText">فعال‌سازی اعلان</span>
-            </button>
-            <button type="button" class="pill-btn" id="checkAlertsBtn">
-              <span id="checkAlertsText">بررسی الان</span>
-            </button>
+            <button type="button" class="pill-btn" id="toggleNotifBtn"><span id="notifPermText">فعال‌سازی اعلان</span></button>
+            <button type="button" class="pill-btn" id="checkAlertsBtn"><span id="checkAlertsText">بررسی الان</span></button>
           </div>
+        </div>
+
+        <div class="worker-sync-box">
+          <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+            <div>
+              <label for="workerUrlInput">آدرس Cloudflare Worker</label>
+              <input type="text" id="workerUrlInput" value="https://matin-trade-alerts.matin087421.workers.dev" autocomplete="off" />
+            </div>
+            <div>
+              <label for="chatIdInput">Chat ID تلگرام</label>
+              <input type="text" id="chatIdInput" value="6720414169" autocomplete="off" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="fetch-btn" id="syncWorkerBtn">همگام‌سازی آلارم‌ها با ربات</button>
+            <button type="button" class="pill-btn" id="testWorkerBtn">تست پیام در تلگرام</button>
+          </div>
+          <div class="worker-sync-status" id="workerSyncStatus"></div>
         </div>
 
         <div class="alert-builder-box">
           <label for="alertSymbol" id="lblAlertCoin">جستجوی نماد کوین (مثلاً BTC، SOL، TON)</label>
           <div class="alert-search-row">
-            <div class="input-box search-input-wrap">
-              <input type="text" id="alertSymbol" placeholder="BTC, ETH, SOL..." autocomplete="off" />
-              <span class="search-live-icon" id="alertCoinIconSlot"></span>
-            </div>
-            <button type="button" class="fetch-btn" id="alertFetchBtn" style="height:46px;">
-              <span class="spinner"></span>
-              <span id="alertFetchText">دریافت قیمت</span>
-            </button>
+            <div class="input-box search-input-wrap"><input type="text" id="alertSymbol" placeholder="BTC, ETH, SOL..." autocomplete="off" /><span class="search-live-icon" id="alertCoinIconSlot"></span></div>
+            <button type="button" class="fetch-btn" id="alertFetchBtn" style="height:46px;"><span class="spinner"></span><span id="alertFetchText">دریافت قیمت</span></button>
           </div>
 
           <div class="alert-live-banner" id="alertLiveBanner">
-            <div class="alert-live-left">
-              <span id="alertBannerIcon"></span>
-              <div>
-                <div style="font-size:0.78rem; color:var(--text-muted);" id="alertLiveLabel">قیمت لحظه‌ای:</div>
-                <div class="alert-live-price" id="alertLivePrice">$0</div>
-              </div>
-            </div>
-            <span style="font-size:0.74rem; color:var(--text-muted);" id="alertSourceBadge">Live</span>
+            <div class="alert-live-left"><span id="alertBannerIcon"></span><div><div style="font-size:0.78rem;color:var(--text-muted);" id="alertLiveLabel">قیمت لحظه‌ای:</div><div class="alert-live-price" id="alertLivePrice">$0</div></div></div>
+            <span style="font-size:0.74rem;color:var(--text-muted);" id="alertSourceBadge">Live</span>
           </div>
 
           <label id="lblAlertDir">چه زمانی به من اطلاع داده شود؟</label>
@@ -1076,183 +489,73 @@
           </div>
 
           <label for="alertTarget" id="lblAlertTarget">قیمت هدف دلخواه یا انتخاب درصد از قیمت لحظه‌ای ($)</label>
-          <div class="input-box">
-            <input type="text" inputmode="decimal" id="alertTarget" placeholder="0" autocomplete="off" />
-          </div>
+          <div class="input-box"><input type="text" inputmode="decimal" id="alertTarget" placeholder="0" autocomplete="off" /></div>
 
           <div class="quick-pct-row" id="quickPctRow">
-            <button type="button" class="quick-pct-btn down" data-pct="-5">-5%</button>
-            <button type="button" class="quick-pct-btn down" data-pct="-2">-2%</button>
-            <button type="button" class="quick-pct-btn down" data-pct="-1">-1%</button>
-            <button type="button" class="quick-pct-btn up" data-pct="1">+1%</button>
-            <button type="button" class="quick-pct-btn up" data-pct="2">+2%</button>
-            <button type="button" class="quick-pct-btn up" data-pct="5">+5%</button>
+            <button type="button" class="quick-pct-btn" data-pct="-5">-5%</button>
+            <button type="button" class="quick-pct-btn" data-pct="-2">-2%</button>
+            <button type="button" class="quick-pct-btn" data-pct="-1">-1%</button>
+            <button type="button" class="quick-pct-btn" data-pct="1">+1%</button>
+            <button type="button" class="quick-pct-btn" data-pct="2">+2%</button>
+            <button type="button" class="quick-pct-btn" data-pct="5">+5%</button>
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="reset-btn" style="margin-top:0; flex:1;" id="addAlertBtn">
-              <span id="addAlertText">ثبت هشدار قیمت</span>
-            </button>
-            <button type="button" class="pill-btn" id="testBurstBtn">
-              <span id="testBurstText">تست صدا و اعلان</span>
-            </button>
+            <button type="button" class="reset-btn" style="margin-top:0; flex:1;" id="addAlertBtn"><span id="addAlertText">ثبت هشدار قیمت</span></button>
+            <button type="button" class="pill-btn" id="testBurstBtn"><span id="testBurstText">تست صدا و اعلان</span></button>
           </div>
         </div>
 
         <div class="alert-monitor-bar">
-          <div style="display:flex; align-items:center;">
-            <span class="monitor-dot" id="monitorDot"></span>
-            <span id="monitorStatusText">بررسی لحظه‌ای خودکار هر ۱۵ ثانیه فعال است</span>
-          </div>
-          <button type="button" class="pill-btn" style="padding:4px 10px; font-size:0.74rem;" id="toggleMonitorBtn">
-            <span id="toggleMonitorText">توقف</span>
-          </button>
+          <div style="display:flex; align-items:center;"><span class="monitor-dot" id="monitorDot"></span><span id="monitorStatusText">بررسی لحظه‌ای خودکار هر ۱۵ ثانیه فعال است</span></div>
+          <button type="button" class="pill-btn" style="padding:4px 10px; font-size:0.74rem;" id="toggleMonitorBtn"><span id="toggleMonitorText">توقف</span></button>
         </div>
 
         <div class="alarm-list" id="alarmList"></div>
-
-        <p class="disclaimer" id="alertDisclaimer">
-          هشدارها بدون محدودیت ذخیره می‌شوند و مرکز بررسی لحظه‌ای هر ۱۵ ثانیه قیمت‌ها را چک می‌کند. برای حذف هر هشدار، دکمه قرمز را حدود ۰.۸ ثانیه نگه دارید.
-        </p>
       </main>
     </section>
 
-    <footer class="app-footer">
-      <span id="footerCredit">طراح و برنامه‌نویس:</span> <strong>محمد متین صادقی پور</strong>
-    </footer>
+    <footer class="app-footer"><span id="footerCredit">طراح و برنامه‌نویس:</span> <strong>محمد متین صادقی پور</strong></footer>
   </div>
 
-  <!-- نوار تب ۳تایی پایین صفحه -->
   <div class="bottom-dock-wrap">
     <nav class="bottom-dock" id="bottomDock" data-active-tab="calculator">
       <div class="dock-thumb"></div>
-      <button type="button" class="dock-tab-btn active" data-tab="calculator">
-        <span id="dockCalc">ماشین حساب</span>
-      </button>
-      <button type="button" class="dock-tab-btn" data-tab="flows">
-        <span id="dockFlows">جریان</span>
-      </button>
-      <button type="button" class="dock-tab-btn" data-tab="alerts">
-        <span id="dockAlerts">هشدار</span>
-      </button>
+      <button type="button" class="dock-tab-btn active" data-tab="calculator"><span id="dockCalc">ماشین حساب</span></button>
+      <button type="button" class="dock-tab-btn" data-tab="flows"><span id="dockFlows">جریان</span></button>
+      <button type="button" class="dock-tab-btn" data-tab="alerts"><span id="dockAlerts">هشدار</span></button>
     </nav>
   </div>
 
   <script>
     (function () {
+      const DEFAULT_WORKER_URL = 'https://matin-trade-alerts.matin087421.workers.dev';
+      const DEFAULT_CHAT_ID = '6720414169';
+
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
       const ALERTS_KEY = 'pnl_calc_alerts_v2';
-      const FLOW_CACHE_KEY = 'pnl_calc_flow_v6_cache';
+      const WORKER_CFG_KEY = 'mt_worker_cfg_v1';
       const THEME_KEY = 'pnl_calc_theme_v1';
-      const LANG_KEY = 'pnl_calc_lang_v1';
-      const STEPPER_KEY = 'pnl_calc_steppers_v1';
       const MAX_HISTORY = 3;
 
-      const I18N = {
-        fa: {
-          dir: 'rtl', reusable: 'قابل استفاده مجدد', install: 'نصب روی گوشی', steppers: 'دکمه‌های +/-',
-          dark: 'دارک مود', light: 'لایت مود', calcTitle: 'ماشین‌حساب سود و زیان معامله', saved: 'ذخیره شد ✓',
-          pairLabel: 'نام یا نماد کوین (انگلیسی)', optEntry: 'در قیمت ورود', optExit: 'در قیمت خروج', optBoth: 'در هر دو (ورود و خروج)',
-          fetchPrice: 'دریافت قیمت لحظه‌ای', historyLabel: 'آخرین جستجوها:', sideLabel: 'جهت معامله',
-          longBtn: 'لانگ (خرید)', shortBtn: 'شورت (فروش)', entryLabel: 'قیمت ورود', exitLabel: 'قیمت خروج',
-          marginLabel: 'سرمایه (دلار)', leverageLabel: 'لوریج (اهرم)', feeLabel: 'کارمزد هر طرف معامله (درصد، اختیاری)',
-          feeHelper: 'اگر نمی‌خواهی کارمزد محاسبه شود، صفر بگذار یا خالی رها کن.',
-          resultTitle: 'نتیجه معامله', neutralBadge: 'بدون تغییر', profitBadge: 'سود خالص', lossBadge: 'ضرر خالص', breakEven: 'سر به سر',
-          lblPriceChg: 'درصد تغییر قیمت', lblGrossRoe: 'بازده با لوریج، قبل از کارمزد', lblGrossPnl: 'سود/ضرر قبل از کارمزد',
-          lblTotalFee: 'کارمزد تخمینی ورود و خروج', lblInitMargin: 'سرمایه اولیه', lblFinalMargin: 'سرمایه نهایی تخمینی',
-          resetBtn: 'بازنشانی اعداد (صفر کردن همه)', calcDisclaimer: 'محاسبه بر اساس فرض مارجین ایزوله و اندازه موقعیت برابر با سرمایه × لوریج است.',
-          flowTitle: 'جریان ورود و خروج حجم کل بازار', refreshFlow: 'به‌روزرسانی داده',
-          swipeHint: '← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →',
-          flowDisclaimer: 'حجم نمایش‌داده‌شده مجموع جریان خالص خرید/فروش از بازارهای فیوچرز و اسپات صرافی‌های عمومی است.',
-          alertTitle: 'مرکز هشدار قیمت کوین‌ها', checkAlerts: 'بررسی الان', notifEnable: 'فعال‌سازی اعلان', notifOn: 'اعلان فعال است ✓',
-          lblAlertCoin: 'جستجوی نماد کوین (مثلاً BTC، SOL، TON)', alertFetch: 'دریافت قیمت', alertLiveLabel: 'قیمت لحظه‌ای:',
-          lblAlertDir: 'چه زمانی به من اطلاع داده شود؟', condGte: 'وقتی بیشتر شد (≥)', condLte: 'وقتی کمتر شد (≤)',
-          lblAlertTarget: 'قیمت هدف دلخواه یا انتخاب درصد از قیمت لحظه‌ای ($)', addAlert: 'ثبت هشدار قیمت', testBurst: 'تست صدا و اعلان',
-          monitorActive: 'بررسی لحظه‌ای خودکار هر ۱۵ ثانیه فعال است', monitorPaused: 'بررسی خودکار متوقف است',
-          btnPause: 'توقف', btnResume: 'شروع', emptyAlert: 'هنوز هشداری ثبت نشده است. کوین را جستجو کن، قیمت لحظه‌ای را بگیر و قیمت هدف را مشخص کن.',
-          holdDelete: 'نگه دارید برای حذف', triggeredBadge: 'رسید به هدف ✓', activeBadge: 'در حال پایش',
-          alertDisclaimer: 'هشدارها بدون محدودیت ذخیره می‌شوند و مرکز بررسی لحظه‌ای هر ۱۵ ثانیه قیمت‌ها را چک می‌کند. برای حذف هر هشدار، دکمه قرمز را حدود ۰.۸ ثانیه نگه دارید.',
-          footerCredit: 'طراح و برنامه‌نویس:', dockCalc: 'ماشین حساب', dockFlows: 'جریان', dockAlerts: 'هشدار',
-          validEntry: 'قیمت ورود معتبر است', validExit: 'قیمت خروج معتبر است', invalidNum: 'عدد معتبر وارد کنید',
-          installGuide: '<strong>نصب روی گوشی:</strong> از منوی مرورگر گزینه <strong>Install app</strong> یا <strong>Add to Home Screen</strong> را بزنید.',
-          tfAuto: { '1m': 'خودکار: هر ۱ دقیقه', '15m': 'خودکار: هر ۱۵ دقیقه', '1h': 'خودکار: هر ۱ ساعت', '4h': 'خودکار: هر ۴ ساعت', '1d': 'خودکار: هر ۱ روز' },
-          historySelected: 'انتخاب شد — در حال دریافت قیمت لحظه‌ای...',
-          notFoundTitle: 'نماد یا کوین پیدا نشد', notFoundDesc: 'نماد را بررسی کن یا نام دقیق‌تری وارد کن.'
-        },
-        en: {
-          dir: 'ltr', reusable: 'Reusable', install: 'Install App', steppers: '+/- Keys',
-          dark: 'Dark Mode', light: 'Light Mode', calcTitle: 'Trade Profit & Loss Calculator', saved: 'Saved ✓',
-          pairLabel: 'Coin Name or Symbol', optEntry: 'Set Entry Price', optExit: 'Set Exit Price', optBoth: 'Set Both (Entry & Exit)',
-          fetchPrice: 'Fetch Live Price', historyLabel: 'Recent:', sideLabel: 'Position Side',
-          longBtn: 'Long (Buy)', shortBtn: 'Short (Sell)', entryLabel: 'Entry Price', exitLabel: 'Exit Price',
-          marginLabel: 'Margin (USD)', leverageLabel: 'Leverage', feeLabel: 'Fee per Side (%, Optional)',
-          feeHelper: 'Leave empty or 0 to skip fee calculation.',
-          resultTitle: 'Trade Result', neutralBadge: 'No Change', profitBadge: 'Net Profit', lossBadge: 'Net Loss', breakEven: 'Break-even',
-          lblPriceChg: 'Price Change %', lblGrossRoe: 'Leveraged ROE (Pre-fee)', lblGrossPnl: 'Gross PnL',
-          lblTotalFee: 'Estimated Entry & Exit Fee', lblInitMargin: 'Initial Margin', lblFinalMargin: 'Estimated Final Margin',
-          resetBtn: 'Reset All Values', calcDisclaimer: 'Calculated assuming isolated margin and position size equal to margin × leverage.',
-          flowTitle: 'Aggregate Market Volume Flow', refreshFlow: 'Refresh Data',
-          swipeHint: '← Swipe horizontally to inspect all coins →',
-          flowDisclaimer: 'Aggregated net buy/sell pressure across public futures and spot markets.',
-          alertTitle: 'Price Alert Center', checkAlerts: 'Check Now', notifEnable: 'Enable Alerts', notifOn: 'Alerts On ✓',
-          lblAlertCoin: 'Search coin symbol (e.g. BTC, SOL, TON)', alertFetch: 'Get Price', alertLiveLabel: 'Live Price:',
-          lblAlertDir: 'Notify me when price is:', condGte: 'Above or equal (≥)', condLte: 'Below or equal (≤)',
-          lblAlertTarget: 'Target price or quick % from live price ($)', addAlert: 'Save Price Alert', testBurst: 'Test Sound & Alert',
-          monitorActive: 'Auto-monitoring live prices every 15s', monitorPaused: 'Auto-monitoring paused',
-          btnPause: 'Pause', btnResume: 'Resume', emptyAlert: 'No alerts yet. Search a coin, fetch its live price, and set your target.',
-          holdDelete: 'Hold to delete', triggeredBadge: 'Triggered ✓', activeBadge: 'Monitoring',
-          alertDisclaimer: 'Unlimited alerts monitored every 15s while open. Hold the red button ~0.8s to delete an alert.',
-          footerCredit: 'Designed & built by:', dockCalc: 'Calculator', dockFlows: 'Flows', dockAlerts: 'Alert',
-          validEntry: 'Valid entry price', validExit: 'Valid exit price', invalidNum: 'Enter a valid number',
-          installGuide: '<strong>Install on mobile:</strong> Open browser menu and tap <strong>Install app</strong> or <strong>Add to Home Screen</strong>.',
-          tfAuto: { '1m': 'Auto: every 1m', '15m': 'Auto: every 15m', '1h': 'Auto: every 1h', '4h': 'Auto: every 4h', '1d': 'Auto: every 1D' },
-          historySelected: 'Selected — fetching live price...',
-          notFoundTitle: 'Coin or symbol not found', notFoundDesc: 'Check the symbol or enter a more specific name.'
-        }
-      };
-
       const FLOW_COINS = [
-        { sym: 'BTC', cgId: 'bitcoin', color: '#f7931a' }, { sym: 'ETH', cgId: 'ethereum', color: '#627eea' },
-        { sym: 'SOL', cgId: 'solana', color: '#9945ff' }, { sym: 'BNB', cgId: 'binancecoin', color: '#f3ba2f' },
-        { sym: 'XRP', cgId: 'ripple', color: '#23292f' }, { sym: 'DOGE', cgId: 'dogecoin', color: '#c2a633' },
-        { sym: 'ADA', cgId: 'cardano', color: '#0033ad' }, { sym: 'AVAX', cgId: 'avalanche-2', color: '#e84142' },
-        { sym: 'LINK', cgId: 'chainlink', color: '#2a5ada' }, { sym: 'TON', cgId: 'the-open-network', color: '#0098ea' },
-        { sym: 'PEPE', cgId: 'pepe', color: '#4c9540' }, { sym: 'PAXG', cgId: 'pax-gold', color: '#d4af37' },
-        { sym: 'NEAR', cgId: 'near', color: '#00c08b' }, { sym: 'ARB', cgId: 'arbitrum', color: '#28a0f0' },
-        { sym: 'TRX', cgId: 'tron', color: '#eb0029' }, { sym: 'SUI', cgId: 'sui', color: '#4da2ff' },
-        { sym: 'LTC', cgId: 'litecoin', color: '#345d9d' }, { sym: 'UNI', cgId: 'uniswap', color: '#ff007a' },
-        { sym: 'DOT', cgId: 'polkadot', color: '#e6007a' }, { sym: 'APT', cgId: 'aptos', color: '#222222' },
-        { sym: 'OP', cgId: 'optimism', color: '#ff0420' }, { sym: 'ATOM', cgId: 'cosmos', color: '#2e3148' },
-        { sym: 'FIL', cgId: 'filecoin', color: '#0090ff' }, { sym: 'AAVE', cgId: 'aave', color: '#b6509e' },
-        { sym: 'BCH', cgId: 'bitcoin-cash', color: '#8dc351' }, { sym: 'WLD', cgId: 'worldcoin-wld', color: '#111111' },
-        { sym: 'TIA', cgId: 'celestia', color: '#7b2bf9' }, { sym: 'INJ', cgId: 'injective-protocol', color: '#00f2fe' },
-        { sym: 'SEI', cgId: 'sei-network', color: '#9b1c1c' }, { sym: 'FET', cgId: 'fetch-ai', color: '#1d2951' }
+        { sym: 'BTC', color: '#f7931a' }, { sym: 'ETH', color: '#627eea' },
+        { sym: 'SOL', color: '#9945ff' }, { sym: 'BNB', color: '#f3ba2f' },
+        { sym: 'XRP', color: '#23292f' }, { sym: 'DOGE', color: '#c2a633' },
+        { sym: 'ADA', color: '#0033ad' }, { sym: 'AVAX', color: '#e84142' },
+        { sym: 'LINK', color: '#2a5ada' }, { sym: 'TON', color: '#0098ea' },
+        { sym: 'PEPE', color: '#4c9540' }, { sym: 'PAXG', color: '#d4af37' }
       ];
       const COIN_COLOR_MAP = Object.fromEntries(FLOW_COINS.map((c) => [c.sym, c.color]));
-      const TF_REFRESH_MS = { '1m': 60000, '15m': 900000, '1h': 3600000, '4h': 14400000, '1d': 86400000 };
 
       const $ = (id) => document.getElementById(id);
-      let currentLang = 'fa';
-      let currentSide = 'long';
-      let currentCoinIconUrl = '';
-      let currentFlowTf = '4h';
-      let currentActiveTab = 'calculator';
-      let flowsLoadedOnce = false;
-      let autoRefreshTimer = null;
-      let alertMonitorTimer = null;
-      let monitorEnabled = true;
-      let alertSelectedDir = 'gte';
-      let alertLastLivePrice = 0;
-      let lastRenderedOutflows = [];
-      let lastRenderedInflows = [];
-      let alerts = [];
-      let previewTimer = null;
-      let previewReqId = 0;
+      let currentSide = 'long', currentCoinIconUrl = '', currentFlowTf = '4h', currentActiveTab = 'calculator';
+      let flowsLoadedOnce = false, monitorEnabled = true, alertSelectedDir = 'gte', alertLastLivePrice = 0;
+      let alerts = [], previewTimer = null, previewReqId = 0;
 
       function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
       function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
-      function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
       function getFastIconUrl(sym) { return `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color/${sym.toLowerCase()}.png`; }
       function formatPrice(p) {
         if (p >= 100) return String(+p.toFixed(2));
@@ -1260,125 +563,6 @@
         if (p >= 0.01) return String(+p.toFixed(6));
         return String(+p.toFixed(8));
       }
-
-      function playBeep() {
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.36);
-        } catch {}
-      }
-
-      function spawnParticles(x, y) {
-        const host = $('particleBurst');
-        const colors = ['#c5f432', '#22c55e', '#818cf8', '#f59e0b'];
-        for (let i = 0; i < 14; i++) {
-          const dot = document.createElement('span');
-          dot.className = 'particle-dot';
-          const angle = (Math.PI * 2 * i) / 14;
-          const dist = 36 + Math.random() * 44;
-          dot.style.left = `${x}px`; dot.style.top = `${y}px`;
-          dot.style.background = colors[i % colors.length];
-          dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-          dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-          host.appendChild(dot);
-          setTimeout(() => dot.remove(), 600);
-        }
-      }
-
-      function updateNotifBtnLabel() {
-        const t = I18N[currentLang];
-        const granted = window.Notification && Notification.permission === 'granted';
-        $('notifPermText').textContent = granted ? t.notifOn : t.notifEnable;
-        $('toggleNotifBtn').classList.toggle('active-option', !!granted);
-      }
-
-      function applyLanguage(lang) {
-        currentLang = lang === 'en' ? 'en' : 'fa';
-        const t = I18N[currentLang];
-        document.documentElement.lang = currentLang;
-        document.documentElement.dir = t.dir;
-        safeSet(LANG_KEY, currentLang);
-        document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === currentLang));
-
-        const ids = [
-          ['reusableBadgeText', 'reusable'], ['installBtnText', 'install'], ['stepperBtnText', 'steppers'],
-          ['calcTitle', 'calcTitle'], ['saveIndicator', 'saved'], ['pairLabel', 'pairLabel'],
-          ['optEntry', 'optEntry'], ['optExit', 'optExit'], ['optBoth', 'optBoth'], ['fetchBtnText', 'fetchPrice'],
-          ['historyLabel', 'historyLabel'], ['sideLabel', 'sideLabel'], ['longBtn', 'longBtn'], ['shortBtn', 'shortBtn'],
-          ['entryLabel', 'entryLabel'], ['exitLabel', 'exitLabel'], ['marginLabel', 'marginLabel'],
-          ['leverageLabel', 'leverageLabel'], ['feeLabel', 'feeLabel'], ['feeHelper', 'feeHelper'],
-          ['lblPriceChg', 'lblPriceChg'], ['lblGrossRoe', 'lblGrossRoe'], ['lblGrossPnl', 'lblGrossPnl'],
-          ['lblTotalFee', 'lblTotalFee'], ['lblInitMargin', 'lblInitMargin'], ['lblFinalMargin', 'lblFinalMargin'],
-          ['resetBtnText', 'resetBtn'], ['calcDisclaimer', 'calcDisclaimer'], ['flowTitle', 'flowTitle'],
-          ['refreshFlowText', 'refreshFlow'], ['swipeHint', 'swipeHint'], ['flowDisclaimer', 'flowDisclaimer'],
-          ['alertTitle', 'alertTitle'], ['checkAlertsText', 'checkAlerts'], ['lblAlertCoin', 'lblAlertCoin'],
-          ['alertFetchText', 'alertFetch'], ['alertLiveLabel', 'alertLiveLabel'], ['lblAlertDir', 'lblAlertDir'],
-          ['condGteBtn', 'condGte'], ['condLteBtn', 'condLte'], ['lblAlertTarget', 'lblAlertTarget'],
-          ['addAlertText', 'addAlert'], ['testBurstText', 'testBurst'], ['alertDisclaimer', 'alertDisclaimer'],
-          ['footerCredit', 'footerCredit'], ['dockCalc', 'dockCalc'], ['dockFlows', 'dockFlows'], ['dockAlerts', 'dockAlerts']
-        ];
-        ids.forEach(([id, key]) => { if ($(id)) $(id).textContent = t[key]; });
-        $('installGuide').innerHTML = t.installGuide;
-        $('autoSyncLabel').textContent = t.tfAuto[currentFlowTf] || t.tfAuto['4h'];
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        $('themeLabel').textContent = isDark ? t.light : t.dark;
-        $('monitorStatusText').textContent = monitorEnabled ? t.monitorActive : t.monitorPaused;
-        $('toggleMonitorText').textContent = monitorEnabled ? t.btnPause : t.btnResume;
-        updateNotifBtnLabel();
-        calculatePnL(false);
-        renderAlerts();
-      }
-
-      document.querySelectorAll('.lang-btn').forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
-
-      function setTheme(theme, ev) {
-        const isDark = theme === 'dark';
-        const apply = () => {
-          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-          $('themeIcon').textContent = isDark ? '☀️' : '🌙';
-          $('themeLabel').textContent = isDark ? I18N[currentLang].light : I18N[currentLang].dark;
-          safeSet(THEME_KEY, isDark ? 'dark' : 'light');
-        };
-        if (ev) {
-          document.documentElement.style.setProperty('--theme-x', `${ev.clientX}px`);
-          document.documentElement.style.setProperty('--theme-y', `${ev.clientY}px`);
-        }
-        if (document.startViewTransition) document.startViewTransition(apply);
-        else apply();
-      }
-
-      $('themeToggle').addEventListener('click', (e) => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', e));
-
-      function switchTab(tabName) {
-        if (!tabName || tabName === currentActiveTab) return;
-        const order = ['calculator', 'flows', 'alerts'];
-        const dirClass = order.indexOf(tabName) > order.indexOf(currentActiveTab) ? 'anim-from-left' : 'anim-from-right';
-        currentActiveTab = tabName;
-        $('bottomDock').setAttribute('data-active-tab', tabName);
-        document.querySelectorAll('.dock-tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
-
-        ['calculator', 'flows', 'alerts'].forEach((name) => {
-          const sec = $('view-' + name);
-          sec.classList.remove('active', 'anim-from-left', 'anim-from-right');
-          if (name === tabName) sec.classList.add('active', dirClass);
-        });
-
-        if (tabName === 'flows') {
-          if (!flowsLoadedOnce) { flowsLoadedOnce = true; loadFlowData(currentFlowTf, false); startAutoRefresh(currentFlowTf); }
-          else requestAnimationFrame(redrawAllConnectors);
-        }
-      }
-      document.querySelectorAll('.dock-tab-btn[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
       function normalizeDecimalString(str) {
         if (!str) return '';
         const p = '۰۱۲۳۴۵۶۷۸۹', a = '٠١٢٣٤٥٦٧٨٩';
@@ -1392,97 +576,74 @@
         return out;
       }
       const parseNum = (v) => { const n = parseFloat(normalizeDecimalString(v)); return Number.isFinite(n) ? n : 0; };
-
-      function updateInputFeedback() {
-        const t = I18N[currentLang];
-        const eVal = parseNum($('entryPrice').value), xVal = parseNum($('exitPrice').value);
-        const eInp = $('entryPrice'), xInp = $('exitPrice');
-        eInp.classList.toggle('is-valid', eVal > 0);
-        eInp.classList.toggle('is-invalid', eInp.value.trim() !== '' && eVal <= 0);
-        xInp.classList.toggle('is-valid', xVal > 0);
-        xInp.classList.toggle('is-invalid', xInp.value.trim() !== '' && xVal <= 0);
-        $('entryFeedback').textContent = eVal > 0 ? t.validEntry : (eInp.value.trim() ? t.invalidNum : '');
-        $('entryFeedback').className = `input-feedback ${eVal > 0 ? 'ok' : (eInp.value.trim() ? 'warn' : '')}`;
-        $('exitFeedback').textContent = xVal > 0 ? t.validExit : (xInp.value.trim() ? t.invalidNum : '');
-        $('exitFeedback').className = `input-feedback ${xVal > 0 ? 'ok' : (xInp.value.trim() ? 'warn' : '')}`;
-      }
-
-      function createCoinVisual(symbol, iconUrl) {
-        const sym = (symbol || 'C').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'C';
-        const wrap = document.createElement('span');
-        wrap.className = 'coin-visual-wrap';
-        wrap.style.background = COIN_COLOR_MAP[sym] || '#27272a';
-        wrap.textContent = sym.slice(0, 2);
-        const img = document.createElement('img');
-        img.decoding = 'async';
-        img.onload = () => img.classList.add('loaded');
-        img.onerror = () => img.remove();
-        img.src = iconUrl || getFastIconUrl(sym);
-        wrap.appendChild(img);
-        return wrap;
-      }
-
       function formatSigned(num, d = 2) {
         if (!Number.isFinite(num) || Math.abs(num) < 1e-6) return (0).toFixed(d);
         return `${num > 0 ? '+' : '-'}${Math.abs(num).toFixed(d)}`;
       }
-
-      function calculatePnL(animate = false) {
-        const t = I18N[currentLang];
-        const pair = $('pairName').value.trim().toUpperCase();
-        const entry = Math.max(0, parseNum($('entryPrice').value));
-        const exit = Math.max(0, parseNum($('exitPrice').value));
-        const margin = Math.max(0, parseNum($('margin').value));
-        const leverage = Math.max(0, parseNum($('leverage').value));
-        const feeRate = Math.max(0, parseNum($('feePercent').value) / 100);
-
-        $('resultPairTitle').textContent = pair ? `${t.resultTitle} ${pair}` : t.resultTitle;
-        $('resultCoinIconSlot').innerHTML = '';
-        if (pair) $('resultCoinIconSlot').appendChild(createCoinVisual(pair, currentCoinIconUrl));
-
-        const priceChg = (entry > 0 && exit > 0) ? ((exit - entry) / entry) * 100 : 0;
-        const dirPct = currentSide === 'long' ? priceChg : -priceChg;
-        const grossRoe = dirPct * leverage;
-        const grossPnl = margin * (grossRoe / 100);
-        const posSize = margin * leverage;
-        const exitPos = (entry > 0 && exit > 0) ? posSize * (exit / entry) : posSize;
-        const totalFee = posSize * feeRate + (exit > 0 ? exitPos : 0) * feeRate;
-        const netPnl = grossPnl - totalFee;
-        const netRoe = margin > 0 ? (netPnl / margin) * 100 : 0;
-        const finalMargin = margin > 0 ? Math.max(0, margin + netPnl) : 0;
-
-        let toneClass = 'text-neutral', badgeClass = 'neutral', badgeKey = 'neutralBadge';
-        if (netPnl > 0.0001) { toneClass = 'text-profit'; badgeClass = 'profit'; badgeKey = 'profitBadge'; }
-        else if (netPnl < -0.0001) { toneClass = 'text-loss'; badgeClass = 'loss'; badgeKey = 'lossBadge'; }
-        else if (margin > 0 && entry > 0 && exit > 0) { badgeKey = 'breakEven'; }
-
-        $('statusBadge').className = `status-badge ${badgeClass}`;
-        $('statusBadge').textContent = t[badgeKey];
-        $('netPnlPercent').className = `pnl-percent ${toneClass}`;
-        $('netPnlDollar').className = `pnl-dollar ${toneClass}`;
-        $('netPnlPercent').textContent = `${formatSigned(netRoe, 2)}%`;
-        $('netPnlDollar').textContent = `${formatSigned(netPnl, 2)} USD`;
-        $('priceChangePercent').textContent = `${formatSigned(priceChg, 2)}%`;
-        $('grossRoePercent').textContent = `${formatSigned(grossRoe, 2)}%`;
-        $('grossPnlDollar').textContent = `${formatSigned(grossPnl, 2)} USD`;
-        $('totalFeeDollar').textContent = `${Math.abs(totalFee).toFixed(2)} USD`;
-        $('initialMarginText').textContent = `${margin.toFixed(2)} USD`;
-        $('finalMarginText').textContent = `${finalMargin.toFixed(2)} USD`;
-
-        if (animate) {
-          $('netPnlPercent').classList.remove('pop-anim'); void $('netPnlPercent').offsetWidth; $('netPnlPercent').classList.add('pop-anim');
-        }
-        updateInputFeedback();
+      function createCoinVisual(symbol, iconUrl) {
+        const sym = (symbol || 'C').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'C';
+        const wrap = document.createElement('span'); wrap.className = 'coin-visual-wrap';
+        wrap.style.background = COIN_COLOR_MAP[sym] || '#27272a'; wrap.textContent = sym.slice(0, 2);
+        const img = document.createElement('img'); img.decoding = 'async';
+        img.onload = () => img.classList.add('loaded'); img.onerror = () => img.remove();
+        img.src = iconUrl || getFastIconUrl(sym); wrap.appendChild(img); return wrap;
       }
+
+      function playBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.36);
+        } catch {}
+      }
+      function spawnParticles(x, y) {
+        const host = $('particleBurst'), colors = ['#c5f432', '#22c55e', '#818cf8', '#f59e0b'];
+        for (let i = 0; i < 14; i++) {
+          const dot = document.createElement('span'); dot.className = 'particle-dot';
+          const angle = (Math.PI * 2 * i) / 14, dist = 36 + Math.random() * 44;
+          dot.style.left = `${x}px`; dot.style.top = `${y}px`; dot.style.background = colors[i % colors.length];
+          dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`); dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          host.appendChild(dot); setTimeout(() => dot.remove(), 600);
+        }
+      }
+
+      function setTheme(theme, ev) {
+        const isDark = theme === 'dark';
+        const apply = () => {
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+          $('themeIcon').textContent = isDark ? '☀️' : '🌙';
+          safeSet(THEME_KEY, isDark ? 'dark' : 'light');
+        };
+        if (ev) {
+          document.documentElement.style.setProperty('--theme-x', `${ev.clientX}px`);
+          document.documentElement.style.setProperty('--theme-y', `${ev.clientY}px`);
+        }
+        if (document.startViewTransition) document.startViewTransition(apply); else apply();
+      }
+      $('themeToggle').addEventListener('click', (e) => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', e));
+
+      function switchTab(tabName) {
+        if (tabName === currentActiveTab) return;
+        const order = ['calculator', 'flows', 'alerts'];
+        const dirClass = order.indexOf(tabName) > order.indexOf(currentActiveTab) ? 'anim-from-left' : 'anim-from-right';
+        currentActiveTab = tabName; $('bottomDock').setAttribute('data-active-tab', tabName);
+        document.querySelectorAll('.dock-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        ['calculator', 'flows', 'alerts'].forEach((n) => {
+          const el = $('view-' + n); el.classList.remove('active', 'anim-from-left', 'anim-from-right');
+          if (n === tabName) el.classList.add('active', dirClass);
+        });
+        if (tabName === 'flows' && !flowsLoadedOnce) { flowsLoadedOnce = true; loadFlowData(currentFlowTf); }
+      }
+      document.querySelectorAll('.dock-tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
       async function fetchJson(url, ms = 4200) {
-        const ctrl = new AbortController();
-        const id = setTimeout(() => ctrl.abort(), ms);
+        const ctrl = new AbortController(), id = setTimeout(() => ctrl.abort(), ms);
         try { const r = await fetch(url, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
-        catch { return null; }
-        finally { clearTimeout(id); }
+        catch { return null; } finally { clearTimeout(id); }
       }
-
       async function fetchSpotPriceWithSource(sym) {
         const clean = sym.toUpperCase().replace(/(USDT|USD)$/, '');
         const d = await fetchJson(`https://data-api.binance.vision/api/v3/ticker/price?symbol=${encodeURIComponent(clean + 'USDT')}`, 3200);
@@ -1490,138 +651,149 @@
         const bybit = await fetchJson(`https://api.bybit.com/v5/market/tickers?category=spot&symbol=${encodeURIComponent(clean + 'USDT')}`, 3200);
         const bp = parseFloat(bybit?.result?.list?.[0]?.lastPrice || 0);
         if (bp > 0) return { price: bp, source: 'Bybit' };
-        const cgId = FLOW_COINS.find((c) => c.sym === clean)?.cgId || clean.toLowerCase();
-        const cg = await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(cgId)}&vs_currencies=usd`, 4000);
-        const cp = parseFloat(Object.values(cg || {})[0]?.usd || 0);
-        return cp > 0 ? { price: cp, source: 'CoinGecko' } : null;
+        return null;
       }
 
-      function extractQueryToken(raw) {
-        const cleaned = raw.trim().replace(/[^a-zA-Z0-9-]/g, '');
-        if (!cleaned) return null;
-        const symbol = cleaned.toUpperCase().replace(/(USDT|USDC|BUSD|USD)$/, '') || cleaned.toUpperCase();
-        return { symbol };
+      function calculatePnL() {
+        const pair = $('pairName').value.trim().toUpperCase();
+        const entry = Math.max(0, parseNum($('entryPrice').value));
+        const exit = Math.max(0, parseNum($('exitPrice').value));
+        const margin = Math.max(0, parseNum($('margin').value));
+        const leverage = Math.max(0, parseNum($('leverage').value));
+        const feeRate = Math.max(0, parseNum($('feePercent').value) / 100);
+        $('resultPairTitle').textContent = pair ? `نتیجه معامله ${pair}` : 'نتیجه معامله';
+        $('resultCoinIconSlot').innerHTML = '';
+        if (pair) $('resultCoinIconSlot').appendChild(createCoinVisual(pair, currentCoinIconUrl));
+        const priceChg = (entry > 0 && exit > 0) ? ((exit - entry) / entry) * 100 : 0;
+        const dirPct = currentSide === 'long' ? priceChg : -priceChg;
+        const grossRoe = dirPct * leverage, grossPnl = margin * (grossRoe / 100);
+        const posSize = margin * leverage, exitPos = (entry > 0 && exit > 0) ? posSize * (exit / entry) : posSize;
+        const totalFee = posSize * feeRate + (exit > 0 ? exitPos : 0) * feeRate;
+        const netPnl = grossPnl - totalFee, netRoe = margin > 0 ? (netPnl / margin) * 100 : 0;
+        const finalMargin = margin > 0 ? Math.max(0, margin + netPnl) : 0;
+        let cls = 'text-neutral', bCls = 'neutral', bTxt = 'بدون تغییر';
+        if (netPnl > 0.0001) { cls = 'text-profit'; bCls = 'profit'; bTxt = 'سود خالص'; }
+        else if (netPnl < -0.0001) { cls = 'text-loss'; bCls = 'loss'; bTxt = 'ضرر خالص'; }
+        $('statusBadge').className = `status-badge ${bCls}`; $('statusBadge').textContent = bTxt;
+        $('netPnlPercent').className = `pnl-percent ${cls}`; $('netPnlDollar').className = `pnl-dollar ${cls}`;
+        $('netPnlPercent').textContent = `${formatSigned(netRoe, 2)}%`; $('netPnlDollar').textContent = `${formatSigned(netPnl, 2)} USD`;
+        $('priceChangePercent').textContent = `${formatSigned(priceChg, 2)}%`; $('grossRoePercent').textContent = `${formatSigned(grossRoe, 2)}%`;
+        $('grossPnlDollar').textContent = `${formatSigned(grossPnl, 2)} USD`; $('totalFeeDollar').textContent = `${Math.abs(totalFee).toFixed(2)} USD`;
+        $('initialMarginText').textContent = `${margin.toFixed(2)} USD`; $('finalMarginText').textContent = `${finalMargin.toFixed(2)} USD`;
       }
 
-      function scheduleLiveCoinPreview() {
-        clearTimeout(previewTimer);
-        const reqId = ++previewReqId;
-        const info = extractQueryToken($('pairName').value);
-        if (!info) {
-          currentCoinIconUrl = '';
-          $('searchLiveIconSlot').innerHTML = '';
-          return;
-        }
-        const quickIcon = getFastIconUrl(info.symbol);
-        currentCoinIconUrl = quickIcon;
-        $('searchLiveIconSlot').innerHTML = '';
-        $('searchLiveIconSlot').appendChild(createCoinVisual(info.symbol, quickIcon));
-        calculatePnL(false);
-
-        previewTimer = setTimeout(async () => {
-          const cg = await fetchJson(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(info.symbol)}`, 3000);
-          if (reqId !== previewReqId) return;
-          const coin = cg?.coins?.find((c) => (c.symbol || '').toUpperCase() === info.symbol) || cg?.coins?.[0];
-          if (coin?.thumb) {
-            currentCoinIconUrl = coin.thumb;
-            $('searchLiveIconSlot').innerHTML = '';
-            $('searchLiveIconSlot').appendChild(createCoinVisual(info.symbol, currentCoinIconUrl));
-            calculatePnL(false);
-          }
-        }, 320);
-      }
-
-      function getSearchHistory() {
-        try { const arr = JSON.parse(safeGet(HISTORY_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, MAX_HISTORY) : []; }
-        catch { return []; }
-      }
+      function getSearchHistory() { try { return JSON.parse(safeGet(HISTORY_KEY) || '[]').slice(0, MAX_HISTORY); } catch { return []; } }
       function addSearchHistory(symbol, iconUrl) {
         const sym = symbol.toUpperCase();
         const next = [{ symbol: sym, iconUrl: iconUrl || getFastIconUrl(sym) }, ...getSearchHistory().filter((x) => x.symbol !== sym)].slice(0, MAX_HISTORY);
-        safeSet(HISTORY_KEY, JSON.stringify(next));
-        renderSearchHistory();
+        safeSet(HISTORY_KEY, JSON.stringify(next)); renderSearchHistory();
       }
 
       async function fetchAndApplyCalculatorPrice(symbol, iconUrl) {
         const sym = symbol.toUpperCase();
-        $('tvErrorCard').classList.remove('visible');
-        $('fetchPriceBtn').classList.add('loading');
-        $('fetchPriceBtn').disabled = true;
+        $('fetchPriceBtn').classList.add('loading'); $('fetchPriceBtn').disabled = true;
         const activeIcon = iconUrl || getFastIconUrl(sym);
-        $('priceStatus').innerHTML = '';
-        $('priceStatus').appendChild(createCoinVisual(sym, activeIcon));
-        const span = document.createElement('span');
-        span.textContent = I18N[currentLang].historySelected;
-        $('priceStatus').appendChild(span);
-        $('priceStatus').className = 'price-status info';
-
         const res = await fetchSpotPriceWithSource(sym);
-        $('fetchPriceBtn').classList.remove('loading');
-        $('fetchPriceBtn').disabled = false;
-
-        if (!res || !(res.price > 0)) {
-          $('tvErrorTitle').textContent = I18N[currentLang].notFoundTitle;
-          $('tvErrorDesc').textContent = I18N[currentLang].notFoundDesc;
-          $('tvErrorCard').classList.add('visible');
-          return;
-        }
-        const val = formatPrice(res.price);
-        const tgt = $('priceTarget').value;
+        $('fetchPriceBtn').classList.remove('loading'); $('fetchPriceBtn').disabled = false;
+        if (!res || !(res.price > 0)) { $('tvErrorCard').classList.add('visible'); return; }
+        $('tvErrorCard').classList.remove('visible');
+        const val = formatPrice(res.price), tgt = $('priceTarget').value;
         if (tgt === 'entry' || tgt === 'both') $('entryPrice').value = val;
         if (tgt === 'exit' || tgt === 'both') $('exitPrice').value = val;
         currentCoinIconUrl = activeIcon;
-        $('searchLiveIconSlot').innerHTML = '';
-        $('searchLiveIconSlot').appendChild(createCoinVisual(sym, currentCoinIconUrl));
-        $('priceStatus').innerHTML = '';
-        $('priceStatus').appendChild(createCoinVisual(sym, currentCoinIconUrl));
-        const s2 = document.createElement('span');
-        s2.textContent = `${sym}: $${val} (${res.source})`;
-        $('priceStatus').appendChild(s2);
-        $('priceStatus').className = 'price-status success';
-        addSearchHistory(sym, currentCoinIconUrl);
-        saveState();
-        calculatePnL(true);
+        $('searchLiveIconSlot').innerHTML = ''; $('searchLiveIconSlot').appendChild(createCoinVisual(sym, currentCoinIconUrl));
+        $('priceStatus').textContent = `${sym}: $${val} (${res.source})`; $('priceStatus').className = 'price-status success';
+        addSearchHistory(sym, currentCoinIconUrl); saveState(); calculatePnL();
       }
 
       function renderSearchHistory() {
-        const items = getSearchHistory();
-        $('searchHistoryList').innerHTML = '';
+        const items = getSearchHistory(); $('searchHistoryList').innerHTML = '';
         if (!items.length) { $('searchHistoryBox').classList.remove('visible'); return; }
         $('searchHistoryBox').classList.add('visible');
         items.forEach((item) => {
-          const chip = document.createElement('button');
-          chip.type = 'button'; chip.className = 'history-chip';
+          const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'history-chip';
           chip.appendChild(createCoinVisual(item.symbol, item.iconUrl));
-          const txt = document.createElement('span'); txt.textContent = item.symbol;
-          chip.appendChild(txt);
-          chip.addEventListener('click', () => {
-            $('pairName').value = item.symbol;
-            currentCoinIconUrl = item.iconUrl || getFastIconUrl(item.symbol);
-            $('searchLiveIconSlot').innerHTML = '';
-            $('searchLiveIconSlot').appendChild(createCoinVisual(item.symbol, currentCoinIconUrl));
-            fetchAndApplyCalculatorPrice(item.symbol, currentCoinIconUrl);
-          });
+          const txt = document.createElement('span'); txt.textContent = item.symbol; chip.appendChild(txt);
+          chip.addEventListener('click', () => { $('pairName').value = item.symbol; fetchAndApplyCalculatorPrice(item.symbol, item.iconUrl); });
           $('searchHistoryList').appendChild(chip);
         });
       }
 
-      $('fetchPriceBtn').addEventListener('click', () => {
-        const info = extractQueryToken($('pairName').value);
-        if (!info) return;
-        fetchAndApplyCalculatorPrice(info.symbol, currentCoinIconUrl);
+      $('pairName').addEventListener('input', () => {
+        clearTimeout(previewTimer); const reqId = ++previewReqId;
+        const sym = $('pairName').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
+        $('searchLiveIconSlot').innerHTML = '';
+        if (!sym) { currentCoinIconUrl = ''; return; }
+        currentCoinIconUrl = getFastIconUrl(sym);
+        $('searchLiveIconSlot').appendChild(createCoinVisual(sym, currentCoinIconUrl));
+        previewTimer = setTimeout(() => { if (reqId === previewReqId) calculatePnL(); }, 200);
+        saveState();
       });
+      $('fetchPriceBtn').addEventListener('click', () => { const sym = $('pairName').value.trim().toUpperCase().replace(/(USDT|USD)$/, ''); if (sym) fetchAndApplyCalculatorPrice(sym, currentCoinIconUrl); });
       $('tvErrorRetry').addEventListener('click', () => $('fetchPriceBtn').click());
-      $('pairName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('fetchPriceBtn').click(); } });
-      $('pairName').addEventListener('input', () => { scheduleLiveCoinPreview(); saveState(); });
+
+      function loadWorkerCfg() {
+        $('workerUrlInput').value = DEFAULT_WORKER_URL;
+        $('chatIdInput').value = DEFAULT_CHAT_ID;
+        try {
+          const cfg = JSON.parse(safeGet(WORKER_CFG_KEY) || '{}');
+          if (cfg.workerUrl) $('workerUrlInput').value = cfg.workerUrl;
+          if (cfg.chatId) $('chatIdInput').value = cfg.chatId;
+        } catch {}
+        try {
+          const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+          if (tgUser?.id) $('chatIdInput').value = String(tgUser.id);
+        } catch {}
+      }
+      function saveWorkerCfg() {
+        safeSet(WORKER_CFG_KEY, JSON.stringify({
+          workerUrl: $('workerUrlInput').value.trim() || DEFAULT_WORKER_URL,
+          chatId: $('chatIdInput').value.trim() || DEFAULT_CHAT_ID
+        }));
+      }
+      $('workerUrlInput').addEventListener('input', saveWorkerCfg);
+      $('chatIdInput').addEventListener('input', saveWorkerCfg);
+
+      async function syncAlertsToWorker() {
+        saveWorkerCfg();
+        const base = ($('workerUrlInput').value.trim() || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const chatId = $('chatIdInput').value.trim() || DEFAULT_CHAT_ID;
+        const st = $('workerSyncStatus');
+        try {
+          const r = await fetch(`${base}/sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chatId, alerts })
+          });
+          const d = await r.json();
+          if (d?.ok) { st.textContent = `همگام شد ✓ (${d.count} هشدار روی سرور ثبت شد)`; st.className = 'worker-sync-status ok'; }
+          else { st.textContent = 'خطا در همگام‌سازی'; st.className = 'worker-sync-status err'; }
+        } catch { st.textContent = 'اتصال به Worker برقرار نشد'; st.className = 'worker-sync-status err'; }
+      }
+
+      async function testWorkerMessage() {
+        saveWorkerCfg();
+        const base = ($('workerUrlInput').value.trim() || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const chatId = $('chatIdInput').value.trim() || DEFAULT_CHAT_ID;
+        const st = $('workerSyncStatus');
+        try {
+          const r = await fetch(`${base}/test?chatId=${encodeURIComponent(chatId)}`);
+          const d = await r.json();
+          if (d?.ok) { st.textContent = 'پیام تست به تلگرام فرستاده شد ✓'; st.className = 'worker-sync-status ok'; }
+          else { st.textContent = 'ارسال تست ناموفق بود'; st.className = 'worker-sync-status err'; }
+        } catch { st.textContent = 'اتصال به Worker برقرار نشد'; st.className = 'worker-sync-status err'; }
+      }
+
+      $('syncWorkerBtn').addEventListener('click', syncAlertsToWorker);
+      $('testWorkerBtn').addEventListener('click', testWorkerMessage);
 
       function loadAlerts() { try { alerts = JSON.parse(safeGet(ALERTS_KEY) || '[]'); } catch { alerts = []; } }
       function saveAlerts() { safeSet(ALERTS_KEY, JSON.stringify(alerts)); }
 
-      function setAlertCond(dir) {
-        alertSelectedDir = dir === 'lte' ? 'lte' : 'gte';
-        document.querySelectorAll('.alert-cond-btn').forEach((b) => b.classList.toggle('active', b.dataset.dir === alertSelectedDir));
-      }
-      document.querySelectorAll('.alert-cond-btn').forEach((b) => b.addEventListener('click', () => setAlertCond(b.dataset.dir)));
+      document.querySelectorAll('.alert-cond-btn').forEach((b) => b.addEventListener('click', () => {
+        alertSelectedDir = b.dataset.dir;
+        document.querySelectorAll('.alert-cond-btn').forEach((x) => x.classList.toggle('active', x.dataset.dir === alertSelectedDir));
+      }));
 
       async function lookupAlertCoinPrice() {
         const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
@@ -1634,132 +806,76 @@
           $('alertLivePrice').textContent = `$${formatPrice(res.price)}`;
           $('alertSourceBadge').textContent = res.source;
           $('alertBannerIcon').innerHTML = ''; $('alertBannerIcon').appendChild(createCoinVisual(sym, getFastIconUrl(sym)));
-          $('alertCoinIconSlot').innerHTML = ''; $('alertCoinIconSlot').appendChild(createCoinVisual(sym, getFastIconUrl(sym)));
           $('alertLiveBanner').classList.add('visible');
           if (!$('alertTarget').value.trim()) $('alertTarget').value = formatPrice(res.price);
         }
       }
-
       $('alertFetchBtn').addEventListener('click', lookupAlertCoinPrice);
-      $('alertSymbol').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lookupAlertCoinPrice(); } });
-      $('alertSymbol').addEventListener('input', () => {
-        const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
-        $('alertCoinIconSlot').innerHTML = '';
-        if (sym) $('alertCoinIconSlot').appendChild(createCoinVisual(sym, getFastIconUrl(sym)));
-      });
-
-      document.querySelectorAll('.quick-pct-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const pct = parseFloat(btn.dataset.pct);
-          if (!(alertLastLivePrice > 0)) await lookupAlertCoinPrice();
-          if (!(alertLastLivePrice > 0)) return;
-          $('alertTarget').value = formatPrice(alertLastLivePrice * (1 + pct / 100));
-          setAlertCond(pct >= 0 ? 'gte' : 'lte');
-        });
-      });
+      document.querySelectorAll('.quick-pct-btn').forEach((btn) => btn.addEventListener('click', async () => {
+        const pct = parseFloat(btn.dataset.pct);
+        if (!(alertLastLivePrice > 0)) await lookupAlertCoinPrice();
+        if (!(alertLastLivePrice > 0)) return;
+        $('alertTarget').value = formatPrice(alertLastLivePrice * (1 + pct / 100));
+        alertSelectedDir = pct >= 0 ? 'gte' : 'lte';
+        document.querySelectorAll('.alert-cond-btn').forEach((x) => x.classList.toggle('active', x.dataset.dir === alertSelectedDir));
+      }));
 
       function renderAlerts() {
-        const t = I18N[currentLang];
-        const list = $('alarmList');
-        list.innerHTML = '';
-        if (!alerts.length) { list.innerHTML = `<div class="empty-state-box">${t.emptyAlert}</div>`; return; }
+        const list = $('alarmList'); list.innerHTML = '';
+        if (!alerts.length) { list.innerHTML = '<div class="empty-state-box">هنوز هشداری ثبت نشده است.</div>'; return; }
         alerts.forEach((al) => {
           const row = document.createElement('div'); row.className = `alarm-item ${al.triggered ? 'triggered' : ''}`;
           const meta = document.createElement('div'); meta.className = 'alarm-meta';
           meta.appendChild(createCoinVisual(al.symbol, getFastIconUrl(al.symbol)));
-          const distHtml = al.lastPrice > 0
-            ? `<div class="alarm-live-info ${al.triggered ? 'text-profit' : ''}">Live: $${formatPrice(al.lastPrice)} (${formatSigned(((al.target - al.lastPrice) / al.lastPrice) * 100, 2)}%)</div>`
-            : '';
-          const infoDiv = document.createElement('div');
-          infoDiv.innerHTML = `<div class="alarm-symbol">${al.symbol}/USDT</div><div class="alarm-cond">${al.dir === 'gte' ? '≥' : '≤'} $${formatPrice(al.target)} · <span class="${al.triggered ? 'text-profit' : ''}">${al.triggered ? t.triggeredBadge : t.activeBadge}</span></div>${distHtml}`;
-          meta.appendChild(infoDiv);
-
-          const actions = document.createElement('div'); actions.className = 'alarm-actions';
+          const info = document.createElement('div');
+          info.innerHTML = `<div class="alarm-symbol">${al.symbol}/USDT</div><div class="alarm-cond">${al.dir === 'gte' ? '≥' : '≤'} $${formatPrice(al.target)} · ${al.triggered ? 'رسید به هدف ✓' : 'در حال پایش'}</div>`;
+          meta.appendChild(info);
           const holdBtn = document.createElement('button'); holdBtn.type = 'button'; holdBtn.className = 'hold-delete-btn';
-          holdBtn.innerHTML = `<span class="hold-progress"></span><span class="hold-label">${t.holdDelete}</span>`;
-
+          holdBtn.innerHTML = '<span class="hold-progress"></span><span class="hold-label">نگه دارید برای حذف</span>';
           let holdTimer = null, startT = 0;
-          const startHold = () => {
-            startT = Date.now();
-            const prog = holdBtn.querySelector('.hold-progress');
+          holdBtn.addEventListener('pointerdown', () => {
+            startT = Date.now(); const prog = holdBtn.querySelector('.hold-progress');
             holdTimer = setInterval(() => {
               const pct = Math.min(100, ((Date.now() - startT) / 800) * 100);
               prog.style.width = `${pct}%`;
-              if (pct >= 100) { clearInterval(holdTimer); alerts = alerts.filter((x) => x.id !== al.id); saveAlerts(); renderAlerts(); }
+              if (pct >= 100) { clearInterval(holdTimer); alerts = alerts.filter((x) => x.id !== al.id); saveAlerts(); renderAlerts(); syncAlertsToWorker(); }
             }, 40);
-          };
-          const cancelHold = () => { clearInterval(holdTimer); holdBtn.querySelector('.hold-progress').style.width = '0%'; };
-          holdBtn.addEventListener('pointerdown', startHold);
-          ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => holdBtn.addEventListener(ev, cancelHold));
-
-          actions.appendChild(holdBtn); row.append(meta, actions); list.appendChild(row);
+          });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => holdBtn.addEventListener(ev, () => { clearInterval(holdTimer); holdBtn.querySelector('.hold-progress').style.width = '0%'; }));
+          row.append(meta, holdBtn); list.appendChild(row);
         });
       }
 
-      async function checkAllAlerts() {
-        if (!alerts.length) return;
-        let newlyTriggered = false;
-        const uniqueSyms = [...new Set(alerts.map((a) => a.symbol))];
-        const priceMap = {};
-        await Promise.all(uniqueSyms.map(async (sym) => {
-          const res = await fetchSpotPriceWithSource(sym);
-          if (res && res.price > 0) priceMap[sym] = res.price;
-        }));
-
-        alerts.forEach((al) => {
-          const p = priceMap[al.symbol]; if (!(p > 0)) return;
-          al.lastPrice = p;
-          const hit = (al.dir === 'gte' && p >= al.target) || (al.dir === 'lte' && p <= al.target);
-          if (hit && !al.triggered) {
-            al.triggered = true; newlyTriggered = true;
-            if (window.Notification && Notification.permission === 'granted') {
-              new Notification(`Price Alert: ${al.symbol}`, { body: `${al.symbol} reached $${formatPrice(p)}` });
-            }
-          }
-        });
-        saveAlerts(); renderAlerts();
-        if (newlyTriggered) { playBeep(); spawnParticles(window.innerWidth / 2, window.innerHeight / 3); }
-      }
-
-      function startAlertMonitor() {
-        if (alertMonitorTimer) clearInterval(alertMonitorTimer);
-        alertMonitorTimer = setInterval(() => { if (monitorEnabled && !document.hidden && alerts.length > 0) checkAllAlerts(); }, 15000);
-      }
-
-      $('toggleMonitorBtn').addEventListener('click', () => {
-        monitorEnabled = !monitorEnabled;
-        $('monitorDot').classList.toggle('paused', !monitorEnabled);
-        $('monitorStatusText').textContent = monitorEnabled ? I18N[currentLang].monitorActive : I18N[currentLang].monitorPaused;
-        $('toggleMonitorText').textContent = monitorEnabled ? I18N[currentLang].btnPause : I18N[currentLang].btnResume;
-      });
-      $('toggleNotifBtn').addEventListener('click', async () => { if (window.Notification) { await Notification.requestPermission(); updateNotifBtnLabel(); } });
       $('addAlertBtn').addEventListener('click', (e) => {
         const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
         const target = parseNum($('alertTarget').value);
         if (!sym || target <= 0) return;
         alerts.unshift({ id: Date.now(), symbol: sym, dir: alertSelectedDir, target, lastPrice: alertLastLivePrice || 0, triggered: false });
-        saveAlerts(); renderAlerts(); spawnParticles(e.clientX || 200, e.clientY || 300); checkAllAlerts();
+        saveAlerts(); renderAlerts(); spawnParticles(e.clientX || 200, e.clientY || 300); syncAlertsToWorker();
       });
+
       $('testBurstBtn').addEventListener('click', (e) => { playBeep(); spawnParticles(e.clientX || 240, e.clientY || 320); });
-      $('checkAlertsBtn').addEventListener('click', checkAllAlerts);
+      $('toggleNotifBtn').addEventListener('click', async () => { if (window.Notification) await Notification.requestPermission(); });
+      $('toggleMonitorBtn').addEventListener('click', () => { monitorEnabled = !monitorEnabled; $('monitorDot').classList.toggle('paused', !monitorEnabled); });
 
-      function mapTfToBybit(tf) { return tf === '1m' ? '1' : tf === '15m' ? '15' : tf === '1h' ? '60' : tf === '4h' ? '240' : 'D'; }
-      function mapTfToOkx(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1D'; }
-      function mapTfToBitget(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1Dutc'; }
-      function calcNetFlow(o, h, l, c, v) { const r = Math.max(h - l, Math.abs(c - o), o * 0.0001); return v * Math.max(-1, Math.min(1, (c - o) / r)) * 0.65; }
-
-      async function fetchMarketFlow(coin, tf) {
-        const sym = coin.sym, samples = [];
-        const res = await Promise.allSettled([
-          (async () => { const d = await fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}USDT&interval=${tf}&limit=1`, 4000); if (!d?.[0]) return null; const c = +d[0][4], q = +d[0][7], b = +d[0][10]; return c > 0 && q > 0 ? { source: 'Binance', price: c, netQuote: b - Math.max(0, q - b) } : null; })(),
-          (async () => { const d = await fetchJson(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${sym}USDT&interval=${mapTfToBybit(tf)}&limit=1`, 3800); const k = d?.result?.list?.[0]; return k && +k[4] > 0 && +k[6] > 0 ? { source: 'Bybit', price: +k[4], netQuote: calcNetFlow(+k[1], +k[2], +k[3], +k[4], +k[6]) } : null; })(),
-          (async () => { const d = await fetchJson(`https://api.bitget.com/api/v2/mix/market/candles?symbol=${sym}USDT&productType=USDT-FUTURES&granularity=${mapTfToBitget(tf)}&limit=1`, 3800); const k = d?.data?.[0]; return k && +k[4] > 0 && +k[6] > 0 ? { source: 'Bitget', price: +k[4], netQuote: calcNetFlow(+k[1], +k[2], +k[3], +k[4], +k[6]) } : null; })(),
-          (async () => { const d = await fetchJson(`https://www.okx.com/api/v5/market/candles?instId=${sym}-USDT-SWAP&bar=${mapTfToOkx(tf)}&limit=1`, 3800); const k = d?.data?.[0]; return k && +k[4] > 0 && +k[7] > 0 ? { source: 'OKX', price: +k[4], netQuote: calcNetFlow(+k[1], +k[2], +k[3], +k[4], +k[7]) } : null; })()
-        ]);
-        res.forEach((r) => r.status === 'fulfilled' && r.value && samples.push(r.value));
-        if (!samples.length) return null;
-        return { symbol: sym, price: samples.reduce((a, b) => a + b.price, 0) / samples.length, netQuote: samples.reduce((a, b) => a + b.netQuote, 0), sourcesUsed: samples.map((x) => x.source) };
+      async function checkAllAlerts() {
+        if (!alerts.length) return;
+        let hitAny = false;
+        for (const al of alerts) {
+          if (al.triggered) continue;
+          const res = await fetchSpotPriceWithSource(al.symbol);
+          if (!res || !(res.price > 0)) continue;
+          al.lastPrice = res.price;
+          if ((al.dir === 'gte' && res.price >= al.target) || (al.dir === 'lte' && res.price <= al.target)) {
+            al.triggered = true; hitAny = true;
+            if (window.Notification && Notification.permission === 'granted') new Notification(`Price Alert: ${al.symbol}`, { body: `$${formatPrice(res.price)}` });
+          }
+        }
+        saveAlerts(); renderAlerts();
+        if (hitAny) { playBeep(); spawnParticles(window.innerWidth / 2, window.innerHeight / 3); }
       }
+      $('checkAlertsBtn').addEventListener('click', checkAllAlerts);
+      setInterval(() => { if (monitorEnabled && !document.hidden && alerts.length > 0) checkAllAlerts(); }, 15000);
 
       function fmtCompact(n) {
         const a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '-' : '';
@@ -1768,157 +884,53 @@
         if (a >= 1e3) return `${s}${(a / 1e3).toFixed(0)}K`;
         return `${s}$${a.toFixed(0)}`;
       }
-
-      function drawConnectors(svg, row, items, mode) {
-        const defs = svg.querySelector('defs'); svg.innerHTML = ''; if (defs) svg.appendChild(defs);
-        const nodes = row.querySelectorAll('.flow-node-item');
-        if (!nodes.length || !items.length) return;
-        const rect = svg.getBoundingClientRect(), w = rect.width || 800, h = rect.height || 92;
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        const maxV = Math.max(1, ...items.map((x) => Math.abs(x.netQuote)));
-        nodes.forEach((node, i) => {
-          const item = items[i]; if (!item) return;
-          const nr = node.getBoundingClientRect(), cx = (nr.left - rect.left) + nr.width / 2;
-          const hx = Math.max(16, Math.min(w - 16, cx + (w / 2 - cx) * 0.11));
-          const sw = (2 + Math.pow(Math.abs(item.netQuote) / maxV, 0.65) * 8.5).toFixed(1);
-          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          p.setAttribute('d', mode === 'out'
-            ? `M ${cx.toFixed(1)} 2 C ${cx.toFixed(1)} ${(h * .42).toFixed(1)}, ${hx.toFixed(1)} ${(h * .58).toFixed(1)}, ${hx.toFixed(1)} ${(h - 9).toFixed(1)}`
-            : `M ${hx.toFixed(1)} 2 C ${hx.toFixed(1)} ${(h * .42).toFixed(1)}, ${cx.toFixed(1)} ${(h * .58).toFixed(1)}, ${cx.toFixed(1)} ${(h - 9).toFixed(1)}`);
-          p.setAttribute('fill', 'none'); p.setAttribute('stroke', mode === 'out' ? 'url(#outGrad)' : 'url(#inGrad)');
-          p.setAttribute('stroke-width', sw); p.setAttribute('stroke-linecap', 'round');
-          p.setAttribute('marker-end', mode === 'out' ? 'url(#arrowOut)' : 'url(#arrowIn)');
-          svg.appendChild(p);
-        });
-      }
-
-      function redrawAllConnectors() {
-        drawConnectors($('outflowSvg'), $('outflowNodesRow'), lastRenderedOutflows, 'out');
-        drawConnectors($('inflowSvg'), $('inflowNodesRow'), lastRenderedInflows, 'in');
-      }
-
-      function renderFlow(rows, tf, timeStr, sources) {
-        $('flowTfBadge').textContent = tf === '1d' ? '1D' : tf; $('flowUpdatedAt').textContent = timeStr; $('flowSourceStatus').textContent = sources.join(' + ');
-        const active = rows.filter((r) => Math.abs(r.netQuote) >= 5);
-        const out = active.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 9);
-        const inf = active.filter((r) => r.netQuote > 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 9);
-        lastRenderedOutflows = out; lastRenderedInflows = inf;
-        const outSum = out.reduce((s, x) => s + Math.abs(x.netQuote), 0), inSum = inf.reduce((s, x) => s + Math.abs(x.netQuote), 0);
-        $('hubOutSum').textContent = `OUT -${fmtCompact(outSum).replace('-', '')}`; $('hubInSum').textContent = `IN +${fmtCompact(inSum).replace('+', '')}`; $('hubNetSum').textContent = `NET ${fmtCompact(inSum - outSum)}`;
-
-        const buildNode = (item, isOut) => {
-          const el = document.createElement('div'); el.className = 'flow-node-item';
-          const box = document.createElement('div'); box.className = 'flow-node-icon-box'; box.appendChild(createCoinVisual(item.symbol, getFastIconUrl(item.symbol)));
-          const sym = document.createElement('div'); sym.className = 'flow-node-sym'; sym.textContent = item.symbol;
-          const val = document.createElement('div'); val.className = `flow-node-val ${isOut ? 'out-val' : 'in-val'}`; val.textContent = fmtCompact(item.netQuote);
-          if (isOut) el.append(val, sym, box); else el.append(box, sym, val);
-          el.addEventListener('click', () => { $('pairName').value = item.symbol; switchTab('calculator'); fetchAndApplyCalculatorPrice(item.symbol, getFastIconUrl(item.symbol)); });
-          return el;
-        };
-        $('outflowNodesRow').innerHTML = ''; $('inflowNodesRow').innerHTML = '';
-        out.forEach((x) => $('outflowNodesRow').appendChild(buildNode(x, true))); inf.forEach((x) => $('inflowNodesRow').appendChild(buildNode(x, false)));
-        requestAnimationFrame(redrawAllConnectors);
-      }
-
-      async function loadFlowData(tf, force = false) {
-        const cache = JSON.parse(safeGet(FLOW_CACHE_KEY) || '{}');
-        if (!force && cache[tf]?.rows?.length && Date.now() - cache[tf].savedAt < 25000) { renderFlow(cache[tf].rows, tf, cache[tf].timeStr, cache[tf].sources || []); return; }
+      async function loadFlowData(tf) {
         $('flowSpinner').style.display = 'inline-block';
-        const rows = (await Promise.all(FLOW_COINS.map((c) => fetchMarketFlow(c, tf)))).filter(Boolean);
+        const rows = (await Promise.all(FLOW_COINS.map(async (c) => {
+          const d = await fetchJson(`https://data-api.binance.vision/api/v3/klines?symbol=${c.sym}USDT&interval=${tf}&limit=1`, 4000);
+          if (!d?.[0]) return null;
+          const q = +d[0][7], b = +d[0][10];
+          return { symbol: c.sym, netQuote: b - Math.max(0, q - b) };
+        }))).filter(Boolean);
         $('flowSpinner').style.display = 'none';
-        if (!rows.length) return;
-        const sources = [...new Set(rows.flatMap((r) => r.sourcesUsed || []))];
-        const timeStr = new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        cache[tf] = { rows, sources, savedAt: Date.now(), timeStr }; safeSet(FLOW_CACHE_KEY, JSON.stringify(cache));
-        renderFlow(rows, tf, timeStr, sources);
+        const out = rows.filter((r) => r.netQuote < 0).sort((a, b) => a.netQuote - b.netQuote).slice(0, 9);
+        const inf = rows.filter((r) => r.netQuote > 0).sort((a, b) => b.netQuote - a.netQuote).slice(0, 9);
+        $('hubOutSum').textContent = `OUT -${fmtCompact(out.reduce((s, x) => s + Math.abs(x.netQuote), 0)).replace('-', '')}`;
+        $('hubInSum').textContent = `IN +${fmtCompact(inf.reduce((s, x) => s + Math.abs(x.netQuote), 0)).replace('+', '')}`;
+        $('outflowNodesRow').innerHTML = ''; $('inflowNodesRow').innerHTML = '';
+        out.forEach((x) => { const d = document.createElement('div'); d.className = 'flow-node-item'; d.innerHTML = `<div class="flow-node-val out-val">${fmtCompact(x.netQuote)}</div><div class="flow-node-sym">${x.symbol}</div>`; $('outflowNodesRow').appendChild(d); });
+        inf.forEach((x) => { const d = document.createElement('div'); d.className = 'flow-node-item'; d.innerHTML = `<div class="flow-node-sym">${x.symbol}</div><div class="flow-node-val in-val">${fmtCompact(x.netQuote)}</div>`; $('inflowNodesRow').appendChild(d); });
+        $('flowUpdatedAt').textContent = new Date().toLocaleTimeString('fa-IR');
       }
-
-      function startAutoRefresh(tf) {
-        if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-        $('autoSyncLabel').textContent = I18N[currentLang].tfAuto[tf] || I18N[currentLang].tfAuto['4h'];
-        autoRefreshTimer = setInterval(() => { if (currentActiveTab === 'flows' && !document.hidden) loadFlowData(currentFlowTf, true); }, TF_REFRESH_MS[tf] || 60000);
-      }
-
-      const scrollBox = $('flowScrollBox');
-      scrollBox.addEventListener('scroll', () => {
-        const maxS = scrollBox.scrollWidth - scrollBox.clientWidth; if (maxS <= 0) return;
-        if (scrollBox.scrollLeft < -12) scrollBox.style.transform = 'translateX(8px)';
-        else if (scrollBox.scrollLeft > maxS + 12) scrollBox.style.transform = 'translateX(-8px)';
-        else scrollBox.style.transform = '';
-      }, { passive: true });
-
-      document.querySelectorAll('.tf-btn').forEach((b) => b.addEventListener('click', () => {
-        currentFlowTf = b.dataset.tf;
-        document.querySelectorAll('.tf-btn').forEach((x) => x.classList.toggle('active', x.dataset.tf === currentFlowTf));
-        startAutoRefresh(currentFlowTf); loadFlowData(currentFlowTf, false);
-      }));
-      $('refreshFlowBtn').addEventListener('click', () => loadFlowData(currentFlowTf, true));
+      document.querySelectorAll('.tf-btn').forEach((b) => b.addEventListener('click', () => { currentFlowTf = b.dataset.tf; document.querySelectorAll('.tf-btn').forEach((x) => x.classList.toggle('active', x.dataset.tf === currentFlowTf)); loadFlowData(currentFlowTf); }));
+      $('refreshFlowBtn').addEventListener('click', () => loadFlowData(currentFlowTf));
 
       function saveState() {
-        safeSet(STORAGE_KEY, JSON.stringify({
-          side: currentSide, pairName: $('pairName').value, priceTarget: $('priceTarget').value,
-          entryPrice: $('entryPrice').value, exitPrice: $('exitPrice').value, margin: $('margin').value,
-          leverage: $('leverage').value, feePercent: $('feePercent').value, coinIconUrl: currentCoinIconUrl
-        }));
-        $('saveIndicator').classList.add('visible');
-        setTimeout(() => $('saveIndicator').classList.remove('visible'), 1100);
+        safeSet(STORAGE_KEY, JSON.stringify({ side: currentSide, pairName: $('pairName').value, priceTarget: $('priceTarget').value, entryPrice: $('entryPrice').value, exitPrice: $('exitPrice').value, margin: $('margin').value, leverage: $('leverage').value, feePercent: $('feePercent').value, coinIconUrl: currentCoinIconUrl }));
+        $('saveIndicator').classList.add('visible'); setTimeout(() => $('saveIndicator').classList.remove('visible'), 1100);
       }
-
       function loadState() {
         try {
           const s = JSON.parse(safeGet(STORAGE_KEY) || '{}');
-          currentSide = s.side === 'short' ? 'short' : 'long';
-          $('sideSwitch').setAttribute('data-side', currentSide);
+          currentSide = s.side === 'short' ? 'short' : 'long'; $('sideSwitch').setAttribute('data-side', currentSide);
           document.querySelectorAll('.side-btn').forEach((b) => b.classList.toggle('active', b.dataset.value === currentSide));
           ['pairName', 'entryPrice', 'exitPrice', 'margin', 'leverage', 'feePercent'].forEach((id) => { if (s[id]) $(id).value = s[id]; });
           if (s.priceTarget) $('priceTarget').value = s.priceTarget;
           currentCoinIconUrl = s.coinIconUrl || '';
-          if ($('pairName').value.trim()) {
-            const info = extractQueryToken($('pairName').value);
-            if (info) {
-              $('searchLiveIconSlot').innerHTML = '';
-              $('searchLiveIconSlot').appendChild(createCoinVisual(info.symbol, currentCoinIconUrl || getFastIconUrl(info.symbol)));
-            }
-          }
         } catch {}
       }
+      document.querySelectorAll('.side-btn').forEach((b) => b.addEventListener('click', () => { currentSide = b.dataset.value; $('sideSwitch').setAttribute('data-side', currentSide); document.querySelectorAll('.side-btn').forEach((x) => x.classList.toggle('active', x.dataset.value === currentSide)); saveState(); calculatePnL(); }));
+      document.querySelectorAll('.num-input').forEach((inp) => inp.addEventListener('input', () => { inp.value = normalizeDecimalString(inp.value); saveState(); calculatePnL(); }));
+      $('resetBtn').addEventListener('click', () => { ['pairName', 'entryPrice', 'exitPrice', 'margin', 'leverage', 'feePercent'].forEach((id) => $(id).value = ''); calculatePnL(); });
+      $('installGuideBtn').addEventListener('click', () => { $('installGuide').textContent = 'از منوی مرورگر گزینه Install app یا Add to Home Screen را بزنید.'; $('installGuide').classList.toggle('open'); });
+      $('stepperToggle').addEventListener('click', () => document.body.classList.toggle('show-steppers'));
 
-      document.querySelectorAll('.side-btn').forEach((b) => b.addEventListener('click', () => {
-        currentSide = b.dataset.value; $('sideSwitch').setAttribute('data-side', currentSide);
-        document.querySelectorAll('.side-btn').forEach((x) => x.classList.toggle('active', x.dataset.value === currentSide));
-        saveState(); calculatePnL(true);
-      }));
-      document.querySelectorAll('.num-input').forEach((inp) => inp.addEventListener('input', () => {
-        const c = normalizeDecimalString(inp.value); if (inp.value !== c) inp.value = c;
-        saveState(); calculatePnL(true);
-      }));
-      $('installGuideBtn').addEventListener('click', () => $('installGuide').classList.toggle('open'));
-      $('stepperToggle').addEventListener('click', () => {
-        const v = !document.body.classList.contains('show-steppers');
-        document.body.classList.toggle('show-steppers', v); safeSet(STEPPER_KEY, v ? '1' : '0');
-      });
-      document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => {
-        const inp = $(b.dataset.target); if (!inp) return;
-        const next = Math.max(0, +(parseNum(inp.value) + parseFloat(b.dataset.step)).toFixed(6));
-        inp.value = next ? String(next) : ''; saveState(); calculatePnL(true);
-      }));
-      $('resetBtn').addEventListener('click', () => {
-        ['pairName', 'entryPrice', 'exitPrice', 'margin', 'leverage', 'feePercent'].forEach((id) => $(id).value = '');
-        currentCoinIconUrl = ''; $('searchLiveIconSlot').innerHTML = ''; $('priceStatus').innerHTML = '';
-        $('tvErrorCard').classList.remove('visible'); safeRemove(STORAGE_KEY); calculatePnL(true);
-      });
-
-      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
       const savedTheme = safeGet(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
-      if (safeGet(STEPPER_KEY) === '1') document.body.classList.add('show-steppers');
-      loadState(); renderSearchHistory(); loadAlerts(); applyLanguage(safeGet(LANG_KEY) || 'fa'); startAlertMonitor();
+      loadState(); renderSearchHistory(); loadAlerts(); loadWorkerCfg(); renderAlerts(); calculatePnL();
 
-      // هماهنگی اختیاری با مینی‌اپ تلگرام (بدون اثر منفی روی باز شدن مستقیم سایت)
       try {
-        if (window.Telegram && window.Telegram.WebApp) {
-          const tg = window.Telegram.WebApp;
-          tg.ready();
-          tg.expand();
+        if (window.Telegram?.WebApp) {
+          const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
           if (tg.colorScheme === 'dark' || tg.colorScheme === 'light') setTheme(tg.colorScheme);
         }
       } catch {}
