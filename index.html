@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trading Calculator — ماشین‌حساب، جریان و هشدار</title>
+  <title>Trading Calculator — ماشین‌حساب، جریان، هشدار و چارت</title>
   <link rel="manifest" href="./manifest.json" />
   <meta id="themeColorMeta" name="theme-color" content="#c5f432" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-page: #f5f5f7;
@@ -578,7 +579,6 @@
     }
     .install-guide.open { display: block; }
 
-    /* تب جریان */
     .flow-controls-bar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       margin-bottom: 12px; background: var(--bg-subtle); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--border-color);
@@ -646,7 +646,6 @@
     .hub-in { color: var(--flow-in-color); }
     .hub-net { color: var(--flow-net-color); }
 
-    /* تب سوم: هشدار حرفه‌ای */
     .alert-builder-box {
       background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 18px; padding: 16px; margin-bottom: 16px;
     }
@@ -715,12 +714,12 @@
 
     .bottom-dock-wrap { position: fixed; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 16px; z-index: 90; pointer-events: none; }
     .bottom-dock {
-      pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
-      width: 100%; max-width: 460px; background: var(--bg-card); border: 1.5px solid var(--border-color);
+      pointer-events: auto; position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+      width: 100%; max-width: 520px; background: var(--bg-card); border: 1.5px solid var(--border-color);
       border-radius: 20px; padding: 6px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); backdrop-filter: blur(12px);
     }
     .dock-thumb {
-      position: absolute; top: 6px; bottom: 6px; right: 6px; width: calc((100% - 12px) / 3);
+      position: absolute; top: 6px; bottom: 6px; right: 6px; width: calc((100% - 12px) / 4);
       border-radius: 15px; background: var(--accent); box-shadow: 0 4px 14px rgba(197, 244, 50, 0.32);
       transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1); z-index: 1;
     }
@@ -732,9 +731,11 @@
 
     .dock-tab-btn {
       position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 10px; border-radius: 15px; border: none; background: transparent;
+      padding: 10px 8px; border-radius: 15px; border: none; background: transparent;
       color: var(--text-muted); font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer;
+      text-decoration: none; white-space: nowrap;
     }
+    .dock-tab-btn:hover { color: var(--text-main); }
     .dock-tab-btn.active { color: var(--accent-text); }
 
     @media (max-width: 640px) {
@@ -749,6 +750,7 @@
       .flow-diagram-canvas { min-width: 680px; padding: 14px 10px; border-radius: 18px; }
       .flow-svg-wrap, .flow-svg-wrap svg { height: 74px; }
       .alert-search-row { grid-template-columns: 1fr; }
+      .dock-tab-btn { font-size: 0.78rem; padding: 10px 4px; }
     }
   </style>
 </head>
@@ -1120,7 +1122,7 @@
     </footer>
   </div>
 
-  <!-- نوار تب ۳تایی پایین صفحه -->
+  <!-- نوار تب ۴تایی پایین صفحه -->
   <div class="bottom-dock-wrap">
     <nav class="bottom-dock" id="bottomDock" data-active-tab="calculator">
       <div class="dock-thumb"></div>
@@ -1133,6 +1135,9 @@
       <button type="button" class="dock-tab-btn" data-tab="alerts">
         <span id="dockAlerts">هشدار</span>
       </button>
+      <a href="./chart.html" class="dock-tab-btn">
+        <span id="dockChart">چارت</span>
+      </a>
     </nav>
   </div>
 
@@ -1171,7 +1176,7 @@
           btnPause: 'توقف', btnResume: 'شروع', emptyAlert: 'هنوز هشداری ثبت نشده است. کوین را جستجو کن، قیمت لحظه‌ای را بگیر و قیمت هدف را مشخص کن.',
           holdDelete: 'نگه دارید برای حذف', triggeredBadge: 'رسید به هدف ✓', activeBadge: 'در حال پایش',
           alertDisclaimer: 'هشدارها بدون محدودیت ذخیره می‌شوند و مرکز بررسی لحظه‌ای هر ۱۵ ثانیه قیمت‌ها را چک می‌کند. برای حذف هر هشدار، دکمه قرمز را حدود ۰.۸ ثانیه نگه دارید.',
-          footerCredit: 'طراح و برنامه‌نویس:', dockCalc: 'ماشین حساب', dockFlows: 'جریان', dockAlerts: 'هشدار',
+          footerCredit: 'طراح و برنامه‌نویس:', dockCalc: 'ماشین حساب', dockFlows: 'جریان', dockAlerts: 'هشدار', dockChart: 'چارت',
           validEntry: 'قیمت ورود معتبر است', validExit: 'قیمت خروج معتبر است', invalidNum: 'عدد معتبر وارد کنید',
           installGuide: '<strong>نصب روی گوشی:</strong> از منوی مرورگر گزینه <strong>Install app</strong> یا <strong>Add to Home Screen</strong> را بزنید.',
           tfAuto: { '1m': 'خودکار: هر ۱ دقیقه', '15m': 'خودکار: هر ۱۵ دقیقه', '1h': 'خودکار: هر ۱ ساعت', '4h': 'خودکار: هر ۴ ساعت', '1d': 'خودکار: هر ۱ روز' },
@@ -1201,7 +1206,7 @@
           btnPause: 'Pause', btnResume: 'Resume', emptyAlert: 'No alerts yet. Search a coin, fetch its live price, and set your target.',
           holdDelete: 'Hold to delete', triggeredBadge: 'Triggered ✓', activeBadge: 'Monitoring',
           alertDisclaimer: 'Unlimited alerts monitored every 15s while open. Hold the red button ~0.8s to delete an alert.',
-          footerCredit: 'Designed & built by:', dockCalc: 'Calculator', dockFlows: 'Flows', dockAlerts: 'Alert',
+          footerCredit: 'Designed & built by:', dockCalc: 'Calculator', dockFlows: 'Flows', dockAlerts: 'Alert', dockChart: 'Chart',
           validEntry: 'Valid entry price', validExit: 'Valid exit price', invalidNum: 'Enter a valid number',
           installGuide: '<strong>Install on mobile:</strong> Open browser menu and tap <strong>Install app</strong> or <strong>Add to Home Screen</strong>.',
           tfAuto: { '1m': 'Auto: every 1m', '15m': 'Auto: every 15m', '1h': 'Auto: every 1h', '4h': 'Auto: every 4h', '1d': 'Auto: every 1D' },
@@ -1322,7 +1327,7 @@
           ['alertFetchText', 'alertFetch'], ['alertLiveLabel', 'alertLiveLabel'], ['lblAlertDir', 'lblAlertDir'],
           ['condGteBtn', 'condGte'], ['condLteBtn', 'condLte'], ['lblAlertTarget', 'lblAlertTarget'],
           ['addAlertText', 'addAlert'], ['testBurstText', 'testBurst'], ['alertDisclaimer', 'alertDisclaimer'],
-          ['footerCredit', 'footerCredit'], ['dockCalc', 'dockCalc'], ['dockFlows', 'dockFlows'], ['dockAlerts', 'dockAlerts']
+          ['footerCredit', 'footerCredit'], ['dockCalc', 'dockCalc'], ['dockFlows', 'dockFlows'], ['dockAlerts', 'dockAlerts'], ['dockChart', 'dockChart']
         ];
         ids.forEach(([id, key]) => { if ($(id)) $(id).textContent = t[key]; });
         $('installGuide').innerHTML = t.installGuide;
@@ -1357,12 +1362,12 @@
       $('themeToggle').addEventListener('click', (e) => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', e));
 
       function switchTab(tabName) {
-        if (tabName === currentActiveTab) return;
+        if (!tabName || tabName === currentActiveTab) return;
         const order = ['calculator', 'flows', 'alerts'];
         const dirClass = order.indexOf(tabName) > order.indexOf(currentActiveTab) ? 'anim-from-left' : 'anim-from-right';
         currentActiveTab = tabName;
         $('bottomDock').setAttribute('data-active-tab', tabName);
-        document.querySelectorAll('.dock-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.dock-tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
 
         ['calculator', 'flows', 'alerts'].forEach((name) => {
           const sec = $('view-' + name);
@@ -1375,7 +1380,7 @@
           else requestAnimationFrame(redrawAllConnectors);
         }
       }
-      document.querySelectorAll('.dock-tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.dock-tab-btn[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
       function normalizeDecimalString(str) {
         if (!str) return '';
@@ -1494,7 +1499,6 @@
         return cp > 0 ? { price: cp, source: 'CoinGecko' } : null;
       }
 
-      // پیش‌نمایش زنده نماد کنار فیلد جستجو هنگام تایپ
       function extractQueryToken(raw) {
         const cleaned = raw.trim().replace(/[^a-zA-Z0-9-]/g, '');
         if (!cleaned) return null;
@@ -1530,7 +1534,6 @@
         }, 320);
       }
 
-      // تاریخچه جستجو
       function getSearchHistory() {
         try { const arr = JSON.parse(safeGet(HISTORY_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, MAX_HISTORY) : []; }
         catch { return []; }
@@ -1614,7 +1617,6 @@
       $('pairName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('fetchPriceBtn').click(); } });
       $('pairName').addEventListener('input', () => { scheduleLiveCoinPreview(); saveState(); });
 
-      // مرکز هشدار حرفه‌ای
       function loadAlerts() { try { alerts = JSON.parse(safeGet(ALERTS_KEY) || '[]'); } catch { alerts = []; } }
       function saveAlerts() { safeSet(ALERTS_KEY, JSON.stringify(alerts)); }
 
@@ -1744,7 +1746,6 @@
       $('testBurstBtn').addEventListener('click', (e) => { playBeep(); spawnParticles(e.clientX || 240, e.clientY || 320); });
       $('checkAlertsBtn').addEventListener('click', checkAllAlerts);
 
-      // جریان کل بازار
       function mapTfToBybit(tf) { return tf === '1m' ? '1' : tf === '15m' ? '15' : tf === '1h' ? '60' : tf === '4h' ? '240' : 'D'; }
       function mapTfToOkx(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1D'; }
       function mapTfToBitget(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1Dutc'; }
@@ -1914,6 +1915,16 @@
       const savedTheme = safeGet(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
       if (safeGet(STEPPER_KEY) === '1') document.body.classList.add('show-steppers');
       loadState(); renderSearchHistory(); loadAlerts(); applyLanguage(safeGet(LANG_KEY) || 'fa'); startAlertMonitor();
+
+      // هماهنگی اختیاری با مینی‌اپ تلگرام (بدون اثر منفی روی باز شدن مستقیم سایت)
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          const tg = window.Telegram.WebApp;
+          tg.ready();
+          tg.expand();
+          if (tg.colorScheme === 'dark' || tg.colorScheme === 'light') setTheme(tg.colorScheme);
+        }
+      } catch {}
     })();
   </script>
 </body>
