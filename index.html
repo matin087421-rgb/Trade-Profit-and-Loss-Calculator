@@ -8,12 +8,13 @@
   <meta id="themeColorMeta" name="theme-color" content="#c5f432" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png?v=2" />
+  <link rel="icon" type="image/png" href="./icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-page: #f5f5f7;
@@ -89,6 +90,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select { touch-action: manipulation; }
 
     ::view-transition-old(root),
     ::view-transition-new(root) {
@@ -114,6 +116,7 @@
       padding: 24px 16px 112px;
       transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .container {
@@ -128,7 +131,7 @@
     }
 
     .view-section { display: none; }
-    .view-section.active { display: block; }
+    .view-section.active { display: block; will-change: transform, opacity; }
     .view-section.anim-from-left { animation: tabSlideLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .view-section.anim-from-right { animation: tabSlideRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
@@ -222,7 +225,7 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: var(--shadow-sm);
-      transition: all 0.22s ease;
+      transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
       user-select: none;
     }
 
@@ -244,6 +247,7 @@
       border-radius: 24px;
       padding: 26px;
       box-shadow: var(--shadow-card);
+      contain: layout style;
       transition: background-color var(--transition-speed) ease,
                   border-color var(--transition-speed) ease,
                   box-shadow var(--transition-speed) ease;
@@ -388,7 +392,7 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(197, 244, 50, 0.26);
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, background-color 0.2s ease;
     }
 
     .fetch-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
@@ -462,7 +466,7 @@
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
     }
     .history-chip:hover {
       border-color: var(--border-focus);
@@ -519,6 +523,7 @@
       position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px);
       border-radius: 11px; background: var(--bg-card); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
       transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1); z-index: 1;
+      will-change: transform;
     }
     .side-switch[data-side="short"] .side-thumb { transform: translateX(-100%); }
 
@@ -567,7 +572,7 @@
       border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 16px;
       font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 6px 18px rgba(197, 244, 50, 0.26); transition: all 0.22s ease;
+      box-shadow: 0 6px 18px rgba(197, 244, 50, 0.26); transition: transform 0.22s ease, background-color 0.22s ease;
     }
     .reset-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
@@ -599,11 +604,14 @@
 
     .flow-stage-scroll {
       width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px;
+      overscroll-behavior-x: contain;
+      will-change: transform;
       transition: transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
     .flow-diagram-canvas {
       min-width: 780px; background: var(--flow-canvas-bg); border: 1.5px solid var(--flow-canvas-border);
       border-radius: 22px; padding: 20px 14px; position: relative; color: var(--text-main); box-shadow: var(--flow-canvas-shadow);
+      contain: layout style;
     }
 
     .skeleton-row { display: flex; justify-content: space-around; gap: 10px; padding: 8px 0; }
@@ -646,7 +654,54 @@
     .hub-in { color: var(--flow-in-color); }
     .hub-net { color: var(--flow-net-color); }
 
-    /* تب سوم: هشدار حرفه‌ای */
+    /* تب سوم: هشدار حرفه‌ای + یادداشت کم‌رنگ سایت + همگام‌سازی خودکار تلگرام */
+    .alert-site-notice {
+      font-size: 0.75rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      opacity: 0.78;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
+    }
+    .alert-site-notice a {
+      color: var(--text-main);
+      font-weight: 700;
+      text-decoration: none;
+      direction: ltr;
+      display: inline-block;
+    }
+    .alert-site-notice a:hover { text-decoration: underline; }
+
+    .tg-sync-card {
+      background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    .tg-sync-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .tg-sync-badge {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--text-main);
+    }
+    .tg-sync-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); flex-shrink: 0;
+    }
+    .tg-sync-dot.connected { background: var(--profit); animation: pulseDot 1.8s infinite; }
+    .tg-sync-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tg-sync-manual {
+      display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);
+    }
+    .tg-sync-manual.open { display: block; }
+    .tg-manual-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .tg-manual-row input { flex: 1; min-width: 150px; padding: 9px 12px; font-size: 0.86rem; }
+    .tg-sync-feedback {
+      margin-top: 6px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); min-height: 16px;
+    }
+    .tg-sync-feedback.ok { color: var(--profit); }
+    .tg-sync-feedback.err { color: var(--loss); }
+
     .alert-builder-box {
       background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 18px; padding: 16px; margin-bottom: 16px;
     }
@@ -700,13 +755,17 @@
       background: var(--loss-bg); color: var(--loss); border-radius: 10px; padding: 6px 11px;
       font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; user-select: none;
     }
-    .hold-progress { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: rgba(220, 38, 38, 0.32); pointer-events: none; transition: width 0.05s linear; }
+    .hold-progress {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 100%;
+      background: rgba(220, 38, 38, 0.32); pointer-events: none;
+      transform-origin: left center; transform: scaleX(0); will-change: transform;
+    }
     .hold-label { position: relative; z-index: 1; }
 
     .empty-state-box { text-align: center; padding: 28px 16px; border-radius: 18px; background: var(--bg-subtle); border: 1px dashed var(--border-color); color: var(--text-muted); font-size: 0.84rem; }
 
     .particle-burst { position: fixed; inset: 0; pointer-events: none; z-index: 140; }
-    .particle-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: particleFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .particle-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; will-change: transform, opacity; animation: particleFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes particleFly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
 
     .disclaimer { margin-top: 14px; font-size: 0.76rem; line-height: 1.7; color: var(--text-muted); text-align: justify; }
@@ -723,6 +782,7 @@
       position: absolute; top: 6px; bottom: 6px; right: 6px; width: calc((100% - 12px) / 3);
       border-radius: 15px; background: var(--accent); box-shadow: 0 4px 14px rgba(197, 244, 50, 0.32);
       transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1); z-index: 1;
+      will-change: transform;
     }
     .bottom-dock[data-active-tab="flows"] .dock-thumb { transform: translateX(-100%); }
     .bottom-dock[data-active-tab="alerts"] .dock-thumb { transform: translateX(-200%); }
@@ -1043,6 +1103,37 @@
           </div>
         </div>
 
+        <!-- نوشته کم‌رنگ مخصوص تب هشدار -->
+        <p class="alert-site-notice" id="alertSiteNotice">
+          اگر از سایت استفاده می‌کنید، برای استفاده از تب هشدار و دریافت اعلان‌های قیمت به ربات تلگرام <a href="https://t.me/MatinTradeHelper_bot" target="_blank" rel="noopener noreferrer">@MatinTradeHelper_bot</a> مراجعه کنید.
+        </p>
+
+        <!-- کارت اتصال خودکار و چندکاربره به ربات تلگرام (بدون هیچ اطلاعات محرمانه) -->
+        <div class="tg-sync-card" id="tgSyncCard">
+          <div class="tg-sync-row">
+            <span class="tg-sync-badge">
+              <span class="tg-sync-dot" id="tgSyncDot"></span>
+              <span id="tgSyncTitle">هشدار تلگرام (همگام‌سازی خودکار)</span>
+            </span>
+            <div class="tg-sync-actions">
+              <button type="button" class="pill-btn" style="padding:5px 10px; font-size:0.74rem;" id="tgTestBtn">
+                <span id="tgTestText">تست پیام تلگرام</span>
+              </button>
+              <button type="button" class="pill-btn" style="padding:5px 10px; font-size:0.74rem;" id="tgManualToggleBtn">
+                <span id="tgManualToggleText">تنظیم Chat ID</span>
+              </button>
+            </div>
+          </div>
+          <div class="tg-sync-manual" id="tgManualBox">
+            <div class="tg-manual-row">
+              <input type="text" inputmode="numeric" id="tgChatIdInput" placeholder="Telegram Chat ID" autocomplete="off" />
+              <button type="button" class="fetch-btn" id="tgSaveSyncBtn"><span id="tgSaveSyncText">ذخیره و همگام‌سازی</span></button>
+            </div>
+            <p class="helper-text" id="tgManualHint">اگر از داخل ربات تلگرام باز کنید خودکار متصل می‌شود؛ در مرورگر عدد Chat ID خود را وارد کنید.</p>
+          </div>
+          <div class="tg-sync-feedback" id="tgSyncFeedback"></div>
+        </div>
+
         <div class="alert-builder-box">
           <label for="alertSymbol" id="lblAlertCoin">جستجوی نماد کوین (مثلاً BTC، SOL، TON)</label>
           <div class="alert-search-row">
@@ -1138,9 +1229,11 @@
 
   <script>
     (function () {
+      const WORKER_API_URL = 'https://matin-trade-alerts.matin087421.workers.dev';
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
       const ALERTS_KEY = 'pnl_calc_alerts_v2';
+      const TG_CHAT_KEY = 'pnl_calc_tg_chat_v1';
       const FLOW_CACHE_KEY = 'pnl_calc_flow_v6_cache';
       const THEME_KEY = 'pnl_calc_theme_v1';
       const LANG_KEY = 'pnl_calc_lang_v1';
@@ -1164,6 +1257,7 @@
           swipeHint: '← برای دیدن همه کوین‌ها نمودار را به چپ و راست بکشید →',
           flowDisclaimer: 'حجم نمایش‌داده‌شده مجموع جریان خالص خرید/فروش از بازارهای فیوچرز و اسپات صرافی‌های عمومی است.',
           alertTitle: 'مرکز هشدار قیمت کوین‌ها', checkAlerts: 'بررسی الان', notifEnable: 'فعال‌سازی اعلان', notifOn: 'اعلان فعال است ✓',
+          alertSiteNotice: 'اگر از سایت استفاده می‌کنید، برای استفاده از تب هشدار و دریافت اعلان‌های قیمت به ربات تلگرام <a href="https://t.me/MatinTradeHelper_bot" target="_blank" rel="noopener noreferrer">@MatinTradeHelper_bot</a> مراجعه کنید.',
           lblAlertCoin: 'جستجوی نماد کوین (مثلاً BTC، SOL، TON)', alertFetch: 'دریافت قیمت', alertLiveLabel: 'قیمت لحظه‌ای:',
           lblAlertDir: 'چه زمانی به من اطلاع داده شود؟', condGte: 'وقتی بیشتر شد (≥)', condLte: 'وقتی کمتر شد (≤)',
           lblAlertTarget: 'قیمت هدف دلخواه یا انتخاب درصد از قیمت لحظه‌ای ($)', addAlert: 'ثبت هشدار قیمت', testBurst: 'تست صدا و اعلان',
@@ -1176,7 +1270,17 @@
           installGuide: '<strong>نصب روی گوشی:</strong> از منوی مرورگر گزینه <strong>Install app</strong> یا <strong>Add to Home Screen</strong> را بزنید.',
           tfAuto: { '1m': 'خودکار: هر ۱ دقیقه', '15m': 'خودکار: هر ۱۵ دقیقه', '1h': 'خودکار: هر ۱ ساعت', '4h': 'خودکار: هر ۴ ساعت', '1d': 'خودکار: هر ۱ روز' },
           historySelected: 'انتخاب شد — در حال دریافت قیمت لحظه‌ای...',
-          notFoundTitle: 'نماد یا کوین پیدا نشد', notFoundDesc: 'نماد را بررسی کن یا نام دقیق‌تری وارد کن.'
+          notFoundTitle: 'نماد یا کوین پیدا نشد', notFoundDesc: 'نماد را بررسی کن یا نام دقیق‌تری وارد کن.',
+          tgConnected: 'متصل به ربات تلگرام (همگام‌سازی خودکار)',
+          tgNotConnected: 'هشدار تلگرام (برای ارسال پیام، از ربات باز کنید یا Chat ID بدهید)',
+          tgTestBtn: 'تست پیام تلگرام', tgManualToggle: 'تنظیم Chat ID', tgSaveSync: 'ذخیره و همگام‌سازی',
+          tgManualHint: 'در مینی‌اپ تلگرام آیدی خودکار تشخیص داده می‌شود. در مرورگر عادی عدد Chat ID خود را وارد کنید و ربات را Start بزنید.',
+          tgNeedId: 'ابتدا اپ را داخل ربات تلگرام باز کنید یا Chat ID عددی خود را وارد کنید.',
+          tgSyncing: 'در حال همگام‌سازی هشدارها با ربات...',
+          tgSynced: 'هشدارها با ربات تلگرام همگام شدند ✓',
+          tgSyncErr: 'خطا در همگام‌سازی با سرور هشدار',
+          tgTestSent: 'پیام تست به تلگرام شما ارسال شد ✓',
+          tgTestErr: 'ارسال پیام ناموفق بود (مطمئن شوید ربات را Start زده‌اید)'
         },
         en: {
           dir: 'ltr', reusable: 'Reusable', install: 'Install App', steppers: '+/- Keys',
@@ -1194,6 +1298,7 @@
           swipeHint: '← Swipe horizontally to inspect all coins →',
           flowDisclaimer: 'Aggregated net buy/sell pressure across public futures and spot markets.',
           alertTitle: 'Price Alert Center', checkAlerts: 'Check Now', notifEnable: 'Enable Alerts', notifOn: 'Alerts On ✓',
+          alertSiteNotice: 'If you are using the website, please visit our Telegram bot <a href="https://t.me/MatinTradeHelper_bot" target="_blank" rel="noopener noreferrer">@MatinTradeHelper_bot</a> to use the alerts tab and receive price notifications.',
           lblAlertCoin: 'Search coin symbol (e.g. BTC, SOL, TON)', alertFetch: 'Get Price', alertLiveLabel: 'Live Price:',
           lblAlertDir: 'Notify me when price is:', condGte: 'Above or equal (≥)', condLte: 'Below or equal (≤)',
           lblAlertTarget: 'Target price or quick % from live price ($)', addAlert: 'Save Price Alert', testBurst: 'Test Sound & Alert',
@@ -1206,7 +1311,17 @@
           installGuide: '<strong>Install on mobile:</strong> Open browser menu and tap <strong>Install app</strong> or <strong>Add to Home Screen</strong>.',
           tfAuto: { '1m': 'Auto: every 1m', '15m': 'Auto: every 15m', '1h': 'Auto: every 1h', '4h': 'Auto: every 4h', '1d': 'Auto: every 1D' },
           historySelected: 'Selected — fetching live price...',
-          notFoundTitle: 'Coin or symbol not found', notFoundDesc: 'Check the symbol or enter a more specific name.'
+          notFoundTitle: 'Coin or symbol not found', notFoundDesc: 'Check the symbol or enter a more specific name.',
+          tgConnected: 'Telegram Bot Connected (Auto-Sync)',
+          tgNotConnected: 'Telegram Alerts (Open in Bot or set Chat ID)',
+          tgTestBtn: 'Test Telegram', tgManualToggle: 'Set Chat ID', tgSaveSync: 'Save & Sync',
+          tgManualHint: 'Auto-detected inside Telegram Mini App. In a browser, enter your numeric Chat ID and press Start on the bot.',
+          tgNeedId: 'Open via Telegram Bot or enter your numeric Chat ID first.',
+          tgSyncing: 'Syncing alerts with Telegram bot...',
+          tgSynced: 'Alerts synced with Telegram bot ✓',
+          tgSyncErr: 'Could not reach alert server',
+          tgTestSent: 'Test message sent to your Telegram ✓',
+          tgTestErr: 'Failed to send (make sure you started the bot)'
         }
       };
 
@@ -1234,6 +1349,7 @@
       let currentLang = 'fa';
       let currentSide = 'long';
       let currentCoinIconUrl = '';
+      let lastRenderedPairKey = '';
       let currentFlowTf = '4h';
       let currentActiveTab = 'calculator';
       let flowsLoadedOnce = false;
@@ -1247,6 +1363,10 @@
       let alerts = [];
       let previewTimer = null;
       let previewReqId = 0;
+      let saveDebounceTimer = null;
+      let saveIndicatorTimer = null;
+      let popAnimRaf = 0;
+      let resizeTimer = null;
 
       function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
       function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -1258,6 +1378,118 @@
         if (p >= 0.01) return String(+p.toFixed(6));
         return String(+p.toFixed(8));
       }
+
+      // ===== تشخیص خودکار و امن کاربر تلگرام (Multi-User) =====
+      function getActiveChatId() {
+        try {
+          const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+          if (tgUser?.id) return String(tgUser.id);
+        } catch {}
+        const manual = ($('tgChatIdInput')?.value || '').trim().replace(/[^0-9-]/g, '');
+        if (manual) return manual;
+        return (safeGet(TG_CHAT_KEY) || '').trim().replace(/[^0-9-]/g, '');
+      }
+
+      function getTelegramInitData() {
+        try { return window.Telegram?.WebApp?.initData || ''; } catch { return ''; }
+      }
+
+      function isInsideTelegramMiniApp() {
+        try { return Boolean(window.Telegram?.WebApp?.initDataUnsafe?.user?.id); } catch { return false; }
+      }
+
+      function updateTelegramSyncUI() {
+        const t = I18N[currentLang];
+        const chatId = getActiveChatId();
+        const inTg = isInsideTelegramMiniApp();
+        $('tgSyncDot').classList.toggle('connected', Boolean(chatId));
+        $('tgSyncTitle').textContent = chatId ? t.tgConnected : t.tgNotConnected;
+        $('tgTestText').textContent = t.tgTestBtn;
+        $('tgManualToggleText').textContent = t.tgManualToggle;
+        $('tgSaveSyncText').textContent = t.tgSaveSync;
+        $('tgManualHint').textContent = t.tgManualHint;
+        $('tgManualToggleBtn').style.display = inTg ? 'none' : 'inline-flex';
+        if (inTg) $('tgManualBox').classList.remove('open');
+      }
+
+      function setTgFeedback(msg, tone = '') {
+        const el = $('tgSyncFeedback');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = `tg-sync-feedback ${tone}`;
+      }
+
+      async function syncAlertsWithBot(silent = false) {
+        const t = I18N[currentLang];
+        const chatId = getActiveChatId();
+        if (!chatId) {
+          if (!silent) setTgFeedback(t.tgNeedId, 'err');
+          updateTelegramSyncUI();
+          return;
+        }
+        if (!isInsideTelegramMiniApp()) safeSet(TG_CHAT_KEY, chatId);
+        updateTelegramSyncUI();
+        if (!silent) setTgFeedback(t.tgSyncing, '');
+
+        const payloadAlerts = alerts.map((a) => ({
+          id: a.id,
+          symbol: a.symbol,
+          dir: a.dir,
+          target: Number(a.target),
+          triggered: Boolean(a.triggered)
+        }));
+
+        try {
+          const r = await fetch(`${WORKER_API_URL}/sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chatId,
+              initData: getTelegramInitData(),
+              alerts: payloadAlerts
+            })
+          });
+          const d = await r.json();
+          if (r.ok && d?.ok) {
+            setTgFeedback(`${t.tgSynced} (${d.count})`, 'ok');
+          } else if (!silent) {
+            setTgFeedback(t.tgSyncErr, 'err');
+          }
+        } catch {
+          if (!silent) setTgFeedback(t.tgSyncErr, 'err');
+        }
+      }
+
+      async function sendTestTelegramMessage() {
+        const t = I18N[currentLang];
+        const chatId = getActiveChatId();
+        if (!chatId) {
+          $('tgManualBox').classList.add('open');
+          setTgFeedback(t.tgNeedId, 'err');
+          return;
+        }
+        if (!isInsideTelegramMiniApp()) safeSet(TG_CHAT_KEY, chatId);
+        updateTelegramSyncUI();
+        setTgFeedback(t.tgSyncing, '');
+        try {
+          const r = await fetch(`${WORKER_API_URL}/test?chatId=${encodeURIComponent(chatId)}`);
+          const d = await r.json();
+          if (r.ok && d?.ok) setTgFeedback(t.tgTestSent, 'ok');
+          else setTgFeedback(t.tgTestErr, 'err');
+        } catch {
+          setTgFeedback(t.tgTestErr, 'err');
+        }
+      }
+
+      $('tgTestBtn').addEventListener('click', sendTestTelegramMessage);
+      $('tgManualToggleBtn').addEventListener('click', () => $('tgManualBox').classList.toggle('open'));
+      $('tgSaveSyncBtn').addEventListener('click', () => {
+        const cleanId = $('tgChatIdInput').value.trim().replace(/[^0-9-]/g, '');
+        $('tgChatIdInput').value = cleanId;
+        if (cleanId) safeSet(TG_CHAT_KEY, cleanId);
+        else safeRemove(TG_CHAT_KEY);
+        syncAlertsWithBot(false);
+      });
 
       function playBeep() {
         try {
@@ -1277,7 +1509,9 @@
 
       function spawnParticles(x, y) {
         const host = $('particleBurst');
+        const frag = document.createDocumentFragment();
         const colors = ['#c5f432', '#22c55e', '#818cf8', '#f59e0b'];
+        const dots = [];
         for (let i = 0; i < 14; i++) {
           const dot = document.createElement('span');
           dot.className = 'particle-dot';
@@ -1287,9 +1521,11 @@
           dot.style.background = colors[i % colors.length];
           dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
           dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-          host.appendChild(dot);
-          setTimeout(() => dot.remove(), 600);
+          frag.appendChild(dot);
+          dots.push(dot);
         }
+        host.appendChild(frag);
+        setTimeout(() => dots.forEach((d) => d.remove()), 600);
       }
 
       function updateNotifBtnLabel() {
@@ -1325,6 +1561,7 @@
           ['footerCredit', 'footerCredit'], ['dockCalc', 'dockCalc'], ['dockFlows', 'dockFlows'], ['dockAlerts', 'dockAlerts']
         ];
         ids.forEach(([id, key]) => { if ($(id)) $(id).textContent = t[key]; });
+        $('alertSiteNotice').innerHTML = t.alertSiteNotice;
         $('installGuide').innerHTML = t.installGuide;
         $('autoSyncLabel').textContent = t.tfAuto[currentFlowTf] || t.tfAuto['4h'];
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -1332,6 +1569,7 @@
         $('monitorStatusText').textContent = monitorEnabled ? t.monitorActive : t.monitorPaused;
         $('toggleMonitorText').textContent = monitorEnabled ? t.btnPause : t.btnResume;
         updateNotifBtnLabel();
+        updateTelegramSyncUI();
         calculatePnL(false);
         renderAlerts();
       }
@@ -1413,6 +1651,7 @@
         wrap.textContent = sym.slice(0, 2);
         const img = document.createElement('img');
         img.decoding = 'async';
+        img.loading = 'lazy';
         img.onload = () => img.classList.add('loaded');
         img.onerror = () => img.remove();
         img.src = iconUrl || getFastIconUrl(sym);
@@ -1435,8 +1674,13 @@
         const feeRate = Math.max(0, parseNum($('feePercent').value) / 100);
 
         $('resultPairTitle').textContent = pair ? `${t.resultTitle} ${pair}` : t.resultTitle;
-        $('resultCoinIconSlot').innerHTML = '';
-        if (pair) $('resultCoinIconSlot').appendChild(createCoinVisual(pair, currentCoinIconUrl));
+
+        const pairKey = `${pair}|${currentCoinIconUrl}`;
+        if (pairKey !== lastRenderedPairKey) {
+          lastRenderedPairKey = pairKey;
+          $('resultCoinIconSlot').innerHTML = '';
+          if (pair) $('resultCoinIconSlot').appendChild(createCoinVisual(pair, currentCoinIconUrl));
+        }
 
         const priceChg = (entry > 0 && exit > 0) ? ((exit - entry) / entry) * 100 : 0;
         const dirPct = currentSide === 'long' ? priceChg : -priceChg;
@@ -1468,7 +1712,10 @@
         $('finalMarginText').textContent = `${finalMargin.toFixed(2)} USD`;
 
         if (animate) {
-          $('netPnlPercent').classList.remove('pop-anim'); void $('netPnlPercent').offsetWidth; $('netPnlPercent').classList.add('pop-anim');
+          const el = $('netPnlPercent');
+          el.classList.remove('pop-anim');
+          cancelAnimationFrame(popAnimRaf);
+          popAnimRaf = requestAnimationFrame(() => el.classList.add('pop-anim'));
         }
         updateInputFeedback();
       }
@@ -1508,6 +1755,7 @@
         if (!info) {
           currentCoinIconUrl = '';
           $('searchLiveIconSlot').innerHTML = '';
+          calculatePnL(false);
           return;
         }
         const quickIcon = getFastIconUrl(info.symbol);
@@ -1577,7 +1825,7 @@
         $('priceStatus').appendChild(s2);
         $('priceStatus').className = 'price-status success';
         addSearchHistory(sym, currentCoinIconUrl);
-        saveState();
+        saveState(true);
         calculatePnL(true);
       }
 
@@ -1586,6 +1834,7 @@
         $('searchHistoryList').innerHTML = '';
         if (!items.length) { $('searchHistoryBox').classList.remove('visible'); return; }
         $('searchHistoryBox').classList.add('visible');
+        const frag = document.createDocumentFragment();
         items.forEach((item) => {
           const chip = document.createElement('button');
           chip.type = 'button'; chip.className = 'history-chip';
@@ -1599,8 +1848,9 @@
             $('searchLiveIconSlot').appendChild(createCoinVisual(item.symbol, currentCoinIconUrl));
             fetchAndApplyCalculatorPrice(item.symbol, currentCoinIconUrl);
           });
-          $('searchHistoryList').appendChild(chip);
+          frag.appendChild(chip);
         });
+        $('searchHistoryList').appendChild(frag);
       }
 
       $('fetchPriceBtn').addEventListener('click', () => {
@@ -1612,6 +1862,7 @@
       $('pairName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('fetchPriceBtn').click(); } });
       $('pairName').addEventListener('input', () => { scheduleLiveCoinPreview(); saveState(); });
 
+      // ===== مرکز هشدار حرفه‌ای =====
       function loadAlerts() { try { alerts = JSON.parse(safeGet(ALERTS_KEY) || '[]'); } catch { alerts = []; } }
       function saveAlerts() { safeSet(ALERTS_KEY, JSON.stringify(alerts)); }
 
@@ -1661,6 +1912,7 @@
         const list = $('alarmList');
         list.innerHTML = '';
         if (!alerts.length) { list.innerHTML = `<div class="empty-state-box">${t.emptyAlert}</div>`; return; }
+        const frag = document.createDocumentFragment();
         alerts.forEach((al) => {
           const row = document.createElement('div'); row.className = `alarm-item ${al.triggered ? 'triggered' : ''}`;
           const meta = document.createElement('div'); meta.className = 'alarm-meta';
@@ -1676,22 +1928,39 @@
           const holdBtn = document.createElement('button'); holdBtn.type = 'button'; holdBtn.className = 'hold-delete-btn';
           holdBtn.innerHTML = `<span class="hold-progress"></span><span class="hold-label">${t.holdDelete}</span>`;
 
-          let holdTimer = null, startT = 0;
-          const startHold = () => {
-            startT = Date.now();
-            const prog = holdBtn.querySelector('.hold-progress');
-            holdTimer = setInterval(() => {
-              const pct = Math.min(100, ((Date.now() - startT) / 800) * 100);
-              prog.style.width = `${pct}%`;
-              if (pct >= 100) { clearInterval(holdTimer); alerts = alerts.filter((x) => x.id !== al.id); saveAlerts(); renderAlerts(); }
-            }, 40);
+          let holdRaf = 0, startT = 0, holding = false;
+          const prog = holdBtn.querySelector('.hold-progress');
+          const tickHold = () => {
+            if (!holding) return;
+            const ratio = Math.min(1, (Date.now() - startT) / 800);
+            prog.style.transform = `scaleX(${ratio})`;
+            if (ratio >= 1) {
+              holding = false;
+              alerts = alerts.filter((x) => x.id !== al.id);
+              saveAlerts();
+              renderAlerts();
+              syncAlertsWithBot(true);
+              return;
+            }
+            holdRaf = requestAnimationFrame(tickHold);
           };
-          const cancelHold = () => { clearInterval(holdTimer); holdBtn.querySelector('.hold-progress').style.width = '0%'; };
+          const startHold = () => {
+            holding = true;
+            startT = Date.now();
+            cancelAnimationFrame(holdRaf);
+            holdRaf = requestAnimationFrame(tickHold);
+          };
+          const cancelHold = () => {
+            holding = false;
+            cancelAnimationFrame(holdRaf);
+            prog.style.transform = 'scaleX(0)';
+          };
           holdBtn.addEventListener('pointerdown', startHold);
           ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => holdBtn.addEventListener(ev, cancelHold));
 
-          actions.appendChild(holdBtn); row.append(meta, actions); list.appendChild(row);
+          actions.appendChild(holdBtn); row.append(meta, actions); frag.appendChild(row);
         });
+        list.appendChild(frag);
       }
 
       async function checkAllAlerts() {
@@ -1715,8 +1984,13 @@
             }
           }
         });
-        saveAlerts(); renderAlerts();
-        if (newlyTriggered) { playBeep(); spawnParticles(window.innerWidth / 2, window.innerHeight / 3); }
+        saveAlerts();
+        if (currentActiveTab === 'alerts' || newlyTriggered) renderAlerts();
+        if (newlyTriggered) {
+          playBeep();
+          spawnParticles(window.innerWidth / 2, window.innerHeight / 3);
+          syncAlertsWithBot(true);
+        }
       }
 
       function startAlertMonitor() {
@@ -1736,11 +2010,16 @@
         const target = parseNum($('alertTarget').value);
         if (!sym || target <= 0) return;
         alerts.unshift({ id: Date.now(), symbol: sym, dir: alertSelectedDir, target, lastPrice: alertLastLivePrice || 0, triggered: false });
-        saveAlerts(); renderAlerts(); spawnParticles(e.clientX || 200, e.clientY || 300); checkAllAlerts();
+        saveAlerts();
+        renderAlerts();
+        spawnParticles(e.clientX || 200, e.clientY || 300);
+        syncAlertsWithBot(false);
+        checkAllAlerts();
       });
       $('testBurstBtn').addEventListener('click', (e) => { playBeep(); spawnParticles(e.clientX || 240, e.clientY || 320); });
       $('checkAlertsBtn').addEventListener('click', checkAllAlerts);
 
+      // ===== جریان کل بازار (دسته‌بندی‌شده برای بدون‌لگ بودن در گوشی) =====
       function mapTfToBybit(tf) { return tf === '1m' ? '1' : tf === '15m' ? '15' : tf === '1h' ? '60' : tf === '4h' ? '240' : 'D'; }
       function mapTfToOkx(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1D'; }
       function mapTfToBitget(tf) { return tf === '1m' ? '1m' : tf === '15m' ? '15m' : tf === '1h' ? '1H' : tf === '4h' ? '4H' : '1Dutc'; }
@@ -1759,6 +2038,16 @@
         return { symbol: sym, price: samples.reduce((a, b) => a + b.price, 0) / samples.length, netQuote: samples.reduce((a, b) => a + b.netQuote, 0), sourcesUsed: samples.map((x) => x.source) };
       }
 
+      async function runInBatches(items, batchSize, worker) {
+        const results = [];
+        for (let i = 0; i < items.length; i += batchSize) {
+          const chunk = items.slice(i, i + batchSize);
+          const part = await Promise.all(chunk.map(worker));
+          results.push(...part);
+        }
+        return results;
+      }
+
       function fmtCompact(n) {
         const a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '-' : '';
         if (a >= 1e9) return `${s}${(a / 1e9).toFixed(2)}B`;
@@ -1768,15 +2057,28 @@
       }
 
       function drawConnectors(svg, row, items, mode) {
-        const defs = svg.querySelector('defs'); svg.innerHTML = ''; if (defs) svg.appendChild(defs);
+        const defs = svg.querySelector('defs');
         const nodes = row.querySelectorAll('.flow-node-item');
-        if (!nodes.length || !items.length) return;
-        const rect = svg.getBoundingClientRect(), w = rect.width || 800, h = rect.height || 92;
+        if (!nodes.length || !items.length) {
+          svg.innerHTML = '';
+          if (defs) svg.appendChild(defs);
+          return;
+        }
+        const rect = svg.getBoundingClientRect();
+        const w = rect.width || 800, h = rect.height || 92;
+        const centers = Array.from(nodes, (node) => {
+          const nr = node.getBoundingClientRect();
+          return (nr.left - rect.left) + nr.width / 2;
+        });
+
+        svg.innerHTML = '';
+        if (defs) svg.appendChild(defs);
         svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
         const maxV = Math.max(1, ...items.map((x) => Math.abs(x.netQuote)));
-        nodes.forEach((node, i) => {
+        const frag = document.createDocumentFragment();
+        centers.forEach((cx, i) => {
           const item = items[i]; if (!item) return;
-          const nr = node.getBoundingClientRect(), cx = (nr.left - rect.left) + nr.width / 2;
           const hx = Math.max(16, Math.min(w - 16, cx + (w / 2 - cx) * 0.11));
           const sw = (2 + Math.pow(Math.abs(item.netQuote) / maxV, 0.65) * 8.5).toFixed(1);
           const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -1786,14 +2088,21 @@
           p.setAttribute('fill', 'none'); p.setAttribute('stroke', mode === 'out' ? 'url(#outGrad)' : 'url(#inGrad)');
           p.setAttribute('stroke-width', sw); p.setAttribute('stroke-linecap', 'round');
           p.setAttribute('marker-end', mode === 'out' ? 'url(#arrowOut)' : 'url(#arrowIn)');
-          svg.appendChild(p);
+          frag.appendChild(p);
         });
+        svg.appendChild(frag);
       }
 
       function redrawAllConnectors() {
         drawConnectors($('outflowSvg'), $('outflowNodesRow'), lastRenderedOutflows, 'out');
         drawConnectors($('inflowSvg'), $('inflowNodesRow'), lastRenderedInflows, 'in');
       }
+
+      window.addEventListener('resize', () => {
+        if (currentActiveTab !== 'flows') return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => requestAnimationFrame(redrawAllConnectors), 120);
+      }, { passive: true });
 
       function renderFlow(rows, tf, timeStr, sources) {
         $('flowTfBadge').textContent = tf === '1d' ? '1D' : tf; $('flowUpdatedAt').textContent = timeStr; $('flowSourceStatus').textContent = sources.join(' + ');
@@ -1813,16 +2122,21 @@
           el.addEventListener('click', () => { $('pairName').value = item.symbol; switchTab('calculator'); fetchAndApplyCalculatorPrice(item.symbol, getFastIconUrl(item.symbol)); });
           return el;
         };
+        const outFrag = document.createDocumentFragment();
+        const inFrag = document.createDocumentFragment();
+        out.forEach((x) => outFrag.appendChild(buildNode(x, true)));
+        inf.forEach((x) => inFrag.appendChild(buildNode(x, false)));
         $('outflowNodesRow').innerHTML = ''; $('inflowNodesRow').innerHTML = '';
-        out.forEach((x) => $('outflowNodesRow').appendChild(buildNode(x, true))); inf.forEach((x) => $('inflowNodesRow').appendChild(buildNode(x, false)));
+        $('outflowNodesRow').appendChild(outFrag); $('inflowNodesRow').appendChild(inFrag);
         requestAnimationFrame(redrawAllConnectors);
       }
 
       async function loadFlowData(tf, force = false) {
-        const cache = JSON.parse(safeGet(FLOW_CACHE_KEY) || '{}');
+        let cache = {};
+        try { cache = JSON.parse(safeGet(FLOW_CACHE_KEY) || '{}'); } catch {}
         if (!force && cache[tf]?.rows?.length && Date.now() - cache[tf].savedAt < 25000) { renderFlow(cache[tf].rows, tf, cache[tf].timeStr, cache[tf].sources || []); return; }
         $('flowSpinner').style.display = 'inline-block';
-        const rows = (await Promise.all(FLOW_COINS.map((c) => fetchMarketFlow(c, tf)))).filter(Boolean);
+        const rows = (await runInBatches(FLOW_COINS, 5, (c) => fetchMarketFlow(c, tf))).filter(Boolean);
         $('flowSpinner').style.display = 'none';
         if (!rows.length) return;
         const sources = [...new Set(rows.flatMap((r) => r.sourcesUsed || []))];
@@ -1838,11 +2152,18 @@
       }
 
       const scrollBox = $('flowScrollBox');
+      let scrollTicking = false;
       scrollBox.addEventListener('scroll', () => {
-        const maxS = scrollBox.scrollWidth - scrollBox.clientWidth; if (maxS <= 0) return;
-        if (scrollBox.scrollLeft < -12) scrollBox.style.transform = 'translateX(8px)';
-        else if (scrollBox.scrollLeft > maxS + 12) scrollBox.style.transform = 'translateX(-8px)';
-        else scrollBox.style.transform = '';
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          const maxS = scrollBox.scrollWidth - scrollBox.clientWidth;
+          if (maxS <= 0) return;
+          if (scrollBox.scrollLeft < -12) scrollBox.style.transform = 'translateX(8px)';
+          else if (scrollBox.scrollLeft > maxS + 12) scrollBox.style.transform = 'translateX(-8px)';
+          else if (scrollBox.style.transform) scrollBox.style.transform = '';
+        });
       }, { passive: true });
 
       document.querySelectorAll('.tf-btn').forEach((b) => b.addEventListener('click', () => {
@@ -1852,14 +2173,21 @@
       }));
       $('refreshFlowBtn').addEventListener('click', () => loadFlowData(currentFlowTf, true));
 
-      function saveState() {
+      function commitSaveState() {
         safeSet(STORAGE_KEY, JSON.stringify({
           side: currentSide, pairName: $('pairName').value, priceTarget: $('priceTarget').value,
           entryPrice: $('entryPrice').value, exitPrice: $('exitPrice').value, margin: $('margin').value,
           leverage: $('leverage').value, feePercent: $('feePercent').value, coinIconUrl: currentCoinIconUrl
         }));
         $('saveIndicator').classList.add('visible');
-        setTimeout(() => $('saveIndicator').classList.remove('visible'), 1100);
+        clearTimeout(saveIndicatorTimer);
+        saveIndicatorTimer = setTimeout(() => $('saveIndicator').classList.remove('visible'), 1100);
+      }
+
+      function saveState(immediate = false) {
+        clearTimeout(saveDebounceTimer);
+        if (immediate) commitSaveState();
+        else saveDebounceTimer = setTimeout(commitSaveState, 220);
       }
 
       function loadState() {
@@ -1884,11 +2212,11 @@
       document.querySelectorAll('.side-btn').forEach((b) => b.addEventListener('click', () => {
         currentSide = b.dataset.value; $('sideSwitch').setAttribute('data-side', currentSide);
         document.querySelectorAll('.side-btn').forEach((x) => x.classList.toggle('active', x.dataset.value === currentSide));
-        saveState(); calculatePnL(true);
+        saveState(true); calculatePnL(true);
       }));
       document.querySelectorAll('.num-input').forEach((inp) => inp.addEventListener('input', () => {
         const c = normalizeDecimalString(inp.value); if (inp.value !== c) inp.value = c;
-        saveState(); calculatePnL(true);
+        saveState(false); calculatePnL(true);
       }));
       $('installGuideBtn').addEventListener('click', () => $('installGuide').classList.toggle('open'));
       $('stepperToggle').addEventListener('click', () => {
@@ -1898,21 +2226,35 @@
       document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => {
         const inp = $(b.dataset.target); if (!inp) return;
         const next = Math.max(0, +(parseNum(inp.value) + parseFloat(b.dataset.step)).toFixed(6));
-        inp.value = next ? String(next) : ''; saveState(); calculatePnL(true);
+        inp.value = next ? String(next) : ''; saveState(true); calculatePnL(true);
       }));
       $('resetBtn').addEventListener('click', () => {
         ['pairName', 'entryPrice', 'exitPrice', 'margin', 'leverage', 'feePercent'].forEach((id) => $(id).value = '');
-        currentCoinIconUrl = ''; $('searchLiveIconSlot').innerHTML = ''; $('priceStatus').innerHTML = '';
+        currentCoinIconUrl = ''; lastRenderedPairKey = ''; $('searchLiveIconSlot').innerHTML = ''; $('priceStatus').innerHTML = '';
         $('tvErrorCard').classList.remove('visible'); safeRemove(STORAGE_KEY); calculatePnL(true);
       });
+
+      // راه‌اندازی مینی‌اپ تلگرام (برای همه کاربران)
+      try {
+        if (window.Telegram?.WebApp) {
+          const tg = window.Telegram.WebApp;
+          tg.ready();
+          tg.expand();
+          if (!safeGet(THEME_KEY) && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) {
+            setTheme(tg.colorScheme);
+          }
+        }
+      } catch {}
+
+      const storedChat = safeGet(TG_CHAT_KEY);
+      if (storedChat && !isInsideTelegramMiniApp()) $('tgChatIdInput').value = storedChat;
 
       if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
       const savedTheme = safeGet(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
       if (safeGet(STEPPER_KEY) === '1') document.body.classList.add('show-steppers');
       loadState(); renderSearchHistory(); loadAlerts(); applyLanguage(safeGet(LANG_KEY) || 'fa'); startAlertMonitor();
+      if (getActiveChatId() && alerts.length > 0) syncAlertsWithBot(true);
     })();
   </script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./alerts-worker.js"></script>
 </body>
 </html>
