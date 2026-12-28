@@ -227,6 +227,7 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
       user-select: none;
+      text-decoration: none;
     }
 
     .pill-btn:hover { transform: translateY(-1px); border-color: var(--text-main); }
@@ -583,6 +584,32 @@
     }
     .install-guide.open { display: block; }
 
+    .install-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translate(-50%, 16px) scale(0.96);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      z-index: 160;
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      will-change: transform, opacity;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .install-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
     /* تب جریان */
     .flow-controls-bar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
@@ -654,7 +681,7 @@
     .hub-in { color: var(--flow-in-color); }
     .hub-net { color: var(--flow-net-color); }
 
-    /* تب سوم: هشدار حرفه‌ای + یادداشت کم‌رنگ سایت + همگام‌سازی خودکار تلگرام */
+    /* تب سوم: هشدار حرفه‌ای + یادداشت کم‌رنگ سایت + پنل اختصاصی تلگرام */
     .alert-site-notice {
       font-size: 0.75rem;
       line-height: 1.7;
@@ -690,12 +717,6 @@
     }
     .tg-sync-dot.connected { background: var(--profit); animation: pulseDot 1.8s infinite; }
     .tg-sync-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tg-sync-manual {
-      display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);
-    }
-    .tg-sync-manual.open { display: block; }
-    .tg-manual-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .tg-manual-row input { flex: 1; min-width: 150px; padding: 9px 12px; font-size: 0.86rem; }
     .tg-sync-feedback {
       margin-top: 6px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); min-height: 16px;
     }
@@ -814,6 +835,7 @@
 </head>
 <body>
   <div class="particle-burst" id="particleBurst"></div>
+  <div class="install-toast" id="installToast" role="status" aria-live="polite"></div>
 
   <div class="container">
     <div class="top-bar">
@@ -1108,28 +1130,21 @@
           اگر از سایت استفاده می‌کنید، برای استفاده از تب هشدار و دریافت اعلان‌های قیمت به ربات تلگرام <a href="https://t.me/MatinTradeHelper_bot" target="_blank" rel="noopener noreferrer">@MatinTradeHelper_bot</a> مراجعه کنید.
         </p>
 
-        <!-- کارت اتصال خودکار و چندکاربره به ربات تلگرام (بدون هیچ اطلاعات محرمانه) -->
+        <!-- کارت وضعیت پنل اختصاصی کاربر در تلگرام (کاملاً جدا برای هر اکانت) -->
         <div class="tg-sync-card" id="tgSyncCard">
           <div class="tg-sync-row">
             <span class="tg-sync-badge">
               <span class="tg-sync-dot" id="tgSyncDot"></span>
-              <span id="tgSyncTitle">هشدار تلگرام (همگام‌سازی خودکار)</span>
+              <span id="tgSyncTitle">پنل اختصاصی هشدار تلگرام</span>
             </span>
             <div class="tg-sync-actions">
-              <button type="button" class="pill-btn" style="padding:5px 10px; font-size:0.74rem;" id="tgTestBtn">
+              <button type="button" class="pill-btn" style="padding:5px 10px; font-size:0.74rem; display:none;" id="tgTestBtn">
                 <span id="tgTestText">تست پیام تلگرام</span>
               </button>
-              <button type="button" class="pill-btn" style="padding:5px 10px; font-size:0.74rem;" id="tgManualToggleBtn">
-                <span id="tgManualToggleText">تنظیم Chat ID</span>
-              </button>
+              <a class="pill-btn" style="padding:5px 10px; font-size:0.74rem; display:none;" id="tgOpenBotLink" href="https://t.me/MatinTradeHelper_bot" target="_blank" rel="noopener noreferrer">
+                <span id="tgOpenBotText">ورود به ربات تلگرام</span>
+              </a>
             </div>
-          </div>
-          <div class="tg-sync-manual" id="tgManualBox">
-            <div class="tg-manual-row">
-              <input type="text" inputmode="numeric" id="tgChatIdInput" placeholder="Telegram Chat ID" autocomplete="off" />
-              <button type="button" class="fetch-btn" id="tgSaveSyncBtn"><span id="tgSaveSyncText">ذخیره و همگام‌سازی</span></button>
-            </div>
-            <p class="helper-text" id="tgManualHint">اگر از داخل ربات تلگرام باز کنید خودکار متصل می‌شود؛ در مرورگر عدد Chat ID خود را وارد کنید.</p>
           </div>
           <div class="tg-sync-feedback" id="tgSyncFeedback"></div>
         </div>
@@ -1232,8 +1247,7 @@
       const WORKER_API_URL = 'https://matin-trade-alerts.matin087421.workers.dev';
       const STORAGE_KEY = 'pnl_calc_github_v2';
       const HISTORY_KEY = 'pnl_calc_search_history_v1';
-      const ALERTS_KEY = 'pnl_calc_alerts_v2';
-      const TG_CHAT_KEY = 'pnl_calc_tg_chat_v1';
+      const ALERTS_KEY_PREFIX = 'pnl_calc_alerts_v3_';
       const FLOW_CACHE_KEY = 'pnl_calc_flow_v6_cache';
       const THEME_KEY = 'pnl_calc_theme_v1';
       const LANG_KEY = 'pnl_calc_lang_v1';
@@ -1242,7 +1256,7 @@
 
       const I18N = {
         fa: {
-          dir: 'rtl', reusable: 'قابل استفاده مجدد', install: 'نصب روی گوشی', steppers: 'دکمه‌های +/-',
+          dir: 'rtl', reusable: 'قابل استفاده مجدد', install: 'نصب روی گوشی', installedBtn: 'نصب شد ✓', steppers: 'دکمه‌های +/-',
           dark: 'دارک مود', light: 'لایت مود', calcTitle: 'ماشین‌حساب سود و زیان معامله', saved: 'ذخیره شد ✓',
           pairLabel: 'نام یا نماد کوین (انگلیسی)', optEntry: 'در قیمت ورود', optExit: 'در قیمت خروج', optBoth: 'در هر دو (ورود و خروج)',
           fetchPrice: 'دریافت قیمت لحظه‌ای', historyLabel: 'آخرین جستجوها:', sideLabel: 'جهت معامله',
@@ -1268,22 +1282,28 @@
           footerCredit: 'طراح و برنامه‌نویس:', dockCalc: 'ماشین حساب', dockFlows: 'جریان', dockAlerts: 'هشدار',
           validEntry: 'قیمت ورود معتبر است', validExit: 'قیمت خروج معتبر است', invalidNum: 'عدد معتبر وارد کنید',
           installGuide: '<strong>نصب روی گوشی:</strong> از منوی مرورگر گزینه <strong>Install app</strong> یا <strong>Add to Home Screen</strong> را بزنید.',
+          installGuideIOS: '<strong>نصب روی آیفون (Safari):</strong> پایین صفحه روی دکمه <strong>Share</strong> (مربع با فلش رو به بالا) بزنید و بعد <strong>Add to Home Screen</strong> را انتخاب کنید.',
+          installGuideTG: '<strong>نصب از داخل تلگرام:</strong> منوی سه‌نقطه بالای صفحه را بزنید و <strong>Add to Home Screen</strong> را انتخاب کنید؛ یا سایت را در Chrome/Safari باز کنید و دکمه نصب را بزنید.',
+          installSuccessToast: 'اپ با موفقیت به صفحه اصلی اضافه شد ✓',
+          installCancelToast: 'نصب لغو شد؛ هر زمان خواستی دوباره بزن.',
+          installAlreadyToast: 'اپ از قبل روی صفحه اصلی نصب است ✓',
           tfAuto: { '1m': 'خودکار: هر ۱ دقیقه', '15m': 'خودکار: هر ۱۵ دقیقه', '1h': 'خودکار: هر ۱ ساعت', '4h': 'خودکار: هر ۴ ساعت', '1d': 'خودکار: هر ۱ روز' },
           historySelected: 'انتخاب شد — در حال دریافت قیمت لحظه‌ای...',
           notFoundTitle: 'نماد یا کوین پیدا نشد', notFoundDesc: 'نماد را بررسی کن یا نام دقیق‌تری وارد کن.',
-          tgConnected: 'متصل به ربات تلگرام (همگام‌سازی خودکار)',
-          tgNotConnected: 'هشدار تلگرام (برای ارسال پیام، از ربات باز کنید یا Chat ID بدهید)',
-          tgTestBtn: 'تست پیام تلگرام', tgManualToggle: 'تنظیم Chat ID', tgSaveSync: 'ذخیره و همگام‌سازی',
-          tgManualHint: 'در مینی‌اپ تلگرام آیدی خودکار تشخیص داده می‌شود. در مرورگر عادی عدد Chat ID خود را وارد کنید و ربات را Start بزنید.',
-          tgNeedId: 'ابتدا اپ را داخل ربات تلگرام باز کنید یا Chat ID عددی خود را وارد کنید.',
-          tgSyncing: 'در حال همگام‌سازی هشدارها با ربات...',
-          tgSynced: 'هشدارها با ربات تلگرام همگام شدند ✓',
-          tgSyncErr: 'خطا در همگام‌سازی با سرور هشدار',
-          tgTestSent: 'پیام تست به تلگرام شما ارسال شد ✓',
+          tgPrivatePanel: 'پنل اختصاصی', tgConnectedTag: 'متصل به تلگرام ✓',
+          tgBrowserMode: 'حالت مرورگر (برای هشدار تلگرامی از ربات باز کنید)',
+          tgTestBtn: 'تست پیام تلگرام', tgOpenBot: 'ورود به ربات تلگرام',
+          tgLoading: 'در حال بارگذاری پنل اختصاصی شما...',
+          tgLoaded: 'پنل اختصاصی شما بارگذاری شد ✓',
+          tgSyncing: 'در حال ذخیره در پنل اختصاصی شما...',
+          tgSynced: 'در پنل اختصاصی شما ذخیره شد ✓',
+          tgSyncErr: 'خطا در ارتباط با سرور هشدار',
+          tgTokenMissing: 'تنظیمات BOT_TOKEN در سرور کلودفلر انجام نشده است',
+          tgTestSent: 'پیام تست فقط به اکانت تلگرام شما ارسال شد ✓',
           tgTestErr: 'ارسال پیام ناموفق بود (مطمئن شوید ربات را Start زده‌اید)'
         },
         en: {
-          dir: 'ltr', reusable: 'Reusable', install: 'Install App', steppers: '+/- Keys',
+          dir: 'ltr', reusable: 'Reusable', install: 'Install App', installedBtn: 'Installed ✓', steppers: '+/- Keys',
           dark: 'Dark Mode', light: 'Light Mode', calcTitle: 'Trade Profit & Loss Calculator', saved: 'Saved ✓',
           pairLabel: 'Coin Name or Symbol', optEntry: 'Set Entry Price', optExit: 'Set Exit Price', optBoth: 'Set Both (Entry & Exit)',
           fetchPrice: 'Fetch Live Price', historyLabel: 'Recent:', sideLabel: 'Position Side',
@@ -1309,18 +1329,24 @@
           footerCredit: 'Designed & built by:', dockCalc: 'Calculator', dockFlows: 'Flows', dockAlerts: 'Alert',
           validEntry: 'Valid entry price', validExit: 'Valid exit price', invalidNum: 'Enter a valid number',
           installGuide: '<strong>Install on mobile:</strong> Open browser menu and tap <strong>Install app</strong> or <strong>Add to Home Screen</strong>.',
+          installGuideIOS: '<strong>Install on iPhone (Safari):</strong> Tap the <strong>Share</strong> icon at the bottom, then choose <strong>Add to Home Screen</strong>.',
+          installGuideTG: '<strong>Install from Telegram:</strong> Tap the 3-dot menu at the top and choose <strong>Add to Home Screen</strong>, or open the site in Chrome/Safari and tap Install.',
+          installSuccessToast: 'App added to your home screen ✓',
+          installCancelToast: 'Install canceled. Tap again anytime.',
+          installAlreadyToast: 'App is already installed on your home screen ✓',
           tfAuto: { '1m': 'Auto: every 1m', '15m': 'Auto: every 15m', '1h': 'Auto: every 1h', '4h': 'Auto: every 4h', '1d': 'Auto: every 1D' },
           historySelected: 'Selected — fetching live price...',
           notFoundTitle: 'Coin or symbol not found', notFoundDesc: 'Check the symbol or enter a more specific name.',
-          tgConnected: 'Telegram Bot Connected (Auto-Sync)',
-          tgNotConnected: 'Telegram Alerts (Open in Bot or set Chat ID)',
-          tgTestBtn: 'Test Telegram', tgManualToggle: 'Set Chat ID', tgSaveSync: 'Save & Sync',
-          tgManualHint: 'Auto-detected inside Telegram Mini App. In a browser, enter your numeric Chat ID and press Start on the bot.',
-          tgNeedId: 'Open via Telegram Bot or enter your numeric Chat ID first.',
-          tgSyncing: 'Syncing alerts with Telegram bot...',
-          tgSynced: 'Alerts synced with Telegram bot ✓',
+          tgPrivatePanel: 'Private Panel', tgConnectedTag: 'Telegram Connected ✓',
+          tgBrowserMode: 'Browser Mode (Open via Telegram Bot for alerts)',
+          tgTestBtn: 'Test Telegram', tgOpenBot: 'Open Telegram Bot',
+          tgLoading: 'Loading your private panel...',
+          tgLoaded: 'Your private panel is synced ✓',
+          tgSyncing: 'Saving to your private panel...',
+          tgSynced: 'Saved to your private panel ✓',
           tgSyncErr: 'Could not reach alert server',
-          tgTestSent: 'Test message sent to your Telegram ✓',
+          tgTokenMissing: 'BOT_TOKEN secret is missing on Cloudflare Worker',
+          tgTestSent: 'Test message sent only to your Telegram ✓',
           tgTestErr: 'Failed to send (make sure you started the bot)'
         }
       };
@@ -1345,6 +1371,12 @@
       const COIN_COLOR_MAP = Object.fromEntries(FLOW_COINS.map((c) => [c.sym, c.color]));
       const TF_REFRESH_MS = { '1m': 60000, '15m': 900000, '1h': 3600000, '4h': 14400000, '1d': 86400000 };
 
+      const isIOSDevice = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      const isStandalone = Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+
       const $ = (id) => document.getElementById(id);
       let currentLang = 'fa';
       let currentSide = 'long';
@@ -1367,6 +1399,10 @@
       let saveIndicatorTimer = null;
       let popAnimRaf = 0;
       let resizeTimer = null;
+      let deferredInstallPrompt = null;
+      let isAppInstalled = isStandalone;
+      let tgHomeScreenStatus = 'unknown';
+      let installToastTimer = null;
 
       function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
       function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -1379,37 +1415,114 @@
         return String(+p.toFixed(8));
       }
 
-      // ===== تشخیص خودکار و امن کاربر تلگرام (Multi-User) =====
-      function getActiveChatId() {
+      // ===== نصب یک‌کلیکی PWA / تلگرام روی صفحه اصلی =====
+      function showInstallToast(msg) {
+        const el = $('installToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(installToastTimer);
+        installToastTimer = setTimeout(() => el.classList.remove('visible'), 3600);
+      }
+
+      function getBestInstallGuide() {
+        const t = I18N[currentLang];
+        if (isTelegramAuthReady()) return t.installGuideTG;
+        if (isIOSDevice) return t.installGuideIOS;
+        return t.installGuide;
+      }
+
+      function updateInstallBtnUI() {
+        const t = I18N[currentLang];
+        const btn = $('installGuideBtn');
+        if (!btn) return;
+        if (isStandalone) {
+          btn.style.display = 'none';
+          return;
+        }
+        btn.style.display = 'inline-flex';
+        const done = isAppInstalled || tgHomeScreenStatus === 'added';
+        btn.classList.toggle('active-option', done);
+        $('installBtnText').textContent = done ? t.installedBtn : t.install;
+      }
+
+      function markAppInstalled() {
+        if (isAppInstalled && tgHomeScreenStatus === 'added') return;
+        isAppInstalled = true;
+        deferredInstallPrompt = null;
+        $('installGuide').classList.remove('open');
+        updateInstallBtnUI();
+        showInstallToast(I18N[currentLang].installSuccessToast);
+        playBeep();
+        spawnParticles(window.innerWidth / 2, Math.max(120, window.innerHeight - 100));
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallBtnUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        if (!isAppInstalled) markAppInstalled();
+      });
+
+      async function handleInstallClick() {
+        const t = I18N[currentLang];
+        if (isStandalone || isAppInstalled || tgHomeScreenStatus === 'added') {
+          showInstallToast(t.installAlreadyToast);
+          return;
+        }
+
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            if (choice && choice.outcome === 'accepted') {
+              markAppInstalled();
+            } else {
+              showInstallToast(t.installCancelToast);
+            }
+          } catch {
+            $('installGuide').innerHTML = getBestInstallGuide();
+            $('installGuide').classList.toggle('open');
+          }
+          return;
+        }
+
         try {
-          const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-          if (tgUser?.id) return String(tgUser.id);
+          const tg = window.Telegram?.WebApp;
+          if (isTelegramAuthReady() && tg && typeof tg.addToHomeScreen === 'function' && tgHomeScreenStatus !== 'unsupported') {
+            tg.addToHomeScreen();
+            return;
+          }
         } catch {}
-        const manual = ($('tgChatIdInput')?.value || '').trim().replace(/[^0-9-]/g, '');
-        if (manual) return manual;
-        return (safeGet(TG_CHAT_KEY) || '').trim().replace(/[^0-9-]/g, '');
+
+        $('installGuide').innerHTML = getBestInstallGuide();
+        $('installGuide').classList.toggle('open');
+      }
+
+      // ===== پنل اختصاصی و کاملاً جداگانه برای هر اکانت تلگرام =====
+      function getTelegramUser() {
+        try {
+          const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+          if (u && u.id) return { id: String(u.id), firstName: String(u.first_name || '') };
+        } catch {}
+        return null;
       }
 
       function getTelegramInitData() {
-        try { return window.Telegram?.WebApp?.initData || ''; } catch { return ''; }
+        try { return String(window.Telegram?.WebApp?.initData || ''); } catch { return ''; }
       }
 
-      function isInsideTelegramMiniApp() {
-        try { return Boolean(window.Telegram?.WebApp?.initDataUnsafe?.user?.id); } catch { return false; }
+      function isTelegramAuthReady() {
+        return Boolean(getTelegramUser() && getTelegramInitData());
       }
 
-      function updateTelegramSyncUI() {
-        const t = I18N[currentLang];
-        const chatId = getActiveChatId();
-        const inTg = isInsideTelegramMiniApp();
-        $('tgSyncDot').classList.toggle('connected', Boolean(chatId));
-        $('tgSyncTitle').textContent = chatId ? t.tgConnected : t.tgNotConnected;
-        $('tgTestText').textContent = t.tgTestBtn;
-        $('tgManualToggleText').textContent = t.tgManualToggle;
-        $('tgSaveSyncText').textContent = t.tgSaveSync;
-        $('tgManualHint').textContent = t.tgManualHint;
-        $('tgManualToggleBtn').style.display = inTg ? 'none' : 'inline-flex';
-        if (inTg) $('tgManualBox').classList.remove('open');
+      function getAlertsStorageKey() {
+        const u = getTelegramUser();
+        return u ? `${ALERTS_KEY_PREFIX}tg_${u.id}` : `${ALERTS_KEY_PREFIX}browser`;
       }
 
       function setTgFeedback(msg, tone = '') {
@@ -1419,16 +1532,63 @@
         el.className = `tg-sync-feedback ${tone}`;
       }
 
-      async function syncAlertsWithBot(silent = false) {
+      function updateTelegramSyncUI() {
         const t = I18N[currentLang];
-        const chatId = getActiveChatId();
-        if (!chatId) {
-          if (!silent) setTgFeedback(t.tgNeedId, 'err');
-          updateTelegramSyncUI();
-          return;
+        const u = getTelegramUser();
+        const ready = isTelegramAuthReady();
+        $('tgSyncDot').classList.toggle('connected', ready);
+        $('tgTestText').textContent = t.tgTestBtn;
+        $('tgOpenBotText').textContent = t.tgOpenBot;
+
+        if (ready && u) {
+          const label = u.firstName ? `${u.firstName}` : `#${u.id}`;
+          $('tgSyncTitle').textContent = `${t.tgPrivatePanel} ${label} — ${t.tgConnectedTag}`;
+          $('tgTestBtn').style.display = 'inline-flex';
+          $('tgOpenBotLink').style.display = 'none';
+        } else {
+          $('tgSyncTitle').textContent = t.tgBrowserMode;
+          $('tgTestBtn').style.display = 'none';
+          $('tgOpenBotLink').style.display = 'inline-flex';
         }
-        if (!isInsideTelegramMiniApp()) safeSet(TG_CHAT_KEY, chatId);
-        updateTelegramSyncUI();
+      }
+
+      async function loadMyAlertsFromServer() {
+        if (!isTelegramAuthReady()) return;
+        const t = I18N[currentLang];
+        setTgFeedback(t.tgLoading, '');
+        try {
+          const r = await fetch(`${WORKER_API_URL}/my-alerts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: getTelegramInitData() })
+          });
+          const d = await r.json();
+          if (r.ok && d?.ok && Array.isArray(d.alerts)) {
+            const lastPriceById = new Map(alerts.map((a) => [a.id, a.lastPrice || 0]));
+            alerts = d.alerts.map((a) => ({
+              id: Number(a.id) || Date.now(),
+              symbol: String(a.symbol || '').toUpperCase(),
+              dir: a.dir === 'lte' ? 'lte' : 'gte',
+              target: Number(a.target),
+              lastPrice: lastPriceById.get(Number(a.id)) || 0,
+              triggered: Boolean(a.triggered)
+            }));
+            saveAlerts();
+            renderAlerts();
+            setTgFeedback(`${t.tgLoaded} (${alerts.length})`, 'ok');
+          } else if (d?.error === 'bot_token_missing') {
+            setTgFeedback(t.tgTokenMissing, 'err');
+          } else {
+            setTgFeedback(t.tgSyncErr, 'err');
+          }
+        } catch {
+          setTgFeedback(t.tgSyncErr, 'err');
+        }
+      }
+
+      async function syncAlertsWithBot(silent = false) {
+        if (!isTelegramAuthReady()) return;
+        const t = I18N[currentLang];
         if (!silent) setTgFeedback(t.tgSyncing, '');
 
         const payloadAlerts = alerts.map((a) => ({
@@ -1444,7 +1604,6 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              chatId,
               initData: getTelegramInitData(),
               alerts: payloadAlerts
             })
@@ -1452,6 +1611,8 @@
           const d = await r.json();
           if (r.ok && d?.ok) {
             setTgFeedback(`${t.tgSynced} (${d.count})`, 'ok');
+          } else if (d?.error === 'bot_token_missing') {
+            setTgFeedback(t.tgTokenMissing, 'err');
           } else if (!silent) {
             setTgFeedback(t.tgSyncErr, 'err');
           }
@@ -1460,21 +1621,40 @@
         }
       }
 
+      async function triggerServerCheckForMe() {
+        if (!isTelegramAuthReady()) return;
+        try {
+          const r = await fetch(`${WORKER_API_URL}/check-mine`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: getTelegramInitData() })
+          });
+          const d = await r.json();
+          if (r.ok && d?.ok && Array.isArray(d.alerts)) {
+            const lastPriceById = new Map(alerts.map((a) => [a.id, a.lastPrice || 0]));
+            alerts = d.alerts.map((a) => ({
+              ...a,
+              lastPrice: lastPriceById.get(Number(a.id)) || 0
+            }));
+            saveAlerts();
+            renderAlerts();
+          }
+        } catch {}
+      }
+
       async function sendTestTelegramMessage() {
+        if (!isTelegramAuthReady()) return;
         const t = I18N[currentLang];
-        const chatId = getActiveChatId();
-        if (!chatId) {
-          $('tgManualBox').classList.add('open');
-          setTgFeedback(t.tgNeedId, 'err');
-          return;
-        }
-        if (!isInsideTelegramMiniApp()) safeSet(TG_CHAT_KEY, chatId);
-        updateTelegramSyncUI();
         setTgFeedback(t.tgSyncing, '');
         try {
-          const r = await fetch(`${WORKER_API_URL}/test?chatId=${encodeURIComponent(chatId)}`);
+          const r = await fetch(`${WORKER_API_URL}/test`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: getTelegramInitData() })
+          });
           const d = await r.json();
           if (r.ok && d?.ok) setTgFeedback(t.tgTestSent, 'ok');
+          else if (d?.error === 'bot_token_missing') setTgFeedback(t.tgTokenMissing, 'err');
           else setTgFeedback(t.tgTestErr, 'err');
         } catch {
           setTgFeedback(t.tgTestErr, 'err');
@@ -1482,14 +1662,6 @@
       }
 
       $('tgTestBtn').addEventListener('click', sendTestTelegramMessage);
-      $('tgManualToggleBtn').addEventListener('click', () => $('tgManualBox').classList.toggle('open'));
-      $('tgSaveSyncBtn').addEventListener('click', () => {
-        const cleanId = $('tgChatIdInput').value.trim().replace(/[^0-9-]/g, '');
-        $('tgChatIdInput').value = cleanId;
-        if (cleanId) safeSet(TG_CHAT_KEY, cleanId);
-        else safeRemove(TG_CHAT_KEY);
-        syncAlertsWithBot(false);
-      });
 
       function playBeep() {
         try {
@@ -1562,12 +1734,13 @@
         ];
         ids.forEach(([id, key]) => { if ($(id)) $(id).textContent = t[key]; });
         $('alertSiteNotice').innerHTML = t.alertSiteNotice;
-        $('installGuide').innerHTML = t.installGuide;
+        $('installGuide').innerHTML = getBestInstallGuide();
         $('autoSyncLabel').textContent = t.tfAuto[currentFlowTf] || t.tfAuto['4h'];
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         $('themeLabel').textContent = isDark ? t.light : t.dark;
         $('monitorStatusText').textContent = monitorEnabled ? t.monitorActive : t.monitorPaused;
         $('toggleMonitorText').textContent = monitorEnabled ? t.btnPause : t.btnResume;
+        updateInstallBtnUI();
         updateNotifBtnLabel();
         updateTelegramSyncUI();
         calculatePnL(false);
@@ -1862,9 +2035,15 @@
       $('pairName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('fetchPriceBtn').click(); } });
       $('pairName').addEventListener('input', () => { scheduleLiveCoinPreview(); saveState(); });
 
-      // ===== مرکز هشدار حرفه‌ای =====
-      function loadAlerts() { try { alerts = JSON.parse(safeGet(ALERTS_KEY) || '[]'); } catch { alerts = []; } }
-      function saveAlerts() { safeSet(ALERTS_KEY, JSON.stringify(alerts)); }
+      // ===== مرکز هشدار حرفه‌ای (جداگانه برای هر اکانت) =====
+      function loadAlerts() {
+        try {
+          const raw = safeGet(getAlertsStorageKey());
+          alerts = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(alerts)) alerts = [];
+        } catch { alerts = []; }
+      }
+      function saveAlerts() { safeSet(getAlertsStorageKey(), JSON.stringify(alerts)); }
 
       function setAlertCond(dir) {
         alertSelectedDir = dir === 'lte' ? 'lte' : 'gte';
@@ -1939,7 +2118,7 @@
               alerts = alerts.filter((x) => x.id !== al.id);
               saveAlerts();
               renderAlerts();
-              syncAlertsWithBot(true);
+              syncAlertsWithBot(false);
               return;
             }
             holdRaf = requestAnimationFrame(tickHold);
@@ -1989,7 +2168,7 @@
         if (newlyTriggered) {
           playBeep();
           spawnParticles(window.innerWidth / 2, window.innerHeight / 3);
-          syncAlertsWithBot(true);
+          triggerServerCheckForMe();
         }
       }
 
@@ -2005,7 +2184,7 @@
         $('toggleMonitorText').textContent = monitorEnabled ? I18N[currentLang].btnPause : I18N[currentLang].btnResume;
       });
       $('toggleNotifBtn').addEventListener('click', async () => { if (window.Notification) { await Notification.requestPermission(); updateNotifBtnLabel(); } });
-      $('addAlertBtn').addEventListener('click', (e) => {
+      $('addAlertBtn').addEventListener('click', async (e) => {
         const sym = $('alertSymbol').value.trim().toUpperCase().replace(/(USDT|USD)$/, '');
         const target = parseNum($('alertTarget').value);
         if (!sym || target <= 0) return;
@@ -2013,11 +2192,14 @@
         saveAlerts();
         renderAlerts();
         spawnParticles(e.clientX || 200, e.clientY || 300);
-        syncAlertsWithBot(false);
+        await syncAlertsWithBot(false);
         checkAllAlerts();
       });
       $('testBurstBtn').addEventListener('click', (e) => { playBeep(); spawnParticles(e.clientX || 240, e.clientY || 320); });
-      $('checkAlertsBtn').addEventListener('click', checkAllAlerts);
+      $('checkAlertsBtn').addEventListener('click', async () => {
+        await checkAllAlerts();
+        triggerServerCheckForMe();
+      });
 
       // ===== جریان کل بازار (دسته‌بندی‌شده برای بدون‌لگ بودن در گوشی) =====
       function mapTfToBybit(tf) { return tf === '1m' ? '1' : tf === '15m' ? '15' : tf === '1h' ? '60' : tf === '4h' ? '240' : 'D'; }
@@ -2218,7 +2400,7 @@
         const c = normalizeDecimalString(inp.value); if (inp.value !== c) inp.value = c;
         saveState(false); calculatePnL(true);
       }));
-      $('installGuideBtn').addEventListener('click', () => $('installGuide').classList.toggle('open'));
+      $('installGuideBtn').addEventListener('click', handleInstallClick);
       $('stepperToggle').addEventListener('click', () => {
         const v = !document.body.classList.contains('show-steppers');
         document.body.classList.toggle('show-steppers', v); safeSet(STEPPER_KEY, v ? '1' : '0');
@@ -2234,7 +2416,7 @@
         $('tvErrorCard').classList.remove('visible'); safeRemove(STORAGE_KEY); calculatePnL(true);
       });
 
-      // راه‌اندازی مینی‌اپ تلگرام (برای همه کاربران)
+      // راه‌اندازی مینی‌اپ تلگرام
       try {
         if (window.Telegram?.WebApp) {
           const tg = window.Telegram.WebApp;
@@ -2243,17 +2425,26 @@
           if (!safeGet(THEME_KEY) && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) {
             setTheme(tg.colorScheme);
           }
+          if (typeof tg.onEvent === 'function') {
+            tg.onEvent('homeScreenAdded', () => {
+              tgHomeScreenStatus = 'added';
+              markAppInstalled();
+            });
+          }
+          if (typeof tg.checkHomeScreenStatus === 'function') {
+            tg.checkHomeScreenStatus((status) => {
+              tgHomeScreenStatus = status || 'unknown';
+              updateInstallBtnUI();
+            });
+          }
         }
       } catch {}
-
-      const storedChat = safeGet(TG_CHAT_KEY);
-      if (storedChat && !isInsideTelegramMiniApp()) $('tgChatIdInput').value = storedChat;
 
       if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
       const savedTheme = safeGet(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
       if (safeGet(STEPPER_KEY) === '1') document.body.classList.add('show-steppers');
       loadState(); renderSearchHistory(); loadAlerts(); applyLanguage(safeGet(LANG_KEY) || 'fa'); startAlertMonitor();
-      if (getActiveChatId() && alerts.length > 0) syncAlertsWithBot(true);
+      loadMyAlertsFromServer();
     })();
   </script>
 </body>
