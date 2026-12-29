@@ -1,15 +1,22 @@
 {
-  "name": "Trading Calculator",
-  "short_name": "Trading Calculator",
-  "description": "ماشین‌حساب آنلاین و آفلاین محاسبه سود و زیان معاملات",
-  "start_url": "./index.html",
+  "name": "Trade Helper",
+  "short_name": "تTrade Helper",
+  "description": "ماشین‌حساب سود و زیان ترید، جریان نقدینگی بازار و هشدار لحظه‌ای قیمت",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b0b0c",
   "theme_color": "#c5f432",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./icon.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
